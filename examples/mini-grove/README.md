@@ -17,7 +17,7 @@
 Open **[`mini-grove.html`](mini-grove.html)** directly in any modern browser (double-click locally—zero server, zero installs, strict `connect-src 'none'` CSP):
 
 * Starts from a **single calm seed**—send a first note, start as **one person (`My Garden`)**, or start as **an empty company Grove (`Grow Our Grove`)**.
-* Click a team chip—or drag-and-drop any real `.csv` or signed `grove-packet.v1` `.json`—to watch **Inventory**, **Procurement**, **IT Support**, and **Finance** sprout live onto the **Org Architecture Tree**, trigger `UNCONFIRMED_SCHEMA_DRIFT` on renamed columns, verify Ed25519 signatures in WebCrypto, and grow a clean read-only LLM context block (`gp-grove-context-v1`).
+* Click a team chip—or drag-and-drop any real `.csv` or signed `grove-packet.v1` `.json`—to watch **Inventory**, **Procurement**, **IT Support**, and **Finance** sprout live onto the **Org Architecture Tree**, trigger `UNCONFIRMED_SCHEMA_DRIFT` on renamed columns, verify Ed25519 signatures fail-closed (§4.7 pure-JS verifier + enrolled-key allowlist), and grow a clean escaped read-only LLM context block (`gp-grove-context-v1`).
 
 ## 2. Terminal CLI Demo (10 Seconds, Zero Installs)
 
