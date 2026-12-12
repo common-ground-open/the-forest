@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-D1R+/Tc/Xb4WUPuULqHXTvhvLV/npoNp4IYVITj/HH4=' 'sha256-hZRXrNei1/UL2bvKnha5DgaL2tMiWM3WoBDQXJ3UPkE='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-D1R+/Tc/Xb4WUPuULqHXTvhvLV/npoNp4IYVITj/HH4=' 'sha256-uONKZk053GYHju1lRC2orBAWbV2cc5QgTtgE8D32a6Q='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Common Ground · Growing Grove Demo (RFC-0001 + RFC-0002)</title>
 <script>(function(){try{var t=localStorage.getItem('grove.demo.theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);var s=parseInt(localStorage.getItem('grove.demo.scale'),10);if(s>=85&&s<=150)document.documentElement.style.fontSize=s+'%';}catch(e){}})();</script>
@@ -416,34 +416,113 @@ async function sniffCSV(fileName, text, teamHint) {
   };
 }
 
-/* ===================== RFC-0001 packet verification (WebCrypto SHA-256 + Ed25519) ===================== */
+/* ===================== RFC-0001 strict fail-closed Ed25519 (§4.7) & enrolled-key verifier ===================== */
+const ENROLLED_KEYS = new Map([
+  ['ed25519:I6wHcKEGAkFgSo5gpHFm4-W0A01O4yHb4Zs0LoWyFUQ', 'Finance Lead (Synthetic Demo Key)']
+]);
+const b64uEnc = u => {
+  let s = '';
+  for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+};
+function strictB64u(s) {
+  if (typeof s !== 'string' || !/^[A-Za-z0-9_-]+$/.test(s) || s.length % 4 === 1) throw new Error('non-canonical base64url');
+  const bytes = unb64u(s);
+  if (b64uEnc(bytes) !== s) throw new Error('non-canonical base64url');
+  return bytes;
+}
+const StrictEd25519 = (() => {
+  const P = 2n ** 255n - 19n;
+  const L = 2n ** 252n + 27742317777372353535851937790883648493n;
+  const M = (a, m = P) => { const r = a % m; return r >= 0n ? r : r + m; };
+  const pw = (b, e, m = P) => { let r = 1n; b = M(b, m); while (e > 0n) { if (e & 1n) r = r * b % m; b = b * b % m; e >>= 1n; } return r; };
+  const inv = a => pw(a, P - 2n);
+  const D = M(-121665n * inv(121666n));
+  const D2 = M(2n * D);
+  const SQRTM1 = pw(2n, (P - 1n) / 4n);
+  const pt = (X, Y, Z, T) => ({ X, Y, Z, T });
+  const IDENT = pt(0n, 1n, 1n, 0n);
+  const isIdent = p => M(p.X) === 0n && M(p.Y - p.Z) === 0n;
+  const add = (p, q) => {
+    const A = M((p.Y - p.X) * (q.Y - q.X)), B = M((p.Y + p.X) * (q.Y + q.X));
+    const C = M(p.T * D2 * q.T), DD = M(2n * p.Z * q.Z);
+    const E = B - A, F = DD - C, G = DD + C, H = B + A;
+    return pt(M(E * F), M(G * H), M(F * G), M(E * H));
+  };
+  const mul = (p, n) => { let r = IDENT, q = p; while (n > 0n) { if (n & 1n) r = add(r, q); q = add(q, q); n >>= 1n; } return r; };
+  const le = (n, len) => { const b = new Uint8Array(len); for (let i = 0; i < len; i++) { b[i] = Number(n & 255n); n >>= 8n; } return b; };
+  const fromLE = b => { let n = 0n; for (let i = b.length - 1; i >= 0; i--) n = (n << 8n) | BigInt(b[i]); return n; };
+  const enc = p => { const zi = inv(p.Z), x = M(p.X * zi), y = M(p.Y * zi); const b = le(y, 32); if (x & 1n) b[31] |= 0x80; return b; };
+  const decStrict = bytes => {
+    if (bytes.length !== 32) throw new Error('E_KEY_ENCODING');
+    const c = bytes.slice(); const sign = c[31] >> 7; c[31] &= 0x7f;
+    const y = fromLE(c); if (y >= P) throw new Error('E_KEY_INVALID');
+    const u = M(y * y - 1n), v = M(D * y * y + 1n);
+    let x = M(u * pw(v, 3n) * pw(u * pw(v, 7n), (P - 5n) / 8n));
+    const vx2 = M(v * x * x);
+    if (vx2 === u) { /* ok */ } else if (vx2 === M(-u)) x = M(x * SQRTM1); else throw new Error('E_KEY_INVALID');
+    if (x === 0n && sign) throw new Error('E_KEY_INVALID');
+    if (Number(x & 1n) !== sign) x = M(-x);
+    const out = pt(x, y, 1n, M(x * y));
+    if (isIdent(mul(out, 8n))) throw new Error('E_KEY_SMALL_ORDER');
+    return out;
+  };
+  const BASE = decStrict(le(M(4n * inv(5n)), 32));
+  const eq = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+  return {
+    async verify(pub, sig, msg) {
+      if (pub.length !== 32) return { ok: false, code: 'E_KEY_ENCODING', reason: 'E_KEY_ENCODING: public key must be 32 bytes' };
+      if (sig.length !== 64) return { ok: false, code: 'E_SIG_ENCODING', reason: 'E_SIG_ENCODING: signature must be 64 bytes' };
+      let A, R;
+      try { A = decStrict(pub); } catch (e) { return { ok: false, code: e.message, reason: e.message + ': invalid or small-order public key' }; }
+      try { R = decStrict(sig.slice(0, 32)); } catch (e) { return { ok: false, code: 'E_SIG_ENCODING', reason: 'E_SIG_ENCODING: invalid or small-order R point' }; }
+      const S = fromLE(sig.slice(32));
+      if (S >= L) return { ok: false, code: 'E_SIG_MALLEABLE', reason: 'E_SIG_MALLEABLE: S >= L' };
+      const buf = new Uint8Array(64 + msg.length);
+      buf.set(sig.slice(0, 32), 0); buf.set(pub, 32); buf.set(msg, 64);
+      const h = new Uint8Array(await crypto.subtle.digest('SHA-512', buf));
+      const k = M(fromLE(h), L);
+      const lhs = enc(mul(BASE, S));
+      const rhs = enc(add(R, mul(A, k)));
+      if (!eq(lhs, rhs)) return { ok: false, code: 'E_SIG', reason: 'E_SIG: Ed25519 signature verification failed' };
+      return { ok: true };
+    }
+  };
+})();
+
 async function verifyPacket(pkt) {
   try {
-    if (!pkt || pkt.gp !== 'grove-packet.v1' || !pkt.issuer || !pkt.sig) return { ok: false, reason: 'Not a grove-packet.v1 envelope' };
-    if ('role' in pkt.issuer) return { ok: false, reason: 'Rejected: issuer.role forbidden in Draft 0.2 (E_ROLE_UNENROLLED)' };
+    if (!pkt || typeof pkt !== 'object' || pkt.gp !== 'grove-packet.v1') return { ok: false, code: 'E_SCHEMA', reason: 'E_SCHEMA: not a grove-packet.v1 envelope' };
+    if (!pkt.issuer || typeof pkt.issuer !== 'object' || typeof pkt.issuer.key !== 'string') return { ok: false, code: 'E_SCHEMA', reason: 'E_SCHEMA: missing issuer.key' };
+    if ('role' in pkt.issuer) return { ok: false, code: 'E_ROLE_UNENROLLED', reason: 'E_ROLE_UNENROLLED: issuer.role is forbidden in Draft 0.2' };
+    if (!pkt.issuer.key.startsWith('ed25519:')) return { ok: false, code: 'E_KEY_ENCODING', reason: 'E_KEY_ENCODING: issuer.key must start with ed25519:' };
+    if (!pkt.sig || typeof pkt.sig !== 'object' || pkt.sig.alg !== 'Ed25519' || typeof pkt.sig.value !== 'string') return { ok: false, code: 'E_SIG_ENCODING', reason: 'E_SIG_ENCODING: sig must be {alg: "Ed25519", value: <base64url>}' };
+
+    let pubRaw, sigRaw;
+    try { pubRaw = strictB64u(pkt.issuer.key.slice(8)); } catch { return { ok: false, code: 'E_KEY_ENCODING', reason: 'E_KEY_ENCODING: non-canonical base64url key' }; }
+    try { sigRaw = strictB64u(pkt.sig.value); } catch { return { ok: false, code: 'E_SIG_ENCODING', reason: 'E_SIG_ENCODING: non-canonical base64url signature' }; }
+    if (pubRaw.length !== 32) return { ok: false, code: 'E_KEY_ENCODING', reason: 'E_KEY_ENCODING: key must be 32 bytes' };
+    if (sigRaw.length !== 64) return { ok: false, code: 'E_SIG_ENCODING', reason: 'E_SIG_ENCODING: signature must be 64 bytes' };
+
     const { id, sig, ...unsigned } = pkt;
     const digestBytes = new Uint8Array(await crypto.subtle.digest('SHA-256', TE.encode(canon(unsigned))));
     const expectedId = 'gp1:sha256:' + hex(digestBytes);
-    if (id !== expectedId) return { ok: false, reason: 'E_ID: Packet content was modified after signing' };
-    const pubRaw = unb64u(pkt.issuer.key.slice(8));
-    const spkiPrefix = new Uint8Array([0x30, 0x2a, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x03, 0x21, 0x00]);
-    const spki = new Uint8Array(spkiPrefix.length + pubRaw.length);
-    spki.set(spkiPrefix, 0); spki.set(pubRaw, spkiPrefix.length);
-    let sigStatus = 'id-verified';
-    try {
-      const key = await crypto.subtle.importKey('spki', spki, { name: 'Ed25519' }, false, ['verify']);
-      const prefix = TE.encode('grove-packet.v1/sig\n');
-      const msg = new Uint8Array(prefix.length + digestBytes.length);
-      msg.set(prefix, 0); msg.set(digestBytes, prefix.length);
-      const okSig = await crypto.subtle.verify('Ed25519', key, unb64u(sig.value), msg);
-      if (!okSig) return { ok: false, reason: 'E_SIG: Ed25519 signature does not verify' };
-      sigStatus = 'Ed25519 ✓ (WebCrypto)';
-    } catch {
-      sigStatus = 'SHA-256 ID ✓ (WebCrypto Ed25519 unavailable in this browser)';
+    if (id !== expectedId) return { ok: false, code: 'E_ID', reason: 'E_ID: packet content was modified after signing' };
+
+    const prefix = TE.encode('grove-packet.v1/sig\n');
+    const msg = new Uint8Array(prefix.length + digestBytes.length);
+    msg.set(prefix, 0); msg.set(digestBytes, prefix.length);
+
+    const cryptoRes = await StrictEd25519.verify(pubRaw, sigRaw, msg);
+    if (!cryptoRes.ok) return cryptoRes;
+
+    const enrolledLabel = ENROLLED_KEYS.get(pkt.issuer.key);
+    if (!enrolledLabel) {
+      return { ok: false, code: 'E_KEY_UNENROLLED', reason: 'E_KEY_UNENROLLED: signature is cryptographically valid, but this key is not enrolled in this Grove' };
     }
-    return { ok: true, sigStatus, id };
+    return { ok: true, sigStatus: `Ed25519 §4.7 ✓ (${enrolledLabel})`, id };
   } catch (e) {
-    return { ok: false, reason: e.message };
+    return { ok: false, code: 'E_VERIFY', reason: 'Verification failed closed: ' + (e && e.message ? e.message : String(e)) };
   }
 }
 

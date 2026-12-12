@@ -133,7 +133,86 @@ def verify_mini_grove(py: str, node: str) -> None:
         urls = re.findall(r"https?://[^\s\"'<>`)]+", text, flags=re.I)
         if urls:
             raise SystemExit(f"FAILED: mini-grove.html contains external URLs: {urls[:5]}")
-    print("OK: mini_grove CLI + mini-grove.html (CSP sha256-locked, node --check, 0 external URLs, schema drift blocked)")
+
+        # Runtime fail-closed security regression test for mini-grove.html verifyPacket()
+        sec_js = Path(tmp) / "sec_minigrove.cjs"
+        sec_js.write_text(
+            r"""
+const fs = require('node:fs');
+const vm = require('node:vm');
+const crypto = require('node:crypto');
+
+const html = fs.readFileSync(process.argv[2], 'utf8');
+const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
+const mainSrc = scripts[1];
+const cut = mainSrc.indexOf('/* ===================== state ===================== */');
+if (cut < 0) throw new Error('state marker not found');
+const coreSrc = mainSrc.slice(0, cut) + '\n;globalThis.__M__ = { SAMPLE_PACKET, verifyPacket, canon, sha256Hex };\n})();';
+
+const sandbox = {
+  console, TextEncoder, TextDecoder, Uint8Array, ArrayBuffer, DataView, BigInt,
+  Math, Date, JSON, Map, Set, Object, Array, Number, String, Boolean, RegExp, Error, Promise,
+  crypto: crypto.webcrypto,
+  btoa: s => Buffer.from(s, 'binary').toString('base64'),
+  atob: s => Buffer.from(s, 'base64').toString('binary'),
+};
+sandbox.globalThis = sandbox;
+vm.runInNewContext(coreSrc, sandbox);
+
+(async () => {
+  const { SAMPLE_PACKET, verifyPacket, canon } = sandbox.__M__;
+
+  // 1. Valid enrolled packet MUST pass
+  const rOk = await verifyPacket(SAMPLE_PACKET);
+  if (!rOk.ok) throw new Error('Expected valid sample packet to pass, got: ' + JSON.stringify(rOk));
+
+  // 2. Junk short signature ("AAAA") with recomputed valid ID MUST fail closed
+  const junk = JSON.parse(JSON.stringify(SAMPLE_PACKET));
+  junk.sig.value = 'AAAA';
+  const rJunk = await verifyPacket(junk);
+  if (rJunk.ok || rJunk.code !== 'E_SIG_ENCODING') throw new Error('Junk sig MUST fail with E_SIG_ENCODING: ' + JSON.stringify(rJunk));
+
+  // 3. 64-byte invalid signature with recomputed valid ID MUST fail closed
+  const badSig = JSON.parse(JSON.stringify(SAMPLE_PACKET));
+  badSig.sig.value = Buffer.alloc(64, 0x11).toString('base64url');
+  const rBadSig = await verifyPacket(badSig);
+  if (rBadSig.ok) throw new Error('Invalid 64-byte sig MUST fail: ' + JSON.stringify(rBadSig));
+
+  // 4. Tampered choice MUST fail with E_ID
+  const tamp = JSON.parse(JSON.stringify(SAMPLE_PACKET));
+  tamp.body.choice = 'a';
+  const rTamp = await verifyPacket(tamp);
+  if (rTamp.ok || rTamp.code !== 'E_ID') throw new Error('Tampered packet MUST fail with E_ID: ' + JSON.stringify(rTamp));
+
+  // 5. Cryptographically valid signature from an UNENROLLED key MUST fail with E_KEY_UNENROLLED
+  const kp = crypto.generateKeyPairSync('ed25519');
+  const spkiDer = kp.publicKey.export({ type: 'spki', format: 'der' });
+  const rawPub = spkiDer.subarray(spkiDer.length - 32);
+  const unenrolled = JSON.parse(JSON.stringify(SAMPLE_PACKET));
+  delete unenrolled.id; delete unenrolled.sig;
+  unenrolled.issuer.key = 'ed25519:' + rawPub.toString('base64url');
+  const digest = crypto.createHash('sha256').update(Buffer.from(canon(unenrolled), 'utf8')).digest();
+  const msg = Buffer.concat([Buffer.from('grove-packet.v1/sig\n', 'utf8'), digest]);
+  unenrolled.id = 'gp1:sha256:' + digest.toString('hex');
+  unenrolled.sig = { alg: 'Ed25519', value: crypto.sign(null, msg, kp.privateKey).toString('base64url') };
+  const rUnen = await verifyPacket(unenrolled);
+  if (rUnen.ok || rUnen.code !== 'E_KEY_UNENROLLED') throw new Error('Unenrolled key MUST fail with E_KEY_UNENROLLED: ' + JSON.stringify(rUnen));
+
+  // 6. issuer.role MUST fail with E_ROLE_UNENROLLED
+  const rolePkt = JSON.parse(JSON.stringify(SAMPLE_PACKET));
+  rolePkt.issuer.role = 'approver';
+  const rRole = await verifyPacket(rolePkt);
+  if (rRole.ok || rRole.code !== 'E_ROLE_UNENROLLED') throw new Error('issuer.role MUST fail with E_ROLE_UNENROLLED: ' + JSON.stringify(rRole));
+
+  console.log('OK: mini-grove.html fail-closed security suite passed (6/6: valid OK, junk AAAA rejected, bad 64B sig rejected, E_ID tamper rejected, E_KEY_UNENROLLED rejected, E_ROLE_UNENROLLED rejected)');
+})().catch(e => { console.error(e); process.exit(1); });
+""",
+            encoding="utf-8",
+        )
+        sec_run = subprocess.run([node, str(sec_js), str(html_path)])
+        if sec_run.returncode != 0:
+            raise SystemExit("FAILED: mini-grove.html fail-closed security regression suite failed")
+    print("OK: mini_grove CLI + mini-grove.html (CSP sha256-locked, node --check, 0 external URLs, schema drift blocked, fail-closed Ed25519 verified)")
 
 
 def verify_forest_seed(node: str) -> None:
