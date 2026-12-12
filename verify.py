@@ -54,6 +54,26 @@ def verify_conformance_hashes() -> None:
         print(f"OK: {ver} ({len(entries)} files) sha256:{actual_set_digest}")
 
 
+def verify_examples(py: str, node: str) -> None:
+    print("\n=== Verify examples/garden-to-forest ===")
+    ex_dir = ROOT / "examples" / "garden-to-forest"
+    good = (ex_dir / "sample-decision-packet.json").read_bytes()
+    bad = (ex_dir / "tampered-decision-packet.json").read_bytes()
+    pub = "I6wHcKEGAkFgSo5gpHFm4-W0A01O4yHb4Zs0LoWyFUQ"
+    v11 = ROOT / "conformance" / "v1.1"
+    for label, cmd in (
+        ("Python gp_cli.py", [py, str(v11 / "python" / "gp_cli.py"), "verify", f"--pub={pub}"]),
+        ("Node gp_cli.mjs", [node, str(v11 / "js" / "gp_cli.mjs"), "verify", f"--pub={pub}"]),
+    ):
+        p_ok = subprocess.run(cmd, input=good, capture_output=True)
+        if p_ok.returncode != 0:
+            raise SystemExit(f"FAILED: {label} rejected sample-decision-packet.json: {p_ok.stdout!r} {p_ok.stderr!r}")
+        p_bad = subprocess.run(cmd, input=bad, capture_output=True)
+        if p_bad.returncode == 0:
+            raise SystemExit(f"FAILED: {label} accepted tampered-decision-packet.json!")
+        print(f"OK: {label} -> valid={p_ok.stdout.decode('utf-8').strip()} | tampered={p_bad.stdout.decode('utf-8').strip()}")
+
+
 def main() -> int:
     py = sys.executable
     node = shutil.which("node")
@@ -64,8 +84,9 @@ def main() -> int:
     node_ver = subprocess.check_output([node, "--version"], text=True).strip()
     print(f"Node:   {node_ver} ({node})")
 
-    # 0. Verify canonical vector-set SHA-256 hashes
+    # 0. Verify canonical vector-set SHA-256 hashes + Garden->Forest example
     verify_conformance_hashes()
+    verify_examples(py, node)
 
     # 1. Conformance v1.0 (Python + Node + cross-check)
     v10_dir = ROOT / "conformance" / "v1.0"

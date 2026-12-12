@@ -26,6 +26,28 @@ Read [`MANIFESTO.md`](MANIFESTO.md) for the short rationale and [`GOVERNANCE.md`
 
 ---
 
+## One Concrete Example (Start to Finish)
+
+Suppose you are investigating a 5-seat invoice mismatch or vendor dispute and want AI to help you think—without leaking internal screenshots into a cloud chat or losing track of who actually signed off.
+
+1. **Work privately in [`the-garden.html`](https://common-ground-open.github.io/the-garden/) (zero network):** Paste your screenshots, paint burn-in black boxes over emails/IPs/tokens (actual pixels overwritten, PNG metadata stripped), record options `a / b / c`, and leave your private `rationale` withheld.
+2. **Cross the Export Gate:** `secret-lint` blocks stray emails/tokens/IPs in text fields, then signs a portable `grove-packet.v1` JSON with your local Ed25519 key—with `rationale` hidden inside a decoy-padded `_sd` array:
+   ```json
+   {
+     "gp": "grove-packet.v1",
+     "kind": "decision",
+     "issuer": { "key": "ed25519:I6wHcKEGAkFgSo5gpHFm4-W0A01O4yHb4Zs0LoWyFUQ" },
+     "chain": { "seq": 0, "prev": null },
+     "body": { "question": "How should we resolve the 5-seat invoice mismatch on renewal #4082?", "choice": "b", "_sd": ["...4 digests..."] },
+     "id": "gp1:sha256:91592faac3862392207fbf30e1a925ddbf343e9858ccc393802ad9cc4014e7e1",
+     "sig": { "alg": "Ed25519", "value": "..." }
+   }
+   ```
+3. **Draft with any AI, then check citations:** Copy the fenced `gp-render-v1` prompt (`rationale` shows `[withheld]`), paste it into any AI model, and paste the reply back into `the-garden.html`'s Citation Checker to flag invented or truncated packet IDs.
+4. **Verify offline—no server trust required:** Hand `sample-decision-packet.json` to a teammate or auditor. Even a compromised server cannot quietly change `"choice": "b"` to `"a"` without breaking verification. Try the live 30-second verification + 1-byte tamper demo in [`examples/garden-to-forest/`](examples/garden-to-forest/). If an auditor later needs your withheld `rationale`, export a selective-disclosure bundle and verify it inside `the-garden.html` without invalidating the original signature.
+
+---
+
 ## Versions & What to Target
 
 | Label | Status | Meaning |
@@ -97,6 +119,7 @@ py -3 verify.py            # Windows
 | [`spec/RFC-0001-grove-packet-v1.md`](spec/RFC-0001-grove-packet-v1.md) | `RFC-0001: grove-packet.v1` Draft 0.2 (Pre-Freeze Candidate) | CC0-1.0 |
 | [`conformance/v1.1/`](conformance/v1.1/) & [`v1.2/`](conformance/v1.2/) | **Draft 0.2 target** test vectors (`CC0-1.0`) + Python & Node runners (`Apache-2.0`) | CC0-1.0 / Apache-2.0 |
 | [`conformance/v1.0/`](conformance/v1.0/) | Legacy Draft 0.1 archive vectors (`CC0-1.0`) + runners (`Apache-2.0`) | CC0-1.0 / Apache-2.0 |
+| [`examples/garden-to-forest/`](examples/garden-to-forest/) | Real packet exported from `the-garden.html` + 1-byte tamper verification demo | CC0-1.0 |
 | [`SECURITY.md`](SECURITY.md) & [`CONTRIBUTING.md`](CONTRIBUTING.md) | Threat boundaries, Ed25519 policy, DCO, and how to contribute | CC0-1.0 |
 | [`verify.py`](verify.py) | Cross-platform verification script | Apache-2.0 |
 
