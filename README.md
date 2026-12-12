@@ -1,6 +1,6 @@
 # The Forest
 
-**The Forest is an open wire specification and test suite, not a runnable team app.** It defines a signed, selectively redactable JSON packet format (`RFC-0001: grove-packet.v1`) for moving notes and claims from one person's device into a team's records, with a human reviewing each crossing.
+**The Forest is a public-domain wire spec and test suite, not a runnable team app.** It defines `grove-packet.v1` (`RFC-0001`)—an LLM-agnostic, Ed25519-signed packet format for moving human-approved notes and decisions from one person's offline workspace into any team's own records, so no AI vendor owns your receipts.
 
 *Nurture your garden (personal). Tend your grove (team). Steward the forest (public) — on Common Ground.*
 
