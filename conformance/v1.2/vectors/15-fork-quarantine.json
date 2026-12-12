@@ -1,0 +1,5424 @@
+{
+ "suite": "grove-packet.v1.2 conformance delta",
+ "file": "15-fork-quarantine",
+ "spec": "RFC-0001 Draft 0.2 sections 4.8, 4.9, 6.4-6.5, 13.4 Q8",
+ "license": "CC0-1.0",
+ "note": "Synthetic test material only. Seeds and keys are public; never reuse them.",
+ "keys": {
+  "ash-laptop": {
+   "seed_hex": "4914fbd0366b453e84e92466ae76e47e6794053ece8556cf1ad5e81097513f22",
+   "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto"
+  },
+  "birch-laptop": {
+   "seed_hex": "0f149230cc9a9be260712b68d5407a8973d29aac695920b94b495a6195c21c15",
+   "key": "ed25519:UxW96ywFKlc0NeRNtGAaUmyKhX55BimybnXbWV4cx14"
+  },
+  "birch-phone": {
+   "seed_hex": "c5d9daad63476b0bfd270b30adaa24edd5e43225b22da262bf7f30556ad43346",
+   "key": "ed25519:5aPKkGFQfhdYzqDGZUjZ4aJ9iiF0yGoyY8IjovdTqRE"
+  },
+  "cedar-laptop": {
+   "seed_hex": "3c31904092250333e8f92eed2e6a3ce0838cfc9134310db8b20f88e9fe9a1d54",
+   "key": "ed25519:IUHM3xy8K4SJHgcMhmUNrdoReK41wDL1tcHy0FA3iXU"
+  },
+  "alder-laptop": {
+   "seed_hex": "fba24e9d35a8bdacef7f04a6aacada6449112a02d19bffea2714215bcad9d274",
+   "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+  },
+  "alder-desktop": {
+   "seed_hex": "9d1ee5ff870f93281fae1f894d21c09425e52a369dacf69ee03bcc431ac321fe",
+   "key": "ed25519:J3c7fq5Yt0AZHI--YgSCa8V-uoTLc0zfNvSi1QtHfbk"
+  },
+  "hazel-laptop": {
+   "seed_hex": "e788509e0bbd5cb82c0860e35cc33e8461389067fd2b5978a8fb2eead1ab7f57",
+   "key": "ed25519:NkUzUmgBvBZwHRRs_1sISfzNi7aEI9JorzNxrd7VMAY"
+  },
+  "alder-laptop-2": {
+   "seed_hex": "a0f66a8255413f01f9b5e8192cbd370be368f6c65ecaf39128d3ff7f9dddd4c9",
+   "key": "ed25519:XaUq4zskvjuUpzqdxZr0oO65jFZTo-VtFuMbyNS0DXU"
+  },
+  "alder-laptop-new": {
+   "seed_hex": "58dcd39bb8d00d52e45d421aba46b0ef26f933d1c81f8aab063843085544dfcd",
+   "key": "ed25519:AW8N-qCd3_leRN0zEf3Bi9sHQoB_Dd50K3GwN5-txxc"
+  },
+  "hazel-laptop-2": {
+   "seed_hex": "279f507178eaf0bbe4fbb84fe4612420436a9034dbc5ee17ede7e41aa63e554c",
+   "key": "ed25519:WIOScRYP7NRuDn9SuyU1o3G5w4wn-185NJ42HEjSN24"
+  },
+  "juniper-laptop": {
+   "seed_hex": "630805c186636cb4979adccdc682553e54c9b3cff28fd3517ecf4c270d1e0374",
+   "key": "ed25519:j4mT60lArDyiA3FnWbjCG2nb0ioJNi65S6HLcnXPJWA"
+  }
+ },
+ "scenarios": [
+  {
+   "name": "15.1-identical-resend-ack",
+   "description": "Byte-identical resends are idempotent: no append, the original ack, no quarantine.",
+   "genesis": {
+    "config": {
+     "gp_genesis": "grove-packet.v1",
+     "name": "Example Grove (example.invalid)",
+     "ring": 1,
+     "created_at": "2026-12-12T15:00:00Z",
+     "kinds": [
+      "approval",
+      "decision",
+      "evidence",
+      "intent",
+      "key",
+      "receipt",
+      "revoke"
+     ],
+     "members": [
+      {
+       "member_id": "m-ash",
+       "device_id": "ash-laptop",
+       "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto",
+       "roles": [
+        "keeper"
+       ]
+      },
+      {
+       "member_id": "m-birch",
+       "device_id": "birch-laptop",
+       "key": "ed25519:UxW96ywFKlc0NeRNtGAaUmyKhX55BimybnXbWV4cx14",
+       "roles": [
+        "keeper"
+       ]
+      },
+      {
+       "member_id": "m-birch",
+       "device_id": "birch-phone",
+       "key": "ed25519:5aPKkGFQfhdYzqDGZUjZ4aJ9iiF0yGoyY8IjovdTqRE",
+       "roles": [
+        "keeper"
+       ]
+      },
+      {
+       "member_id": "m-cedar",
+       "device_id": "cedar-laptop",
+       "key": "ed25519:IUHM3xy8K4SJHgcMhmUNrdoReK41wDL1tcHy0FA3iXU",
+       "roles": [
+        "keeper"
+       ]
+      }
+     ],
+     "keeper_quorum": 2,
+     "epoch": {
+      "id": "ep-0001",
+      "pack": "pack:inventory@3",
+      "commit": "eRLswntEa1gVml-K42WFKb0axkki0HKjwPWJatDv8NM"
+     },
+     "erasable": [
+      "device.owner"
+     ]
+    },
+    "sigs": [
+     {
+      "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto",
+      "value": "MECLxAIx3Vp5Mlz3l4kInQjCqHMrClbzRSoY0YbB0enrNzsbQdYZMXKXdKcjt8AfYFKVhPpgmJQxsDLBYFn1Aw"
+     },
+     {
+      "key": "ed25519:UxW96ywFKlc0NeRNtGAaUmyKhX55BimybnXbWV4cx14",
+      "value": "Ez2uXlIwX_9h6jmS3v2lr0AKemYT3WSTi5dxVc4ybk3YFnpvSDYzmtmVBmWb56jRqtUap53Dn-SAC4dizvaDDg"
+     }
+    ]
+   },
+   "vault": {
+    "match_keys": {
+     "ep-0001": "eBkJ5eiptWjX-QAdXMQSpAXNSncgv9Or-DJ2VjMLnFA",
+     "ep-0002": "XQdOFGGf2CeFODVwpIAshP-Lus2DA6fgRzrQpJNWDS0"
+    },
+    "data": {}
+   },
+   "entries": [
+    {
+     "signer": "ash-laptop",
+     "note": "enroll alder-laptop",
+     "expect": "accept",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "key",
+      "issuer": {
+       "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:01:00Z",
+      "chain": {
+       "seq": 0,
+       "prev": null
+      },
+      "body": {
+       "op": "enroll",
+       "member_id": "m-alder",
+       "device_id": "alder-laptop",
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM",
+       "roles": [
+        "steward"
+       ],
+       "effective_at": 0
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:69119aa197c12a6b494cafc59bab820b86b1fadc800b9af872bad64af462b79a",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "14p2XXMhqa767avxrCwpzMU5MhBVJO1Nk6TfywGBk1FxkYhhoF7y_2ilyKu54shKtk2kgDMhr5YWI78ROZq4CA"
+      }
+     }
+    },
+    {
+     "signer": "alder-laptop",
+     "note": "seq 0",
+     "expect": "accept",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:02:00Z",
+      "chain": {
+       "seq": 0,
+       "prev": null
+      },
+      "body": {
+       "question": "Adopt label format v2?",
+       "options": {
+        "a": "yes",
+        "b": "no"
+       },
+       "chosen": "a",
+       "decided_at": "2026-12-12T15:02:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:3530f57d53859ed48539c9cff048b83c8a8f0d84837249b60396f58781f9a3a8",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "PSypWfdq3amSqH2mgxXkahna7eAkvfqlJ0WCla2xX7_QtvdWCRKIun726I1pbZ43rnyaDAWhMn13z9V-wvjSCg"
+      }
+     }
+    },
+    {
+     "signer": "alder-laptop",
+     "note": "identical resend: nothing appended, original ack returned",
+     "expect": "E_CHAIN",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:02:00Z",
+      "chain": {
+       "seq": 0,
+       "prev": null
+      },
+      "body": {
+       "question": "Adopt label format v2?",
+       "options": {
+        "a": "yes",
+        "b": "no"
+       },
+       "chosen": "a",
+       "decided_at": "2026-12-12T15:02:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:3530f57d53859ed48539c9cff048b83c8a8f0d84837249b60396f58781f9a3a8",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "PSypWfdq3amSqH2mgxXkahna7eAkvfqlJ0WCla2xX7_QtvdWCRKIun726I1pbZ43rnyaDAWhMn13z9V-wvjSCg"
+      }
+     },
+     "expect_ack": {
+      "log_index": 1,
+      "packet": "gp1:sha256:3530f57d53859ed48539c9cff048b83c8a8f0d84837249b60396f58781f9a3a8"
+     }
+    },
+    {
+     "signer": "alder-laptop",
+     "note": "seq 1",
+     "expect": "accept",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:03:00Z",
+      "chain": {
+       "seq": 1,
+       "prev": "gp1:sha256:3530f57d53859ed48539c9cff048b83c8a8f0d84837249b60396f58781f9a3a8"
+      },
+      "body": {
+       "question": "Move rack 4?",
+       "options": {
+        "a": "yes",
+        "b": "no"
+       },
+       "chosen": "a",
+       "decided_at": "2026-12-12T15:03:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:5a4c62e5cb1a7e0be008c5fbf4cb302afd46d2afb51739a4131ff741f23afff4",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "nVqi77q38yi9uI0Ku1tlcQbzw8_aW5YEr0ELuI6SFcIKavlj4KaQwiG1t2z9QCsudD3gWm_JyUoMQ7B8Ua0GAg"
+      }
+     }
+    },
+    {
+     "signer": "alder-laptop",
+     "note": "late identical resend of seq 0 is still an ack, not a fork",
+     "expect": "E_CHAIN",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:02:00Z",
+      "chain": {
+       "seq": 0,
+       "prev": null
+      },
+      "body": {
+       "question": "Adopt label format v2?",
+       "options": {
+        "a": "yes",
+        "b": "no"
+       },
+       "chosen": "a",
+       "decided_at": "2026-12-12T15:02:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:3530f57d53859ed48539c9cff048b83c8a8f0d84837249b60396f58781f9a3a8",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "PSypWfdq3amSqH2mgxXkahna7eAkvfqlJ0WCla2xX7_QtvdWCRKIun726I1pbZ43rnyaDAWhMn13z9V-wvjSCg"
+      }
+     },
+     "expect_ack": {
+      "log_index": 1,
+      "packet": "gp1:sha256:3530f57d53859ed48539c9cff048b83c8a8f0d84837249b60396f58781f9a3a8"
+     }
+    },
+    {
+     "signer": "alder-laptop",
+     "note": "same id, second valid signature: duplicate, not a resend and not a fork",
+     "expect": "E_CHAIN",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:03:00Z",
+      "chain": {
+       "seq": 1,
+       "prev": "gp1:sha256:3530f57d53859ed48539c9cff048b83c8a8f0d84837249b60396f58781f9a3a8"
+      },
+      "body": {
+       "question": "Move rack 4?",
+       "options": {
+        "a": "yes",
+        "b": "no"
+       },
+       "chosen": "a",
+       "decided_at": "2026-12-12T15:03:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:5a4c62e5cb1a7e0be008c5fbf4cb302afd46d2afb51739a4131ff741f23afff4",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "3C898R5HwmQljl4HbON33eV0KjB31vT5zp1h71GBRYa_fge_BQphIM_vzMjQBm9GgfG1-wyLvQMlvNYK5ZOtDA"
+      }
+     },
+     "resign": false
+    },
+    {
+     "signer": "alder-laptop",
+     "note": "chain continues at seq 2",
+     "expect": "accept",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:04:00Z",
+      "chain": {
+       "seq": 2,
+       "prev": "gp1:sha256:5a4c62e5cb1a7e0be008c5fbf4cb302afd46d2afb51739a4131ff741f23afff4"
+      },
+      "body": {
+       "question": "Order cable ties?",
+       "options": {
+        "a": "yes",
+        "b": "no"
+       },
+       "chosen": "a",
+       "decided_at": "2026-12-12T15:04:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:509bbf9d25021a0b63616cd5a8dc652fa0e6839a0b7907b459f701102907d566",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "pjVfL9YQwrRfytLd__NhxjErVHXEAXxI8iXm8-xzQUEKCYPZQ8L06Eu0EgOzvclcoLwPUKIdgD8da2ej3NScBg"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "log_size": 4,
+    "head": "6e2b1dd95237b87c2951987dea3cbe559d0aec24a05eac3f1badffca31538bdf",
+    "state_hash": "725d7fc014ef4317e708b38f58312b1217232872f599b9bcd69dab3b0b361d13",
+    "registry": {
+     "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM": {
+      "member_id": "m-alder",
+      "roles": [
+       "steward"
+      ],
+      "until": null,
+      "reason": null
+     },
+     "ed25519:5aPKkGFQfhdYzqDGZUjZ4aJ9iiF0yGoyY8IjovdTqRE": {
+      "member_id": "m-birch",
+      "roles": [
+       "keeper"
+      ],
+      "until": null,
+      "reason": null
+     },
+     "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto": {
+      "member_id": "m-ash",
+      "roles": [
+       "keeper"
+      ],
+      "until": null,
+      "reason": null
+     },
+     "ed25519:IUHM3xy8K4SJHgcMhmUNrdoReK41wDL1tcHy0FA3iXU": {
+      "member_id": "m-cedar",
+      "roles": [
+       "keeper"
+      ],
+      "until": null,
+      "reason": null
+     },
+     "ed25519:UxW96ywFKlc0NeRNtGAaUmyKhX55BimybnXbWV4cx14": {
+      "member_id": "m-birch",
+      "roles": [
+       "keeper"
+      ],
+      "until": null,
+      "reason": null
+     }
+    },
+    "tainted": [],
+    "quarantine": {},
+    "checkpoints": [
+     {
+      "log_size": 4,
+      "head": "6e2b1dd95237b87c2951987dea3cbe559d0aec24a05eac3f1badffca31538bdf",
+      "state_hash": "725d7fc014ef4317e708b38f58312b1217232872f599b9bcd69dab3b0b361d13"
+     }
+    ],
+    "recorded_log": [
+     {
+      "packet": {
+       "gp": "grove-packet.v1",
+       "kind": "key",
+       "issuer": {
+        "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto"
+       },
+       "audience": {
+        "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+        "ring": 1,
+        "epoch": "ep-0001"
+       },
+       "issued_at": "2026-12-12T15:01:00Z",
+       "chain": {
+        "seq": 0,
+        "prev": null
+       },
+       "body": {
+        "op": "enroll",
+        "member_id": "m-alder",
+        "device_id": "alder-laptop",
+        "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM",
+        "roles": [
+         "steward"
+        ],
+        "effective_at": 0
+       },
+       "provenance": {
+        "authored_by": "human",
+        "gate": {
+         "outcome": "approve",
+         "consent": "per_item"
+        }
+       },
+       "id": "gp1:sha256:69119aa197c12a6b494cafc59bab820b86b1fadc800b9af872bad64af462b79a",
+       "sig": {
+        "alg": "Ed25519",
+        "value": "14p2XXMhqa767avxrCwpzMU5MhBVJO1Nk6TfywGBk1FxkYhhoF7y_2ilyKu54shKtk2kgDMhr5YWI78ROZq4CA"
+       }
+      },
+      "intake": {}
+     },
+     {
+      "packet": {
+       "gp": "grove-packet.v1",
+       "kind": "decision",
+       "issuer": {
+        "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+       },
+       "audience": {
+        "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+        "ring": 1,
+        "epoch": "ep-0001"
+       },
+       "issued_at": "2026-12-12T15:02:00Z",
+       "chain": {
+        "seq": 0,
+        "prev": null
+       },
+       "body": {
+        "question": "Adopt label format v2?",
+        "options": {
+         "a": "yes",
+         "b": "no"
+        },
+        "chosen": "a",
+        "decided_at": "2026-12-12T15:02:00Z"
+       },
+       "provenance": {
+        "authored_by": "human",
+        "gate": {
+         "outcome": "approve",
+         "consent": "per_item"
+        }
+       },
+       "id": "gp1:sha256:3530f57d53859ed48539c9cff048b83c8a8f0d84837249b60396f58781f9a3a8",
+       "sig": {
+        "alg": "Ed25519",
+        "value": "PSypWfdq3amSqH2mgxXkahna7eAkvfqlJ0WCla2xX7_QtvdWCRKIun726I1pbZ43rnyaDAWhMn13z9V-wvjSCg"
+       }
+      },
+      "intake": {}
+     },
+     {
+      "packet": {
+       "gp": "grove-packet.v1",
+       "kind": "decision",
+       "issuer": {
+        "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+       },
+       "audience": {
+        "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+        "ring": 1,
+        "epoch": "ep-0001"
+       },
+       "issued_at": "2026-12-12T15:03:00Z",
+       "chain": {
+        "seq": 1,
+        "prev": "gp1:sha256:3530f57d53859ed48539c9cff048b83c8a8f0d84837249b60396f58781f9a3a8"
+       },
+       "body": {
+        "question": "Move rack 4?",
+        "options": {
+         "a": "yes",
+         "b": "no"
+        },
+        "chosen": "a",
+        "decided_at": "2026-12-12T15:03:00Z"
+       },
+       "provenance": {
+        "authored_by": "human",
+        "gate": {
+         "outcome": "approve",
+         "consent": "per_item"
+        }
+       },
+       "id": "gp1:sha256:5a4c62e5cb1a7e0be008c5fbf4cb302afd46d2afb51739a4131ff741f23afff4",
+       "sig": {
+        "alg": "Ed25519",
+        "value": "nVqi77q38yi9uI0Ku1tlcQbzw8_aW5YEr0ELuI6SFcIKavlj4KaQwiG1t2z9QCsudD3gWm_JyUoMQ7B8Ua0GAg"
+       }
+      },
+      "intake": {}
+     },
+     {
+      "packet": {
+       "gp": "grove-packet.v1",
+       "kind": "decision",
+       "issuer": {
+        "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+       },
+       "audience": {
+        "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+        "ring": 1,
+        "epoch": "ep-0001"
+       },
+       "issued_at": "2026-12-12T15:04:00Z",
+       "chain": {
+        "seq": 2,
+        "prev": "gp1:sha256:5a4c62e5cb1a7e0be008c5fbf4cb302afd46d2afb51739a4131ff741f23afff4"
+       },
+       "body": {
+        "question": "Order cable ties?",
+        "options": {
+         "a": "yes",
+         "b": "no"
+        },
+        "chosen": "a",
+        "decided_at": "2026-12-12T15:04:00Z"
+       },
+       "provenance": {
+        "authored_by": "human",
+        "gate": {
+         "outcome": "approve",
+         "consent": "per_item"
+        }
+       },
+       "id": "gp1:sha256:509bbf9d25021a0b63616cd5a8dc652fa0e6839a0b7907b459f701102907d566",
+       "sig": {
+        "alg": "Ed25519",
+        "value": "pjVfL9YQwrRfytLd__NhxjErVHXEAXxI8iXm8-xzQUEKCYPZQ8L06Eu0EgOzvclcoLwPUKIdgD8da2ej3NScBg"
+       }
+      },
+      "intake": {}
+     }
+    ]
+   }
+  },
+  {
+   "name": "15.2-fork-quarantine-clearance",
+   "description": "Fork detection, quarantine that survives rotation attempts, 2-keeper clearance, permanent retirement.",
+   "genesis": {
+    "config": {
+     "gp_genesis": "grove-packet.v1",
+     "name": "Example Grove (example.invalid)",
+     "ring": 1,
+     "created_at": "2026-12-12T15:00:00Z",
+     "kinds": [
+      "approval",
+      "decision",
+      "evidence",
+      "intent",
+      "key",
+      "receipt",
+      "revoke"
+     ],
+     "members": [
+      {
+       "member_id": "m-ash",
+       "device_id": "ash-laptop",
+       "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto",
+       "roles": [
+        "keeper"
+       ]
+      },
+      {
+       "member_id": "m-birch",
+       "device_id": "birch-laptop",
+       "key": "ed25519:UxW96ywFKlc0NeRNtGAaUmyKhX55BimybnXbWV4cx14",
+       "roles": [
+        "keeper"
+       ]
+      },
+      {
+       "member_id": "m-birch",
+       "device_id": "birch-phone",
+       "key": "ed25519:5aPKkGFQfhdYzqDGZUjZ4aJ9iiF0yGoyY8IjovdTqRE",
+       "roles": [
+        "keeper"
+       ]
+      },
+      {
+       "member_id": "m-cedar",
+       "device_id": "cedar-laptop",
+       "key": "ed25519:IUHM3xy8K4SJHgcMhmUNrdoReK41wDL1tcHy0FA3iXU",
+       "roles": [
+        "keeper"
+       ]
+      }
+     ],
+     "keeper_quorum": 2,
+     "epoch": {
+      "id": "ep-0001",
+      "pack": "pack:inventory@3",
+      "commit": "eRLswntEa1gVml-K42WFKb0axkki0HKjwPWJatDv8NM"
+     },
+     "erasable": [
+      "device.owner"
+     ]
+    },
+    "sigs": [
+     {
+      "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto",
+      "value": "MECLxAIx3Vp5Mlz3l4kInQjCqHMrClbzRSoY0YbB0enrNzsbQdYZMXKXdKcjt8AfYFKVhPpgmJQxsDLBYFn1Aw"
+     },
+     {
+      "key": "ed25519:UxW96ywFKlc0NeRNtGAaUmyKhX55BimybnXbWV4cx14",
+      "value": "Ez2uXlIwX_9h6jmS3v2lr0AKemYT3WSTi5dxVc4ybk3YFnpvSDYzmtmVBmWb56jRqtUap53Dn-SAC4dizvaDDg"
+     }
+    ]
+   },
+   "vault": {
+    "match_keys": {
+     "ep-0001": "eBkJ5eiptWjX-QAdXMQSpAXNSncgv9Or-DJ2VjMLnFA",
+     "ep-0002": "XQdOFGGf2CeFODVwpIAshP-Lus2DA6fgRzrQpJNWDS0"
+    },
+    "data": {}
+   },
+   "entries": [
+    {
+     "signer": "ash-laptop",
+     "note": "enroll alder-laptop",
+     "expect": "accept",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "key",
+      "issuer": {
+       "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:01:00Z",
+      "chain": {
+       "seq": 0,
+       "prev": null
+      },
+      "body": {
+       "op": "enroll",
+       "member_id": "m-alder",
+       "device_id": "alder-laptop",
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM",
+       "roles": [
+        "steward"
+       ],
+       "effective_at": 0
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:69119aa197c12a6b494cafc59bab820b86b1fadc800b9af872bad64af462b79a",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "14p2XXMhqa767avxrCwpzMU5MhBVJO1Nk6TfywGBk1FxkYhhoF7y_2ilyKu54shKtk2kgDMhr5YWI78ROZq4CA"
+      }
+     }
+    },
+    {
+     "signer": "ash-laptop",
+     "note": "enroll alder-desktop",
+     "expect": "accept",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "key",
+      "issuer": {
+       "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:02:00Z",
+      "chain": {
+       "seq": 1,
+       "prev": "gp1:sha256:69119aa197c12a6b494cafc59bab820b86b1fadc800b9af872bad64af462b79a"
+      },
+      "body": {
+       "op": "enroll",
+       "member_id": "m-alder",
+       "device_id": "alder-desktop",
+       "key": "ed25519:J3c7fq5Yt0AZHI--YgSCa8V-uoTLc0zfNvSi1QtHfbk",
+       "roles": [
+        "approver",
+        "steward"
+       ],
+       "effective_at": 1
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:ce6cb88dd2b50c53b373397daddd6537769c6ce53e44bca2098ed9ef1397df17",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "fHjUBbWYe1ut9PLSZPFY2gq9qmi2XsG0Ng67Gj3rpFJ0csth9_-f3UtGcq1yE3gFNuBAaWBZM7kYUm5le0BXDQ"
+      }
+     }
+    },
+    {
+     "signer": "ash-laptop",
+     "note": "enroll hazel-laptop",
+     "expect": "accept",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "key",
+      "issuer": {
+       "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:03:00Z",
+      "chain": {
+       "seq": 2,
+       "prev": "gp1:sha256:ce6cb88dd2b50c53b373397daddd6537769c6ce53e44bca2098ed9ef1397df17"
+      },
+      "body": {
+       "op": "enroll",
+       "member_id": "m-hazel",
+       "device_id": "hazel-laptop",
+       "key": "ed25519:NkUzUmgBvBZwHRRs_1sISfzNi7aEI9JorzNxrd7VMAY",
+       "roles": [
+        "approver"
+       ],
+       "effective_at": 2
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:365711a5bd4d1996c26473210f5b73ac46a3aa3a36e9113b25619c916e292bc8",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "9UDAyj1qkdabhpzGe1RLicL8t2APVv7cwKb5p8qpvCQUqtwdumZoaX4tSf3Be6kor9fbebVtezWph-G04O6yAA"
+      }
+     }
+    },
+    {
+     "signer": "alder-laptop",
+     "note": "seq 0",
+     "expect": "accept",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:04:00Z",
+      "chain": {
+       "seq": 0,
+       "prev": null
+      },
+      "body": {
+       "question": "Replace switch in closet 2?",
+       "options": {
+        "a": "yes",
+        "b": "no"
+       },
+       "chosen": "a",
+       "decided_at": "2026-12-12T15:04:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:4415f0643ee76dc405291600d8b31e548a56d01deb2048ddbb59c51ccea6578a",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "bbMTqW5lAWszLSWO3ciUDHxNRvSMemFu1fSCFJdMsZ-fIQ3SMCeXnCAke1RDumXj_ys9b2QaDOzp-tulkTQYDw"
+      }
+     }
+    },
+    {
+     "signer": "alder-laptop",
+     "note": "seq 1",
+     "expect": "accept",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:05:00Z",
+      "chain": {
+       "seq": 1,
+       "prev": "gp1:sha256:4415f0643ee76dc405291600d8b31e548a56d01deb2048ddbb59c51ccea6578a"
+      },
+      "body": {
+       "question": "Label format v2?",
+       "options": {
+        "a": "yes",
+        "b": "no"
+       },
+       "chosen": "a",
+       "decided_at": "2026-12-12T15:05:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:4eb4a8a228d1916ba840001e5b5bf3d022106b033ebb4575f364ba38d30eafe8",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "08o0Ymb78BDopk27VCA9zi6FEERIs82n_olwr02MOG2W1kqYr9gJSAWlzxXNvJwNe5m5xbdhtQWi_1p4qxQRCA"
+      }
+     }
+    },
+    {
+     "signer": "alder-laptop",
+     "note": "seq 1 again but not validly signed: no fork evidence",
+     "expect": "E_SIG",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:06:00Z",
+      "chain": {
+       "seq": 1,
+       "prev": "gp1:sha256:4415f0643ee76dc405291600d8b31e548a56d01deb2048ddbb59c51ccea6578a"
+      },
+      "body": {
+       "question": "Label format v3?",
+       "options": {
+        "a": "yes"
+       },
+       "chosen": "b",
+       "decided_at": "2026-12-12T15:06:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:a5d2eec6d600c4f8d440efffe348da6aa6020853a9d036a96f8884f5cd061bcd",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "QKelSKXu2CwQT_gpzyo-h_y-HS2bSaYC2ETNUr8p8UTELoIwOp1IOEhIycghSDIJC-EX8n9DRhcIV5Hcx3rCDg"
+      }
+     },
+     "resign": false
+    },
+    {
+     "signer": "alder-laptop",
+     "note": "fork candidate for another epoch is rejected first",
+     "expect": "E_EPOCH_MISMATCH",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0002"
+      },
+      "issued_at": "2026-12-12T15:07:00Z",
+      "chain": {
+       "seq": 1,
+       "prev": "gp1:sha256:4415f0643ee76dc405291600d8b31e548a56d01deb2048ddbb59c51ccea6578a"
+      },
+      "body": {
+       "question": "Label format v3?",
+       "options": {
+        "a": "yes"
+       },
+       "chosen": "a",
+       "decided_at": "2026-12-12T15:07:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:f06998b53b98a324bc1bf6ced260b1b8b1d03e6c469f6fd510a089b9d0d8ac6e",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "BZvaodPN6Fri4jRer-G47lIz23Vl44TaxTzmHRlx9NMGxCRMF0WBnUutjFa2KxIJkRECcw9p5mq-_k2JCuk1Bw"
+      }
+     }
+    },
+    {
+     "signer": "alder-laptop",
+     "note": "same key, same seq 1, different id: fork recorded, key quarantined",
+     "expect": "quarantine",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:08:00Z",
+      "chain": {
+       "seq": 1,
+       "prev": "gp1:sha256:4415f0643ee76dc405291600d8b31e548a56d01deb2048ddbb59c51ccea6578a"
+      },
+      "body": {
+       "question": "Label format v3?",
+       "options": {
+        "a": "yes"
+       },
+       "chosen": "a",
+       "decided_at": "2026-12-12T15:08:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:e0baacf778b805d1d730ce7690d46afb9ad709b9d194f146167db52b0f7798de",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "qDc7nUjKRQXj8kDcOUVGvloDBUpmg68E84bojJf5QDUOLMCP277o1YRuBzcUQ3Iq8BFiwLoN5eU7_i4psifiBQ"
+      }
+     }
+    },
+    {
+     "signer": "alder-laptop",
+     "note": "quarantined key cannot add packets",
+     "expect": "E_KEY_QUARANTINED",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:09:00Z",
+      "chain": {
+       "seq": 2,
+       "prev": "gp1:sha256:4eb4a8a228d1916ba840001e5b5bf3d022106b033ebb4575f364ba38d30eafe8"
+      },
+      "body": {
+       "question": "Anything",
+       "options": {
+        "a": "yes",
+        "b": "no"
+       },
+       "chosen": "a",
+       "decided_at": "2026-12-12T15:09:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:17b761bc92b200c1f9283637279e87e3f6fe8103ee871f09e8500971b5cef089",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "5VYyXvD4eYYa4mYhhvvmI7bvI6ixZARJnd6pWWqyqjnyqZ6vFO4ONXEpdXGdDlAUwREfsAGLtex819uZKUK-Ag"
+      }
+     }
+    },
+    {
+     "signer": "alder-laptop",
+     "note": "an identical resend is still acked while quarantined",
+     "expect": "E_CHAIN",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:04:00Z",
+      "chain": {
+       "seq": 0,
+       "prev": null
+      },
+      "body": {
+       "question": "Replace switch in closet 2?",
+       "options": {
+        "a": "yes",
+        "b": "no"
+       },
+       "chosen": "a",
+       "decided_at": "2026-12-12T15:04:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:4415f0643ee76dc405291600d8b31e548a56d01deb2048ddbb59c51ccea6578a",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "bbMTqW5lAWszLSWO3ciUDHxNRvSMemFu1fSCFJdMsZ-fIQ3SMCeXnCAke1RDumXj_ys9b2QaDOzp-tulkTQYDw"
+      }
+     },
+     "expect_ack": {
+      "log_index": 3,
+      "packet": "gp1:sha256:4415f0643ee76dc405291600d8b31e548a56d01deb2048ddbb59c51ccea6578a"
+     }
+    },
+    {
+     "signer": "alder-laptop",
+     "note": "resending the fork evidence is acked, not a second fork",
+     "expect": "E_CHAIN",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:08:00Z",
+      "chain": {
+       "seq": 1,
+       "prev": "gp1:sha256:4415f0643ee76dc405291600d8b31e548a56d01deb2048ddbb59c51ccea6578a"
+      },
+      "body": {
+       "question": "Label format v3?",
+       "options": {
+        "a": "yes"
+       },
+       "chosen": "a",
+       "decided_at": "2026-12-12T15:08:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:e0baacf778b805d1d730ce7690d46afb9ad709b9d194f146167db52b0f7798de",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "qDc7nUjKRQXj8kDcOUVGvloDBUpmg68E84bojJf5QDUOLMCP277o1YRuBzcUQ3Iq8BFiwLoN5eU7_i4psifiBQ"
+      }
+     },
+     "expect_ack": {
+      "log_index": 5,
+      "packet": "gp1:sha256:e0baacf778b805d1d730ce7690d46afb9ad709b9d194f146167db52b0f7798de"
+     }
+    },
+    {
+     "signer": "alder-laptop",
+     "note": "Q8: a quarantined key cannot rotate itself out",
+     "expect": "E_QUARANTINE_SURVIVES_ROTATE",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "key",
+      "issuer": {
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:10:00Z",
+      "chain": {
+       "seq": 2,
+       "prev": "gp1:sha256:4eb4a8a228d1916ba840001e5b5bf3d022106b033ebb4575f364ba38d30eafe8"
+      },
+      "body": {
+       "op": "rotate",
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM",
+       "new_key": "ed25519:XaUq4zskvjuUpzqdxZr0oO65jFZTo-VtFuMbyNS0DXU",
+       "effective_at": 6
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:8978eec4bfb05dfe6fc9ead1893302530612972938461efdb690df6b024d070c",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "LGwXwrHgyq3eR_XrGAWg7FXcx6k2tsFlUWBGDQyhDxFquBwTBObfn6Wr0qvcb3sTtx5hR0AvWzpSjH5mH67iDg"
+      }
+     }
+    },
+    {
+     "signer": "ash-laptop",
+     "note": "a single keeper cannot rotate it out either",
+     "expect": "E_QUARANTINE_SURVIVES_ROTATE",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "key",
+      "issuer": {
+       "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:11:00Z",
+      "chain": {
+       "seq": 3,
+       "prev": "gp1:sha256:365711a5bd4d1996c26473210f5b73ac46a3aa3a36e9113b25619c916e292bc8"
+      },
+      "body": {
+       "op": "rotate",
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM",
+       "new_key": "ed25519:XaUq4zskvjuUpzqdxZr0oO65jFZTo-VtFuMbyNS0DXU",
+       "effective_at": 6
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:73059063c449b00fb51cfaed53d351bb8231997c5b947af8e9d2b51797d7571c",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "OmeDgSEGQYlZk4EqbQo83j-OIx7cxFmt383Z4jNV5e4cCTAfggLyXU8mB-wqmuPgsmtFjwDjEXF4R4j1kI5UBg"
+      }
+     }
+    },
+    {
+     "signer": "ash-laptop",
+     "note": "single-keeper clearance rejected",
+     "expect": "E_SOD_KEEPER_QUORUM",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "key",
+      "issuer": {
+       "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:12:00Z",
+      "chain": {
+       "seq": 3,
+       "prev": "gp1:sha256:365711a5bd4d1996c26473210f5b73ac46a3aa3a36e9113b25619c916e292bc8"
+      },
+      "body": {
+       "op": "retire",
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM",
+       "reason": "retired",
+       "effective_at": 6
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:ffb4623a4c6cd4a514c4af32cf54ea8c8819f01177e0430503e55b3445abdaff",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "QLkPqLpZIZKJl-q2547J8qWrPMQV7tUMojb1FYUZH466BuhbaCpy9vFOlCBPuO9VtmwQh8fipW9XtwKD00wNAA"
+      }
+     }
+    },
+    {
+     "signer": "alder-desktop",
+     "note": "the member's own other device cannot clear it",
+     "expect": "E_SOD_KEEPER_QUORUM",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "key",
+      "issuer": {
+       "key": "ed25519:J3c7fq5Yt0AZHI--YgSCa8V-uoTLc0zfNvSi1QtHfbk"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:13:00Z",
+      "chain": {
+       "seq": 0,
+       "prev": null
+      },
+      "body": {
+       "op": "retire",
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM",
+       "reason": "key_compromise",
+       "effective_at": 4
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:a1b42b5f9960cc3edfb7c166134dc4a61485ba319557c8163996cda646ec37cd",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "addiOTcU0p4q0FqEEgTMSJGN0CHx5bpTh8HaRQhsg2k8QTXR5BH2Xx-fhU6lbWtn3JcvS2E9DHfbTUrgsZPdAQ"
+      }
+     }
+    },
+    {
+     "signer": "alder-desktop",
+     "note": "only the forked device is quarantined",
+     "expect": "accept",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:J3c7fq5Yt0AZHI--YgSCa8V-uoTLc0zfNvSi1QtHfbk"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:14:00Z",
+      "chain": {
+       "seq": 0,
+       "prev": null
+      },
+      "body": {
+       "question": "Member's other device keeps working",
+       "options": {
+        "a": "yes",
+        "b": "no"
+       },
+       "chosen": "a",
+       "decided_at": "2026-12-12T15:14:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:2a04256164109e4f914a6c3698a3389c90986b7b12f17ba9d7425ea9672680a6",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "8tytAsFXiUNvCdQ2sMSbVMgGQ92QtoPQ2ELsv3JR6qnIGgsHQq2mj91-es5y47PwHDzDJueeuDekzcS7d_XEBA"
+      }
+     }
+    },
+    {
+     "signer": "ash-laptop",
+     "note": "clearance intent",
+     "expect": "accept",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "intent",
+      "issuer": {
+       "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:15:00Z",
+      "chain": {
+       "seq": 3,
+       "prev": "gp1:sha256:365711a5bd4d1996c26473210f5b73ac46a3aa3a36e9113b25619c916e292bc8"
+      },
+      "body": {
+       "hand": "grove:config",
+       "op": "clear_quarantine",
+       "target": {
+        "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+       }
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:5886a161f59ec19d8b226b2c627ab350580639df7b48333a4be620d0ac3e0d02",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "DQGA6OmxZqD6Vy3tOIlhf969Rnd4eyw-ZS8Y0YQwNAQIG4VZnohPaxQixnNQvVai_e0VY7vtvP8EKA4QwnQtBA"
+      }
+     }
+    },
+    {
+     "signer": "ash-laptop",
+     "note": "no open quarantine for that key",
+     "expect": "E_REF",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "intent",
+      "issuer": {
+       "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:16:00Z",
+      "chain": {
+       "seq": 4,
+       "prev": "gp1:sha256:5886a161f59ec19d8b226b2c627ab350580639df7b48333a4be620d0ac3e0d02"
+      },
+      "body": {
+       "hand": "grove:config",
+       "op": "clear_quarantine",
+       "target": {
+        "key": "ed25519:NkUzUmgBvBZwHRRs_1sISfzNi7aEI9JorzNxrd7VMAY"
+       }
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:990a1c420cf5d611376edf29e0f4825d1822311210e04c693550c0875c612a11",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "LQ0FMtyLMjkfMlokYWHb_NER7GlAHvF7w0dlGCSdF14cWf_4IzkSp4eJIpFQHgrO5ZXATqZ4rbReLbrqPhAkBg"
+      }
+     }
+    },
+    {
+     "signer": "ash-laptop",
+     "note": "proposer cannot approve (R3)",
+     "expect": "E_SOD_SELF_APPROVE",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "approval",
+      "issuer": {
+       "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:17:00Z",
+      "chain": {
+       "seq": 4,
+       "prev": "gp1:sha256:5886a161f59ec19d8b226b2c627ab350580639df7b48333a4be620d0ac3e0d02"
+      },
+      "body": {
+       "intent": "gp1:sha256:5886a161f59ec19d8b226b2c627ab350580639df7b48333a4be620d0ac3e0d02",
+       "outcome": "approve",
+       "guards": [
+        {
+         "name": "approver-is-not-proposer",
+         "pass": true
+        }
+       ]
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:eee3e7cfb69b3e2e0f6d945256584da2af9a4e1c62604bd280984a784fc9c4c3",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "U76eiub1kMvgEpNdQCYYVBXnwceRT6vSJJq4qqB-G6DhtjXpEKUvtEXK9o3ojwviUPVK5t_IyD95P3ZkMUZ6DA"
+      }
+     }
+    },
+    {
+     "signer": "birch-laptop",
+     "note": "keeper 1 of 2",
+     "expect": "accept",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "approval",
+      "issuer": {
+       "key": "ed25519:UxW96ywFKlc0NeRNtGAaUmyKhX55BimybnXbWV4cx14"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:18:00Z",
+      "chain": {
+       "seq": 0,
+       "prev": null
+      },
+      "body": {
+       "intent": "gp1:sha256:5886a161f59ec19d8b226b2c627ab350580639df7b48333a4be620d0ac3e0d02",
+       "outcome": "approve",
+       "guards": [
+        {
+         "name": "approver-is-not-proposer",
+         "pass": true
+        }
+       ]
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:bf00ca639c09e9df16d3f5df0741938c4c0f43901d1ec0f58b028e2d3f89097d",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "QawgAvH8fyGAFNbMNjYwanDHwLga8Sosw3LMEKvquaiCYAXj3k-3ay4X7EWD0dkTsNRvV9JLsOEBQMyVb12SCQ"
+      }
+     }
+    },
+    {
+     "signer": "birch-phone",
+     "note": "same keeper member from a second device",
+     "expect": "E_SOD_DUPLICATE_MEMBER",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "approval",
+      "issuer": {
+       "key": "ed25519:5aPKkGFQfhdYzqDGZUjZ4aJ9iiF0yGoyY8IjovdTqRE"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:19:00Z",
+      "chain": {
+       "seq": 0,
+       "prev": null
+      },
+      "body": {
+       "intent": "gp1:sha256:5886a161f59ec19d8b226b2c627ab350580639df7b48333a4be620d0ac3e0d02",
+       "outcome": "approve",
+       "guards": [
+        {
+         "name": "approver-is-not-proposer",
+         "pass": true
+        }
+       ]
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:d534ee8b47be8b8352c8d7fc462ad23f1d638a973ebdcd1bca85e14a6c4a325e",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "wkBle6BJtFenCzBJ0nFKlPnNRdIuMfHYR5WVKvM40J3h7FsK0As-Ldp5pSipjTFIHwGnHDewdxXRu00ULDPFBw"
+      }
+     }
+    },
+    {
+     "signer": "alder-laptop",
+     "note": "one approval does not clear",
+     "expect": "E_KEY_QUARANTINED",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:20:00Z",
+      "chain": {
+       "seq": 2,
+       "prev": "gp1:sha256:4eb4a8a228d1916ba840001e5b5bf3d022106b033ebb4575f364ba38d30eafe8"
+      },
+      "body": {
+       "question": "Still quarantined",
+       "options": {
+        "a": "yes",
+        "b": "no"
+       },
+       "chosen": "a",
+       "decided_at": "2026-12-12T15:20:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:1b180a95ac0134e37d9761d365dec7a275c5e07fb839af7d1c7aa74b051ade67",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "9lPv0nuxEfB7YZMYAuIZ4TgH2qwDjpBoNCOCCdtq6tHjOSyC7RLw4aa18W-nwmsfO-kV21OV11mUZm4jO-f4AA"
+      }
+     }
+    },
+    {
+     "signer": "cedar-laptop",
+     "note": "keeper 2 of 2: quarantine cleared, forked key permanently retired",
+     "expect": "accept",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "approval",
+      "issuer": {
+       "key": "ed25519:IUHM3xy8K4SJHgcMhmUNrdoReK41wDL1tcHy0FA3iXU"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:21:00Z",
+      "chain": {
+       "seq": 0,
+       "prev": null
+      },
+      "body": {
+       "intent": "gp1:sha256:5886a161f59ec19d8b226b2c627ab350580639df7b48333a4be620d0ac3e0d02",
+       "outcome": "approve",
+       "guards": [
+        {
+         "name": "approver-is-not-proposer",
+         "pass": true
+        }
+       ]
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:db163b80eaac7c4531e447d164feb8cd1d29b57f51eceba1c7d1a531a3220257",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "6X0Tfb-H9UfoyooThKr-Scdmn1qoTaPu0lQNQhmkYPuBXz89XQ9S0YiBuNcM1rGzsoRdyZxhlzGbiEvIU91nBw"
+      }
+     }
+    },
+    {
+     "signer": "alder-laptop",
+     "note": "forked key is retired for good",
+     "expect": "E_KEY_REVOKED",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:22:00Z",
+      "chain": {
+       "seq": 2,
+       "prev": "gp1:sha256:4eb4a8a228d1916ba840001e5b5bf3d022106b033ebb4575f364ba38d30eafe8"
+      },
+      "body": {
+       "question": "After clearance",
+       "options": {
+        "a": "yes",
+        "b": "no"
+       },
+       "chosen": "a",
+       "decided_at": "2026-12-12T15:22:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:201af18f9f5ce9a7d2302f5508c7bfc6875702b6e5ba5255aa0f9d62ee5af59a",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "8J7CYcSGDVl9ntYp1LKkW5m4sGgor9lBbD-H759Zxlks4LZN7_6TVExc5mwZ6_wr-ksHmCgDBVFAqgxBeD5uAQ"
+      }
+     }
+    },
+    {
+     "signer": "alder-laptop",
+     "note": "and cannot rotate afterwards",
+     "expect": "E_KEY_REVOKED",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "key",
+      "issuer": {
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:23:00Z",
+      "chain": {
+       "seq": 2,
+       "prev": "gp1:sha256:4eb4a8a228d1916ba840001e5b5bf3d022106b033ebb4575f364ba38d30eafe8"
+      },
+      "body": {
+       "op": "rotate",
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM",
+       "new_key": "ed25519:XaUq4zskvjuUpzqdxZr0oO65jFZTo-VtFuMbyNS0DXU",
+       "effective_at": 10
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:8224c796b753fba05ba2eba66b79f0864c54fe2886f65430a57fdbec0ad098f5",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "yN4n1GRzTmr8_pD1LhErRaMXGkIsw1uOT0H6Efc3WI5_-Fm-VdcP7l3rcmpLBCl2zFSxtcOup78JiDwLBdNhDw"
+      }
+     }
+    },
+    {
+     "signer": "ash-laptop",
+     "note": "already cleared",
+     "expect": "E_REF",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "intent",
+      "issuer": {
+       "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:24:00Z",
+      "chain": {
+       "seq": 4,
+       "prev": "gp1:sha256:5886a161f59ec19d8b226b2c627ab350580639df7b48333a4be620d0ac3e0d02"
+      },
+      "body": {
+       "hand": "grove:config",
+       "op": "clear_quarantine",
+       "target": {
+        "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+       }
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:bb7bacad75001a9a089d54f0b9b09d232041e4b5cbe5bb664587fe46439a9681",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "54fhJp_5xQrZmrRPBd06sDGPvPp_r447O6kNkfJ1wXL7motUefwqTbGkz3sz141LB_yaVG36U6x01IyUhvWdDQ"
+      }
+     }
+    },
+    {
+     "signer": "ash-laptop",
+     "note": "keeper enrolls a fresh key for the device",
+     "expect": "accept",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "key",
+      "issuer": {
+       "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:25:00Z",
+      "chain": {
+       "seq": 4,
+       "prev": "gp1:sha256:5886a161f59ec19d8b226b2c627ab350580639df7b48333a4be620d0ac3e0d02"
+      },
+      "body": {
+       "op": "enroll",
+       "member_id": "m-alder",
+       "device_id": "alder-laptop",
+       "key": "ed25519:AW8N-qCd3_leRN0zEf3Bi9sHQoB_Dd50K3GwN5-txxc",
+       "roles": [
+        "steward"
+       ],
+       "effective_at": 10
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:0e0da8cf659ad6828766d76cc4749a498fa471db9e7aaa57730a30014c4b3470",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "DfIJxsHVb5724ZdL2Dr2RrTfIepzy-ooafKis_JxK53pua3wvLcm92_cHKXK-7BaRXoTPdUXPSdv-MHTt1vADA"
+      }
+     }
+    },
+    {
+     "signer": "alder-laptop-new",
+     "note": "new export chain from seq 0",
+     "expect": "accept",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:AW8N-qCd3_leRN0zEf3Bi9sHQoB_Dd50K3GwN5-txxc"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:26:00Z",
+      "chain": {
+       "seq": 0,
+       "prev": null
+      },
+      "body": {
+       "question": "Fresh key, fresh chain",
+       "options": {
+        "a": "yes",
+        "b": "no"
+       },
+       "chosen": "a",
+       "decided_at": "2026-12-12T15:26:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:5f65a8c159dd70eaa5e1a38f0cd288892fef8bc8c093fe1e78d1bdd2a2f0eef0",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "5CP1HVhnbGfBA2rnsTICQplSkCtvXqbBeQomgGETdhPrf4J5AWZdfUgnHt0GWTpB8CvrradQgFpYlirLg_DUAQ"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "log_size": 12,
+    "head": "7f014657b79891302cba92489588f798441dfff5cd07ddc3461fc13594689670",
+    "state_hash": "bb12a0e7261a5e95fb407353689a30a355cc1cd77ae88ad25c260f17f096d726",
+    "registry": {
+     "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM": {
+      "member_id": "m-alder",
+      "roles": [
+       "steward"
+      ],
+      "until": 10,
+      "reason": "forked"
+     },
+     "ed25519:5aPKkGFQfhdYzqDGZUjZ4aJ9iiF0yGoyY8IjovdTqRE": {
+      "member_id": "m-birch",
+      "roles": [
+       "keeper"
+      ],
+      "until": null,
+      "reason": null
+     },
+     "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto": {
+      "member_id": "m-ash",
+      "roles": [
+       "keeper"
+      ],
+      "until": null,
+      "reason": null
+     },
+     "ed25519:AW8N-qCd3_leRN0zEf3Bi9sHQoB_Dd50K3GwN5-txxc": {
+      "member_id": "m-alder",
+      "roles": [
+       "steward"
+      ],
+      "until": null,
+      "reason": null
+     },
+     "ed25519:IUHM3xy8K4SJHgcMhmUNrdoReK41wDL1tcHy0FA3iXU": {
+      "member_id": "m-cedar",
+      "roles": [
+       "keeper"
+      ],
+      "until": null,
+      "reason": null
+     },
+     "ed25519:J3c7fq5Yt0AZHI--YgSCa8V-uoTLc0zfNvSi1QtHfbk": {
+      "member_id": "m-alder",
+      "roles": [
+       "approver",
+       "steward"
+      ],
+      "until": null,
+      "reason": null
+     },
+     "ed25519:NkUzUmgBvBZwHRRs_1sISfzNi7aEI9JorzNxrd7VMAY": {
+      "member_id": "m-hazel",
+      "roles": [
+       "approver"
+      ],
+      "until": null,
+      "reason": null
+     },
+     "ed25519:UxW96ywFKlc0NeRNtGAaUmyKhX55BimybnXbWV4cx14": {
+      "member_id": "m-birch",
+      "roles": [
+       "keeper"
+      ],
+      "until": null,
+      "reason": null
+     }
+    },
+    "tainted": [],
+    "quarantine": {
+     "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM": {
+      "member_id": "m-alder",
+      "device_id": "alder-laptop",
+      "seq": 1,
+      "packets": [
+       "gp1:sha256:4eb4a8a228d1916ba840001e5b5bf3d022106b033ebb4575f364ba38d30eafe8",
+       "gp1:sha256:e0baacf778b805d1d730ce7690d46afb9ad709b9d194f146167db52b0f7798de"
+      ],
+      "keys": [
+       "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      ],
+      "from": 5,
+      "cleared_at": 9,
+      "cleared_by": "gp1:sha256:5886a161f59ec19d8b226b2c627ab350580639df7b48333a4be620d0ac3e0d02"
+     }
+    },
+    "checkpoints": [
+     {
+      "log_size": 6,
+      "head": "0f6e8370f11fb22c9c47aaed022d62e41b14bb7cd09870f2c81f71f35ecfbc02",
+      "state_hash": "7c8af304a95a7f93560c278ebc9e32d29efa1d82a01c60fe174cfd6cfe45ccf6"
+     },
+     {
+      "log_size": 9,
+      "head": "21bad8a109fd4fa8d9d867ebcfc3068f9b70ff86a705694d9f66a74cd561f801",
+      "state_hash": "0d2d7c321d093752df13f1da3c3c41b6bd8c08193e00e809c0f2c2214293bfae"
+     },
+     {
+      "log_size": 10,
+      "head": "4210f81363a026bc61093d91e1f8ec0b19a2d8bf18e75c8adba5926e4eea81e0",
+      "state_hash": "9b58a8b94a5640f9cf7d53d7c2afa412ed8daa4a7ff8abb9d964133cdf5968ae"
+     },
+     {
+      "log_size": 12,
+      "head": "7f014657b79891302cba92489588f798441dfff5cd07ddc3461fc13594689670",
+      "state_hash": "bb12a0e7261a5e95fb407353689a30a355cc1cd77ae88ad25c260f17f096d726"
+     }
+    ],
+    "recorded_log": [
+     {
+      "packet": {
+       "gp": "grove-packet.v1",
+       "kind": "key",
+       "issuer": {
+        "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto"
+       },
+       "audience": {
+        "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+        "ring": 1,
+        "epoch": "ep-0001"
+       },
+       "issued_at": "2026-12-12T15:01:00Z",
+       "chain": {
+        "seq": 0,
+        "prev": null
+       },
+       "body": {
+        "op": "enroll",
+        "member_id": "m-alder",
+        "device_id": "alder-laptop",
+        "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM",
+        "roles": [
+         "steward"
+        ],
+        "effective_at": 0
+       },
+       "provenance": {
+        "authored_by": "human",
+        "gate": {
+         "outcome": "approve",
+         "consent": "per_item"
+        }
+       },
+       "id": "gp1:sha256:69119aa197c12a6b494cafc59bab820b86b1fadc800b9af872bad64af462b79a",
+       "sig": {
+        "alg": "Ed25519",
+        "value": "14p2XXMhqa767avxrCwpzMU5MhBVJO1Nk6TfywGBk1FxkYhhoF7y_2ilyKu54shKtk2kgDMhr5YWI78ROZq4CA"
+       }
+      },
+      "intake": {}
+     },
+     {
+      "packet": {
+       "gp": "grove-packet.v1",
+       "kind": "key",
+       "issuer": {
+        "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto"
+       },
+       "audience": {
+        "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+        "ring": 1,
+        "epoch": "ep-0001"
+       },
+       "issued_at": "2026-12-12T15:02:00Z",
+       "chain": {
+        "seq": 1,
+        "prev": "gp1:sha256:69119aa197c12a6b494cafc59bab820b86b1fadc800b9af872bad64af462b79a"
+       },
+       "body": {
+        "op": "enroll",
+        "member_id": "m-alder",
+        "device_id": "alder-desktop",
+        "key": "ed25519:J3c7fq5Yt0AZHI--YgSCa8V-uoTLc0zfNvSi1QtHfbk",
+        "roles": [
+         "approver",
+         "steward"
+        ],
+        "effective_at": 1
+       },
+       "provenance": {
+        "authored_by": "human",
+        "gate": {
+         "outcome": "approve",
+         "consent": "per_item"
+        }
+       },
+       "id": "gp1:sha256:ce6cb88dd2b50c53b373397daddd6537769c6ce53e44bca2098ed9ef1397df17",
+       "sig": {
+        "alg": "Ed25519",
+        "value": "fHjUBbWYe1ut9PLSZPFY2gq9qmi2XsG0Ng67Gj3rpFJ0csth9_-f3UtGcq1yE3gFNuBAaWBZM7kYUm5le0BXDQ"
+       }
+      },
+      "intake": {}
+     },
+     {
+      "packet": {
+       "gp": "grove-packet.v1",
+       "kind": "key",
+       "issuer": {
+        "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto"
+       },
+       "audience": {
+        "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+        "ring": 1,
+        "epoch": "ep-0001"
+       },
+       "issued_at": "2026-12-12T15:03:00Z",
+       "chain": {
+        "seq": 2,
+        "prev": "gp1:sha256:ce6cb88dd2b50c53b373397daddd6537769c6ce53e44bca2098ed9ef1397df17"
+       },
+       "body": {
+        "op": "enroll",
+        "member_id": "m-hazel",
+        "device_id": "hazel-laptop",
+        "key": "ed25519:NkUzUmgBvBZwHRRs_1sISfzNi7aEI9JorzNxrd7VMAY",
+        "roles": [
+         "approver"
+        ],
+        "effective_at": 2
+       },
+       "provenance": {
+        "authored_by": "human",
+        "gate": {
+         "outcome": "approve",
+         "consent": "per_item"
+        }
+       },
+       "id": "gp1:sha256:365711a5bd4d1996c26473210f5b73ac46a3aa3a36e9113b25619c916e292bc8",
+       "sig": {
+        "alg": "Ed25519",
+        "value": "9UDAyj1qkdabhpzGe1RLicL8t2APVv7cwKb5p8qpvCQUqtwdumZoaX4tSf3Be6kor9fbebVtezWph-G04O6yAA"
+       }
+      },
+      "intake": {}
+     },
+     {
+      "packet": {
+       "gp": "grove-packet.v1",
+       "kind": "decision",
+       "issuer": {
+        "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+       },
+       "audience": {
+        "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+        "ring": 1,
+        "epoch": "ep-0001"
+       },
+       "issued_at": "2026-12-12T15:04:00Z",
+       "chain": {
+        "seq": 0,
+        "prev": null
+       },
+       "body": {
+        "question": "Replace switch in closet 2?",
+        "options": {
+         "a": "yes",
+         "b": "no"
+        },
+        "chosen": "a",
+        "decided_at": "2026-12-12T15:04:00Z"
+       },
+       "provenance": {
+        "authored_by": "human",
+        "gate": {
+         "outcome": "approve",
+         "consent": "per_item"
+        }
+       },
+       "id": "gp1:sha256:4415f0643ee76dc405291600d8b31e548a56d01deb2048ddbb59c51ccea6578a",
+       "sig": {
+        "alg": "Ed25519",
+        "value": "bbMTqW5lAWszLSWO3ciUDHxNRvSMemFu1fSCFJdMsZ-fIQ3SMCeXnCAke1RDumXj_ys9b2QaDOzp-tulkTQYDw"
+       }
+      },
+      "intake": {}
+     },
+     {
+      "packet": {
+       "gp": "grove-packet.v1",
+       "kind": "decision",
+       "issuer": {
+        "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+       },
+       "audience": {
+        "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+        "ring": 1,
+        "epoch": "ep-0001"
+       },
+       "issued_at": "2026-12-12T15:05:00Z",
+       "chain": {
+        "seq": 1,
+        "prev": "gp1:sha256:4415f0643ee76dc405291600d8b31e548a56d01deb2048ddbb59c51ccea6578a"
+       },
+       "body": {
+        "question": "Label format v2?",
+        "options": {
+         "a": "yes",
+         "b": "no"
+        },
+        "chosen": "a",
+        "decided_at": "2026-12-12T15:05:00Z"
+       },
+       "provenance": {
+        "authored_by": "human",
+        "gate": {
+         "outcome": "approve",
+         "consent": "per_item"
+        }
+       },
+       "id": "gp1:sha256:4eb4a8a228d1916ba840001e5b5bf3d022106b033ebb4575f364ba38d30eafe8",
+       "sig": {
+        "alg": "Ed25519",
+        "value": "08o0Ymb78BDopk27VCA9zi6FEERIs82n_olwr02MOG2W1kqYr9gJSAWlzxXNvJwNe5m5xbdhtQWi_1p4qxQRCA"
+       }
+      },
+      "intake": {}
+     },
+     {
+      "packet": {
+       "gp": "grove-packet.v1",
+       "kind": "decision",
+       "issuer": {
+        "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+       },
+       "audience": {
+        "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+        "ring": 1,
+        "epoch": "ep-0001"
+       },
+       "issued_at": "2026-12-12T15:08:00Z",
+       "chain": {
+        "seq": 1,
+        "prev": "gp1:sha256:4415f0643ee76dc405291600d8b31e548a56d01deb2048ddbb59c51ccea6578a"
+       },
+       "body": {
+        "question": "Label format v3?",
+        "options": {
+         "a": "yes"
+        },
+        "chosen": "a",
+        "decided_at": "2026-12-12T15:08:00Z"
+       },
+       "provenance": {
+        "authored_by": "human",
+        "gate": {
+         "outcome": "approve",
+         "consent": "per_item"
+        }
+       },
+       "id": "gp1:sha256:e0baacf778b805d1d730ce7690d46afb9ad709b9d194f146167db52b0f7798de",
+       "sig": {
+        "alg": "Ed25519",
+        "value": "qDc7nUjKRQXj8kDcOUVGvloDBUpmg68E84bojJf5QDUOLMCP277o1YRuBzcUQ3Iq8BFiwLoN5eU7_i4psifiBQ"
+       }
+      },
+      "intake": {
+       "fork": {
+        "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM",
+        "seq": 1,
+        "with": "gp1:sha256:4eb4a8a228d1916ba840001e5b5bf3d022106b033ebb4575f364ba38d30eafe8"
+       }
+      }
+     },
+     {
+      "packet": {
+       "gp": "grove-packet.v1",
+       "kind": "decision",
+       "issuer": {
+        "key": "ed25519:J3c7fq5Yt0AZHI--YgSCa8V-uoTLc0zfNvSi1QtHfbk"
+       },
+       "audience": {
+        "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+        "ring": 1,
+        "epoch": "ep-0001"
+       },
+       "issued_at": "2026-12-12T15:14:00Z",
+       "chain": {
+        "seq": 0,
+        "prev": null
+       },
+       "body": {
+        "question": "Member's other device keeps working",
+        "options": {
+         "a": "yes",
+         "b": "no"
+        },
+        "chosen": "a",
+        "decided_at": "2026-12-12T15:14:00Z"
+       },
+       "provenance": {
+        "authored_by": "human",
+        "gate": {
+         "outcome": "approve",
+         "consent": "per_item"
+        }
+       },
+       "id": "gp1:sha256:2a04256164109e4f914a6c3698a3389c90986b7b12f17ba9d7425ea9672680a6",
+       "sig": {
+        "alg": "Ed25519",
+        "value": "8tytAsFXiUNvCdQ2sMSbVMgGQ92QtoPQ2ELsv3JR6qnIGgsHQq2mj91-es5y47PwHDzDJueeuDekzcS7d_XEBA"
+       }
+      },
+      "intake": {}
+     },
+     {
+      "packet": {
+       "gp": "grove-packet.v1",
+       "kind": "intent",
+       "issuer": {
+        "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto"
+       },
+       "audience": {
+        "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+        "ring": 1,
+        "epoch": "ep-0001"
+       },
+       "issued_at": "2026-12-12T15:15:00Z",
+       "chain": {
+        "seq": 3,
+        "prev": "gp1:sha256:365711a5bd4d1996c26473210f5b73ac46a3aa3a36e9113b25619c916e292bc8"
+       },
+       "body": {
+        "hand": "grove:config",
+        "op": "clear_quarantine",
+        "target": {
+         "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+        }
+       },
+       "provenance": {
+        "authored_by": "human",
+        "gate": {
+         "outcome": "approve",
+         "consent": "per_item"
+        }
+       },
+       "id": "gp1:sha256:5886a161f59ec19d8b226b2c627ab350580639df7b48333a4be620d0ac3e0d02",
+       "sig": {
+        "alg": "Ed25519",
+        "value": "DQGA6OmxZqD6Vy3tOIlhf969Rnd4eyw-ZS8Y0YQwNAQIG4VZnohPaxQixnNQvVai_e0VY7vtvP8EKA4QwnQtBA"
+       }
+      },
+      "intake": {}
+     },
+     {
+      "packet": {
+       "gp": "grove-packet.v1",
+       "kind": "approval",
+       "issuer": {
+        "key": "ed25519:UxW96ywFKlc0NeRNtGAaUmyKhX55BimybnXbWV4cx14"
+       },
+       "audience": {
+        "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+        "ring": 1,
+        "epoch": "ep-0001"
+       },
+       "issued_at": "2026-12-12T15:18:00Z",
+       "chain": {
+        "seq": 0,
+        "prev": null
+       },
+       "body": {
+        "intent": "gp1:sha256:5886a161f59ec19d8b226b2c627ab350580639df7b48333a4be620d0ac3e0d02",
+        "outcome": "approve",
+        "guards": [
+         {
+          "name": "approver-is-not-proposer",
+          "pass": true
+         }
+        ]
+       },
+       "provenance": {
+        "authored_by": "human",
+        "gate": {
+         "outcome": "approve",
+         "consent": "per_item"
+        }
+       },
+       "id": "gp1:sha256:bf00ca639c09e9df16d3f5df0741938c4c0f43901d1ec0f58b028e2d3f89097d",
+       "sig": {
+        "alg": "Ed25519",
+        "value": "QawgAvH8fyGAFNbMNjYwanDHwLga8Sosw3LMEKvquaiCYAXj3k-3ay4X7EWD0dkTsNRvV9JLsOEBQMyVb12SCQ"
+       }
+      },
+      "intake": {}
+     },
+     {
+      "packet": {
+       "gp": "grove-packet.v1",
+       "kind": "approval",
+       "issuer": {
+        "key": "ed25519:IUHM3xy8K4SJHgcMhmUNrdoReK41wDL1tcHy0FA3iXU"
+       },
+       "audience": {
+        "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+        "ring": 1,
+        "epoch": "ep-0001"
+       },
+       "issued_at": "2026-12-12T15:21:00Z",
+       "chain": {
+        "seq": 0,
+        "prev": null
+       },
+       "body": {
+        "intent": "gp1:sha256:5886a161f59ec19d8b226b2c627ab350580639df7b48333a4be620d0ac3e0d02",
+        "outcome": "approve",
+        "guards": [
+         {
+          "name": "approver-is-not-proposer",
+          "pass": true
+         }
+        ]
+       },
+       "provenance": {
+        "authored_by": "human",
+        "gate": {
+         "outcome": "approve",
+         "consent": "per_item"
+        }
+       },
+       "id": "gp1:sha256:db163b80eaac7c4531e447d164feb8cd1d29b57f51eceba1c7d1a531a3220257",
+       "sig": {
+        "alg": "Ed25519",
+        "value": "6X0Tfb-H9UfoyooThKr-Scdmn1qoTaPu0lQNQhmkYPuBXz89XQ9S0YiBuNcM1rGzsoRdyZxhlzGbiEvIU91nBw"
+       }
+      },
+      "intake": {}
+     },
+     {
+      "packet": {
+       "gp": "grove-packet.v1",
+       "kind": "key",
+       "issuer": {
+        "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto"
+       },
+       "audience": {
+        "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+        "ring": 1,
+        "epoch": "ep-0001"
+       },
+       "issued_at": "2026-12-12T15:25:00Z",
+       "chain": {
+        "seq": 4,
+        "prev": "gp1:sha256:5886a161f59ec19d8b226b2c627ab350580639df7b48333a4be620d0ac3e0d02"
+       },
+       "body": {
+        "op": "enroll",
+        "member_id": "m-alder",
+        "device_id": "alder-laptop",
+        "key": "ed25519:AW8N-qCd3_leRN0zEf3Bi9sHQoB_Dd50K3GwN5-txxc",
+        "roles": [
+         "steward"
+        ],
+        "effective_at": 10
+       },
+       "provenance": {
+        "authored_by": "human",
+        "gate": {
+         "outcome": "approve",
+         "consent": "per_item"
+        }
+       },
+       "id": "gp1:sha256:0e0da8cf659ad6828766d76cc4749a498fa471db9e7aaa57730a30014c4b3470",
+       "sig": {
+        "alg": "Ed25519",
+        "value": "DfIJxsHVb5724ZdL2Dr2RrTfIepzy-ooafKis_JxK53pua3wvLcm92_cHKXK-7BaRXoTPdUXPSdv-MHTt1vADA"
+       }
+      },
+      "intake": {}
+     },
+     {
+      "packet": {
+       "gp": "grove-packet.v1",
+       "kind": "decision",
+       "issuer": {
+        "key": "ed25519:AW8N-qCd3_leRN0zEf3Bi9sHQoB_Dd50K3GwN5-txxc"
+       },
+       "audience": {
+        "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+        "ring": 1,
+        "epoch": "ep-0001"
+       },
+       "issued_at": "2026-12-12T15:26:00Z",
+       "chain": {
+        "seq": 0,
+        "prev": null
+       },
+       "body": {
+        "question": "Fresh key, fresh chain",
+        "options": {
+         "a": "yes",
+         "b": "no"
+        },
+        "chosen": "a",
+        "decided_at": "2026-12-12T15:26:00Z"
+       },
+       "provenance": {
+        "authored_by": "human",
+        "gate": {
+         "outcome": "approve",
+         "consent": "per_item"
+        }
+       },
+       "id": "gp1:sha256:5f65a8c159dd70eaa5e1a38f0cd288892fef8bc8c093fe1e78d1bdd2a2f0eef0",
+       "sig": {
+        "alg": "Ed25519",
+        "value": "5CP1HVhnbGfBA2rnsTICQplSkCtvXqbBeQomgGETdhPrf4J5AWZdfUgnHt0GWTpB8CvrradQgFpYlirLg_DUAQ"
+       }
+      },
+      "intake": {}
+     }
+    ],
+    "fork_proof_ids": [
+     "gp1:sha256:4eb4a8a228d1916ba840001e5b5bf3d022106b033ebb4575f364ba38d30eafe8",
+     "gp1:sha256:e0baacf778b805d1d730ce7690d46afb9ad709b9d194f146167db52b0f7798de"
+    ]
+   },
+   "fork_proof": {
+    "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM",
+    "seq": 1,
+    "packets": [
+     {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:05:00Z",
+      "chain": {
+       "seq": 1,
+       "prev": "gp1:sha256:4415f0643ee76dc405291600d8b31e548a56d01deb2048ddbb59c51ccea6578a"
+      },
+      "body": {
+       "question": "Label format v2?",
+       "options": {
+        "a": "yes",
+        "b": "no"
+       },
+       "chosen": "a",
+       "decided_at": "2026-12-12T15:05:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:4eb4a8a228d1916ba840001e5b5bf3d022106b033ebb4575f364ba38d30eafe8",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "08o0Ymb78BDopk27VCA9zi6FEERIs82n_olwr02MOG2W1kqYr9gJSAWlzxXNvJwNe5m5xbdhtQWi_1p4qxQRCA"
+      }
+     },
+     {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:08:00Z",
+      "chain": {
+       "seq": 1,
+       "prev": "gp1:sha256:4415f0643ee76dc405291600d8b31e548a56d01deb2048ddbb59c51ccea6578a"
+      },
+      "body": {
+       "question": "Label format v3?",
+       "options": {
+        "a": "yes"
+       },
+       "chosen": "a",
+       "decided_at": "2026-12-12T15:08:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:e0baacf778b805d1d730ce7690d46afb9ad709b9d194f146167db52b0f7798de",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "qDc7nUjKRQXj8kDcOUVGvloDBUpmg68E84bojJf5QDUOLMCP277o1YRuBzcUQ3Iq8BFiwLoN5eU7_i4psifiBQ"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "15.3-quarantine-survives-pending-rotation",
+   "description": "A fork while a self-rotation is pending quarantines the old and the new key.",
+   "genesis": {
+    "config": {
+     "gp_genesis": "grove-packet.v1",
+     "name": "Example Grove (example.invalid)",
+     "ring": 1,
+     "created_at": "2026-12-12T15:00:00Z",
+     "kinds": [
+      "approval",
+      "decision",
+      "evidence",
+      "intent",
+      "key",
+      "receipt",
+      "revoke"
+     ],
+     "members": [
+      {
+       "member_id": "m-ash",
+       "device_id": "ash-laptop",
+       "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto",
+       "roles": [
+        "keeper"
+       ]
+      },
+      {
+       "member_id": "m-birch",
+       "device_id": "birch-laptop",
+       "key": "ed25519:UxW96ywFKlc0NeRNtGAaUmyKhX55BimybnXbWV4cx14",
+       "roles": [
+        "keeper"
+       ]
+      },
+      {
+       "member_id": "m-birch",
+       "device_id": "birch-phone",
+       "key": "ed25519:5aPKkGFQfhdYzqDGZUjZ4aJ9iiF0yGoyY8IjovdTqRE",
+       "roles": [
+        "keeper"
+       ]
+      },
+      {
+       "member_id": "m-cedar",
+       "device_id": "cedar-laptop",
+       "key": "ed25519:IUHM3xy8K4SJHgcMhmUNrdoReK41wDL1tcHy0FA3iXU",
+       "roles": [
+        "keeper"
+       ]
+      }
+     ],
+     "keeper_quorum": 2,
+     "epoch": {
+      "id": "ep-0001",
+      "pack": "pack:inventory@3",
+      "commit": "eRLswntEa1gVml-K42WFKb0axkki0HKjwPWJatDv8NM"
+     },
+     "erasable": [
+      "device.owner"
+     ]
+    },
+    "sigs": [
+     {
+      "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto",
+      "value": "MECLxAIx3Vp5Mlz3l4kInQjCqHMrClbzRSoY0YbB0enrNzsbQdYZMXKXdKcjt8AfYFKVhPpgmJQxsDLBYFn1Aw"
+     },
+     {
+      "key": "ed25519:UxW96ywFKlc0NeRNtGAaUmyKhX55BimybnXbWV4cx14",
+      "value": "Ez2uXlIwX_9h6jmS3v2lr0AKemYT3WSTi5dxVc4ybk3YFnpvSDYzmtmVBmWb56jRqtUap53Dn-SAC4dizvaDDg"
+     }
+    ]
+   },
+   "vault": {
+    "match_keys": {
+     "ep-0001": "eBkJ5eiptWjX-QAdXMQSpAXNSncgv9Or-DJ2VjMLnFA",
+     "ep-0002": "XQdOFGGf2CeFODVwpIAshP-Lus2DA6fgRzrQpJNWDS0"
+    },
+    "data": {}
+   },
+   "entries": [
+    {
+     "signer": "ash-laptop",
+     "note": "enroll hazel-laptop",
+     "expect": "accept",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "key",
+      "issuer": {
+       "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:01:00Z",
+      "chain": {
+       "seq": 0,
+       "prev": null
+      },
+      "body": {
+       "op": "enroll",
+       "member_id": "m-hazel",
+       "device_id": "hazel-laptop",
+       "key": "ed25519:NkUzUmgBvBZwHRRs_1sISfzNi7aEI9JorzNxrd7VMAY",
+       "roles": [
+        "approver",
+        "steward"
+       ],
+       "effective_at": 0
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:b35ab3c0c703217d2dc1bdd213864ef9adc0aea3e08368a23bb9531cd2f73c0a",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "0Xt5_2263b892b9sV48fH2S3An6ArbRiJxfzc1Da9j04QJrD41rUGy7F00VNqe3j5QUKX0tCpQcH3Y-c1UQVBw"
+      }
+     }
+    },
+    {
+     "signer": "hazel-laptop",
+     "note": "seq 0",
+     "expect": "accept",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:NkUzUmgBvBZwHRRs_1sISfzNi7aEI9JorzNxrd7VMAY"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:02:00Z",
+      "chain": {
+       "seq": 0,
+       "prev": null
+      },
+      "body": {
+       "question": "Rename VLAN 30?",
+       "options": {
+        "a": "yes",
+        "b": "no"
+       },
+       "chosen": "a",
+       "decided_at": "2026-12-12T15:02:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:0afefe22521465336d34e3300d8f687b4122bfded32aaafacf616f42b271447b",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "_-r-pLVUEkNJF28nXIgCaYN2X1Sbw-RgrZJ_p0hbb0Aj6CwuvuUjcMEYLrpk92-GZI0F_2VsKLZbC1ffDDKGBg"
+      }
+     }
+    },
+    {
+     "signer": "hazel-laptop",
+     "note": "self-rotation scheduled 3 entries ahead",
+     "expect": "accept",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "key",
+      "issuer": {
+       "key": "ed25519:NkUzUmgBvBZwHRRs_1sISfzNi7aEI9JorzNxrd7VMAY"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:03:00Z",
+      "chain": {
+       "seq": 1,
+       "prev": "gp1:sha256:0afefe22521465336d34e3300d8f687b4122bfded32aaafacf616f42b271447b"
+      },
+      "body": {
+       "op": "rotate",
+       "key": "ed25519:NkUzUmgBvBZwHRRs_1sISfzNi7aEI9JorzNxrd7VMAY",
+       "new_key": "ed25519:WIOScRYP7NRuDn9SuyU1o3G5w4wn-185NJ42HEjSN24",
+       "effective_at": 5
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:92384bccb91a332f2870490031188574857c19a6c95ff4fa908ef060c010e3c7",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "B_ADcVKAtRhs0CejyL7rYF_W4BbaRJfnYkn2Ap3OiF10WVjmoLjqi2h_f_MZRhwxqV1lgEZbav5MwaQsSpdIAg"
+      }
+     }
+    },
+    {
+     "signer": "hazel-laptop",
+     "note": "fork at seq 1 while the rotation is pending",
+     "expect": "quarantine",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:NkUzUmgBvBZwHRRs_1sISfzNi7aEI9JorzNxrd7VMAY"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:04:00Z",
+      "chain": {
+       "seq": 1,
+       "prev": "gp1:sha256:0afefe22521465336d34e3300d8f687b4122bfded32aaafacf616f42b271447b"
+      },
+      "body": {
+       "question": "Rename VLAN 31?",
+       "options": {
+        "a": "yes"
+       },
+       "chosen": "a",
+       "decided_at": "2026-12-12T15:04:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:1c8d8e8e1f1bd67ee8d559133ed2e4e3d516f007f08d74d22ceded11afa0f40f",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "vfmU1B2TUZHH5xniKGK1YJIxUrBPE1ZUrCvkZNwrjBS_J04hITPzwGSv7akug--M9XBpcAQXFKcTsdA-rJlLBg"
+      }
+     }
+    },
+    {
+     "signer": "ash-laptop",
+     "note": "log advances past effective_at",
+     "expect": "accept",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "key",
+      "issuer": {
+       "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:05:00Z",
+      "chain": {
+       "seq": 1,
+       "prev": "gp1:sha256:b35ab3c0c703217d2dc1bdd213864ef9adc0aea3e08368a23bb9531cd2f73c0a"
+      },
+      "body": {
+       "op": "enroll",
+       "member_id": "m-juniper",
+       "device_id": "juniper-laptop",
+       "key": "ed25519:j4mT60lArDyiA3FnWbjCG2nb0ioJNi65S6HLcnXPJWA",
+       "roles": [
+        "approver"
+       ],
+       "effective_at": 4
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:79b5e02cf0326d7db59701df173b50a4e9707489786d574d0f4f6eb5c84b226b",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "ap6YQ-DV_lCiq4amj0uDTPs3cRJx0fmr3ZYNLTcJd7jog72ZeA8SZcP6KmOTvRdw1JCSnfLn7fZjttnJnh4IAg"
+      }
+     }
+    },
+    {
+     "signer": "hazel-laptop-2",
+     "note": "Q8: quarantine survives self-rotation; the successor key inherits it",
+     "expect": "E_KEY_QUARANTINED",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:WIOScRYP7NRuDn9SuyU1o3G5w4wn-185NJ42HEjSN24"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:06:00Z",
+      "chain": {
+       "seq": 0,
+       "prev": null
+      },
+      "body": {
+       "question": "Successor key",
+       "options": {
+        "a": "yes",
+        "b": "no"
+       },
+       "chosen": "a",
+       "decided_at": "2026-12-12T15:06:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:1e464b4cd22b449c67cccda5b9c0280184880c7aa05d4a34ddb6eb5d9c51a747",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "ggGtwf9gLABe52qZJyYYonkiwZpMp39gIAWgDY9mQ8ydRfmGyVt66logScrHTglXJbAkTVAFoJ10NcpruzwWCQ"
+      }
+     }
+    },
+    {
+     "signer": "birch-laptop",
+     "note": "",
+     "expect": "accept",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "intent",
+      "issuer": {
+       "key": "ed25519:UxW96ywFKlc0NeRNtGAaUmyKhX55BimybnXbWV4cx14"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:07:00Z",
+      "chain": {
+       "seq": 0,
+       "prev": null
+      },
+      "body": {
+       "hand": "grove:config",
+       "op": "clear_quarantine",
+       "target": {
+        "key": "ed25519:NkUzUmgBvBZwHRRs_1sISfzNi7aEI9JorzNxrd7VMAY"
+       }
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:637ba9fd43ea7b3f82f4faebef6ee56572393a7bb90f22c153aded839b02123b",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "x6PY1dGojYVAedBQN4ZHh-1DInsuMPefQzYRVrswFjudyuZsV4oHxFtc7w64sD7-21HZyMulO_MSV9adYmRjAg"
+      }
+     }
+    },
+    {
+     "signer": "ash-laptop",
+     "note": "",
+     "expect": "accept",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "approval",
+      "issuer": {
+       "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:08:00Z",
+      "chain": {
+       "seq": 2,
+       "prev": "gp1:sha256:79b5e02cf0326d7db59701df173b50a4e9707489786d574d0f4f6eb5c84b226b"
+      },
+      "body": {
+       "intent": "gp1:sha256:637ba9fd43ea7b3f82f4faebef6ee56572393a7bb90f22c153aded839b02123b",
+       "outcome": "approve",
+       "guards": [
+        {
+         "name": "approver-is-not-proposer",
+         "pass": true
+        }
+       ]
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:c6ad9c69ccbdf1e600c866d8a8127c3202ea6e24968d5ba44a7dff51301be2a0",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "_C-KkoZm5XkgNVm8AEH6aT99vxgIBRMThqqrvu4qOUVTR4nzVWSZKmnp-zXQb5LXqdNIeCNqeDX7EHtDi-JcCw"
+      }
+     }
+    },
+    {
+     "signer": "cedar-laptop",
+     "note": "cleared: forked key and its successor both retired",
+     "expect": "accept",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "approval",
+      "issuer": {
+       "key": "ed25519:IUHM3xy8K4SJHgcMhmUNrdoReK41wDL1tcHy0FA3iXU"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:09:00Z",
+      "chain": {
+       "seq": 0,
+       "prev": null
+      },
+      "body": {
+       "intent": "gp1:sha256:637ba9fd43ea7b3f82f4faebef6ee56572393a7bb90f22c153aded839b02123b",
+       "outcome": "approve",
+       "guards": [
+        {
+         "name": "approver-is-not-proposer",
+         "pass": true
+        }
+       ]
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:43d5937e8b6684e17ab1ed259016044127e3e4686573a5e6830d941a84457320",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "UC_UxkmeQ_bKcD5XEPWdYGalHzicwDF2CLJfy0J52JfUaQqkg89gi1TKuoje-FXoJ1_AZ-Yr1GEGqRpsD6kbAw"
+      }
+     }
+    },
+    {
+     "signer": "hazel-laptop-2",
+     "note": "successor retired too",
+     "expect": "E_KEY_REVOKED",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:WIOScRYP7NRuDn9SuyU1o3G5w4wn-185NJ42HEjSN24"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:10:00Z",
+      "chain": {
+       "seq": 0,
+       "prev": null
+      },
+      "body": {
+       "question": "Successor after clearance",
+       "options": {
+        "a": "yes",
+        "b": "no"
+       },
+       "chosen": "a",
+       "decided_at": "2026-12-12T15:10:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:fcfd0ca007b37b721b2dcd3609ca00955a59877d076fc5b2bdb753690200c32c",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "5pCxUsrl7mxIg4vRua7cTIzg8fZBkreJxP9R9qMD_C6t5qoeMLVi0THlKaTk7PYwTNOlcBOwICxdYgys9merCQ"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "log_size": 8,
+    "head": "9a2f200db7b9a0c804bd052c47b8c80461ccb2e9c9f8b2cbdd1eacf6cf4622a8",
+    "state_hash": "34c2d7f3bfd3916aa211579283c78342f99b1de4bd44cf10c4ca805f56a318ca",
+    "registry": {
+     "ed25519:5aPKkGFQfhdYzqDGZUjZ4aJ9iiF0yGoyY8IjovdTqRE": {
+      "member_id": "m-birch",
+      "roles": [
+       "keeper"
+      ],
+      "until": null,
+      "reason": null
+     },
+     "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto": {
+      "member_id": "m-ash",
+      "roles": [
+       "keeper"
+      ],
+      "until": null,
+      "reason": null
+     },
+     "ed25519:IUHM3xy8K4SJHgcMhmUNrdoReK41wDL1tcHy0FA3iXU": {
+      "member_id": "m-cedar",
+      "roles": [
+       "keeper"
+      ],
+      "until": null,
+      "reason": null
+     },
+     "ed25519:NkUzUmgBvBZwHRRs_1sISfzNi7aEI9JorzNxrd7VMAY": {
+      "member_id": "m-hazel",
+      "roles": [
+       "approver",
+       "steward"
+      ],
+      "until": 5,
+      "reason": "forked"
+     },
+     "ed25519:UxW96ywFKlc0NeRNtGAaUmyKhX55BimybnXbWV4cx14": {
+      "member_id": "m-birch",
+      "roles": [
+       "keeper"
+      ],
+      "until": null,
+      "reason": null
+     },
+     "ed25519:WIOScRYP7NRuDn9SuyU1o3G5w4wn-185NJ42HEjSN24": {
+      "member_id": "m-hazel",
+      "roles": [
+       "approver",
+       "steward"
+      ],
+      "until": 8,
+      "reason": "forked"
+     },
+     "ed25519:j4mT60lArDyiA3FnWbjCG2nb0ioJNi65S6HLcnXPJWA": {
+      "member_id": "m-juniper",
+      "roles": [
+       "approver"
+      ],
+      "until": null,
+      "reason": null
+     }
+    },
+    "tainted": [],
+    "quarantine": {
+     "ed25519:NkUzUmgBvBZwHRRs_1sISfzNi7aEI9JorzNxrd7VMAY": {
+      "member_id": "m-hazel",
+      "device_id": "hazel-laptop",
+      "seq": 1,
+      "packets": [
+       "gp1:sha256:1c8d8e8e1f1bd67ee8d559133ed2e4e3d516f007f08d74d22ceded11afa0f40f",
+       "gp1:sha256:92384bccb91a332f2870490031188574857c19a6c95ff4fa908ef060c010e3c7"
+      ],
+      "keys": [
+       "ed25519:NkUzUmgBvBZwHRRs_1sISfzNi7aEI9JorzNxrd7VMAY",
+       "ed25519:WIOScRYP7NRuDn9SuyU1o3G5w4wn-185NJ42HEjSN24"
+      ],
+      "from": 3,
+      "cleared_at": 7,
+      "cleared_by": "gp1:sha256:637ba9fd43ea7b3f82f4faebef6ee56572393a7bb90f22c153aded839b02123b"
+     }
+    },
+    "checkpoints": [
+     {
+      "log_size": 8,
+      "head": "9a2f200db7b9a0c804bd052c47b8c80461ccb2e9c9f8b2cbdd1eacf6cf4622a8",
+      "state_hash": "34c2d7f3bfd3916aa211579283c78342f99b1de4bd44cf10c4ca805f56a318ca"
+     }
+    ],
+    "recorded_log": [
+     {
+      "packet": {
+       "gp": "grove-packet.v1",
+       "kind": "key",
+       "issuer": {
+        "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto"
+       },
+       "audience": {
+        "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+        "ring": 1,
+        "epoch": "ep-0001"
+       },
+       "issued_at": "2026-12-12T15:01:00Z",
+       "chain": {
+        "seq": 0,
+        "prev": null
+       },
+       "body": {
+        "op": "enroll",
+        "member_id": "m-hazel",
+        "device_id": "hazel-laptop",
+        "key": "ed25519:NkUzUmgBvBZwHRRs_1sISfzNi7aEI9JorzNxrd7VMAY",
+        "roles": [
+         "approver",
+         "steward"
+        ],
+        "effective_at": 0
+       },
+       "provenance": {
+        "authored_by": "human",
+        "gate": {
+         "outcome": "approve",
+         "consent": "per_item"
+        }
+       },
+       "id": "gp1:sha256:b35ab3c0c703217d2dc1bdd213864ef9adc0aea3e08368a23bb9531cd2f73c0a",
+       "sig": {
+        "alg": "Ed25519",
+        "value": "0Xt5_2263b892b9sV48fH2S3An6ArbRiJxfzc1Da9j04QJrD41rUGy7F00VNqe3j5QUKX0tCpQcH3Y-c1UQVBw"
+       }
+      },
+      "intake": {}
+     },
+     {
+      "packet": {
+       "gp": "grove-packet.v1",
+       "kind": "decision",
+       "issuer": {
+        "key": "ed25519:NkUzUmgBvBZwHRRs_1sISfzNi7aEI9JorzNxrd7VMAY"
+       },
+       "audience": {
+        "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+        "ring": 1,
+        "epoch": "ep-0001"
+       },
+       "issued_at": "2026-12-12T15:02:00Z",
+       "chain": {
+        "seq": 0,
+        "prev": null
+       },
+       "body": {
+        "question": "Rename VLAN 30?",
+        "options": {
+         "a": "yes",
+         "b": "no"
+        },
+        "chosen": "a",
+        "decided_at": "2026-12-12T15:02:00Z"
+       },
+       "provenance": {
+        "authored_by": "human",
+        "gate": {
+         "outcome": "approve",
+         "consent": "per_item"
+        }
+       },
+       "id": "gp1:sha256:0afefe22521465336d34e3300d8f687b4122bfded32aaafacf616f42b271447b",
+       "sig": {
+        "alg": "Ed25519",
+        "value": "_-r-pLVUEkNJF28nXIgCaYN2X1Sbw-RgrZJ_p0hbb0Aj6CwuvuUjcMEYLrpk92-GZI0F_2VsKLZbC1ffDDKGBg"
+       }
+      },
+      "intake": {}
+     },
+     {
+      "packet": {
+       "gp": "grove-packet.v1",
+       "kind": "key",
+       "issuer": {
+        "key": "ed25519:NkUzUmgBvBZwHRRs_1sISfzNi7aEI9JorzNxrd7VMAY"
+       },
+       "audience": {
+        "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+        "ring": 1,
+        "epoch": "ep-0001"
+       },
+       "issued_at": "2026-12-12T15:03:00Z",
+       "chain": {
+        "seq": 1,
+        "prev": "gp1:sha256:0afefe22521465336d34e3300d8f687b4122bfded32aaafacf616f42b271447b"
+       },
+       "body": {
+        "op": "rotate",
+        "key": "ed25519:NkUzUmgBvBZwHRRs_1sISfzNi7aEI9JorzNxrd7VMAY",
+        "new_key": "ed25519:WIOScRYP7NRuDn9SuyU1o3G5w4wn-185NJ42HEjSN24",
+        "effective_at": 5
+       },
+       "provenance": {
+        "authored_by": "human",
+        "gate": {
+         "outcome": "approve",
+         "consent": "per_item"
+        }
+       },
+       "id": "gp1:sha256:92384bccb91a332f2870490031188574857c19a6c95ff4fa908ef060c010e3c7",
+       "sig": {
+        "alg": "Ed25519",
+        "value": "B_ADcVKAtRhs0CejyL7rYF_W4BbaRJfnYkn2Ap3OiF10WVjmoLjqi2h_f_MZRhwxqV1lgEZbav5MwaQsSpdIAg"
+       }
+      },
+      "intake": {}
+     },
+     {
+      "packet": {
+       "gp": "grove-packet.v1",
+       "kind": "decision",
+       "issuer": {
+        "key": "ed25519:NkUzUmgBvBZwHRRs_1sISfzNi7aEI9JorzNxrd7VMAY"
+       },
+       "audience": {
+        "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+        "ring": 1,
+        "epoch": "ep-0001"
+       },
+       "issued_at": "2026-12-12T15:04:00Z",
+       "chain": {
+        "seq": 1,
+        "prev": "gp1:sha256:0afefe22521465336d34e3300d8f687b4122bfded32aaafacf616f42b271447b"
+       },
+       "body": {
+        "question": "Rename VLAN 31?",
+        "options": {
+         "a": "yes"
+        },
+        "chosen": "a",
+        "decided_at": "2026-12-12T15:04:00Z"
+       },
+       "provenance": {
+        "authored_by": "human",
+        "gate": {
+         "outcome": "approve",
+         "consent": "per_item"
+        }
+       },
+       "id": "gp1:sha256:1c8d8e8e1f1bd67ee8d559133ed2e4e3d516f007f08d74d22ceded11afa0f40f",
+       "sig": {
+        "alg": "Ed25519",
+        "value": "vfmU1B2TUZHH5xniKGK1YJIxUrBPE1ZUrCvkZNwrjBS_J04hITPzwGSv7akug--M9XBpcAQXFKcTsdA-rJlLBg"
+       }
+      },
+      "intake": {
+       "fork": {
+        "key": "ed25519:NkUzUmgBvBZwHRRs_1sISfzNi7aEI9JorzNxrd7VMAY",
+        "seq": 1,
+        "with": "gp1:sha256:92384bccb91a332f2870490031188574857c19a6c95ff4fa908ef060c010e3c7"
+       }
+      }
+     },
+     {
+      "packet": {
+       "gp": "grove-packet.v1",
+       "kind": "key",
+       "issuer": {
+        "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto"
+       },
+       "audience": {
+        "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+        "ring": 1,
+        "epoch": "ep-0001"
+       },
+       "issued_at": "2026-12-12T15:05:00Z",
+       "chain": {
+        "seq": 1,
+        "prev": "gp1:sha256:b35ab3c0c703217d2dc1bdd213864ef9adc0aea3e08368a23bb9531cd2f73c0a"
+       },
+       "body": {
+        "op": "enroll",
+        "member_id": "m-juniper",
+        "device_id": "juniper-laptop",
+        "key": "ed25519:j4mT60lArDyiA3FnWbjCG2nb0ioJNi65S6HLcnXPJWA",
+        "roles": [
+         "approver"
+        ],
+        "effective_at": 4
+       },
+       "provenance": {
+        "authored_by": "human",
+        "gate": {
+         "outcome": "approve",
+         "consent": "per_item"
+        }
+       },
+       "id": "gp1:sha256:79b5e02cf0326d7db59701df173b50a4e9707489786d574d0f4f6eb5c84b226b",
+       "sig": {
+        "alg": "Ed25519",
+        "value": "ap6YQ-DV_lCiq4amj0uDTPs3cRJx0fmr3ZYNLTcJd7jog72ZeA8SZcP6KmOTvRdw1JCSnfLn7fZjttnJnh4IAg"
+       }
+      },
+      "intake": {}
+     },
+     {
+      "packet": {
+       "gp": "grove-packet.v1",
+       "kind": "intent",
+       "issuer": {
+        "key": "ed25519:UxW96ywFKlc0NeRNtGAaUmyKhX55BimybnXbWV4cx14"
+       },
+       "audience": {
+        "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+        "ring": 1,
+        "epoch": "ep-0001"
+       },
+       "issued_at": "2026-12-12T15:07:00Z",
+       "chain": {
+        "seq": 0,
+        "prev": null
+       },
+       "body": {
+        "hand": "grove:config",
+        "op": "clear_quarantine",
+        "target": {
+         "key": "ed25519:NkUzUmgBvBZwHRRs_1sISfzNi7aEI9JorzNxrd7VMAY"
+        }
+       },
+       "provenance": {
+        "authored_by": "human",
+        "gate": {
+         "outcome": "approve",
+         "consent": "per_item"
+        }
+       },
+       "id": "gp1:sha256:637ba9fd43ea7b3f82f4faebef6ee56572393a7bb90f22c153aded839b02123b",
+       "sig": {
+        "alg": "Ed25519",
+        "value": "x6PY1dGojYVAedBQN4ZHh-1DInsuMPefQzYRVrswFjudyuZsV4oHxFtc7w64sD7-21HZyMulO_MSV9adYmRjAg"
+       }
+      },
+      "intake": {}
+     },
+     {
+      "packet": {
+       "gp": "grove-packet.v1",
+       "kind": "approval",
+       "issuer": {
+        "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto"
+       },
+       "audience": {
+        "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+        "ring": 1,
+        "epoch": "ep-0001"
+       },
+       "issued_at": "2026-12-12T15:08:00Z",
+       "chain": {
+        "seq": 2,
+        "prev": "gp1:sha256:79b5e02cf0326d7db59701df173b50a4e9707489786d574d0f4f6eb5c84b226b"
+       },
+       "body": {
+        "intent": "gp1:sha256:637ba9fd43ea7b3f82f4faebef6ee56572393a7bb90f22c153aded839b02123b",
+        "outcome": "approve",
+        "guards": [
+         {
+          "name": "approver-is-not-proposer",
+          "pass": true
+         }
+        ]
+       },
+       "provenance": {
+        "authored_by": "human",
+        "gate": {
+         "outcome": "approve",
+         "consent": "per_item"
+        }
+       },
+       "id": "gp1:sha256:c6ad9c69ccbdf1e600c866d8a8127c3202ea6e24968d5ba44a7dff51301be2a0",
+       "sig": {
+        "alg": "Ed25519",
+        "value": "_C-KkoZm5XkgNVm8AEH6aT99vxgIBRMThqqrvu4qOUVTR4nzVWSZKmnp-zXQb5LXqdNIeCNqeDX7EHtDi-JcCw"
+       }
+      },
+      "intake": {}
+     },
+     {
+      "packet": {
+       "gp": "grove-packet.v1",
+       "kind": "approval",
+       "issuer": {
+        "key": "ed25519:IUHM3xy8K4SJHgcMhmUNrdoReK41wDL1tcHy0FA3iXU"
+       },
+       "audience": {
+        "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+        "ring": 1,
+        "epoch": "ep-0001"
+       },
+       "issued_at": "2026-12-12T15:09:00Z",
+       "chain": {
+        "seq": 0,
+        "prev": null
+       },
+       "body": {
+        "intent": "gp1:sha256:637ba9fd43ea7b3f82f4faebef6ee56572393a7bb90f22c153aded839b02123b",
+        "outcome": "approve",
+        "guards": [
+         {
+          "name": "approver-is-not-proposer",
+          "pass": true
+         }
+        ]
+       },
+       "provenance": {
+        "authored_by": "human",
+        "gate": {
+         "outcome": "approve",
+         "consent": "per_item"
+        }
+       },
+       "id": "gp1:sha256:43d5937e8b6684e17ab1ed259016044127e3e4686573a5e6830d941a84457320",
+       "sig": {
+        "alg": "Ed25519",
+        "value": "UC_UxkmeQ_bKcD5XEPWdYGalHzicwDF2CLJfy0J52JfUaQqkg89gi1TKuoje-FXoJ1_AZ-Yr1GEGqRpsD6kbAw"
+       }
+      },
+      "intake": {}
+     }
+    ]
+   }
+  },
+  {
+   "name": "15.4a-replica-a-first",
+   "description": "Replica that sees the fork pair in one arrival order.",
+   "genesis": {
+    "config": {
+     "gp_genesis": "grove-packet.v1",
+     "name": "Example Grove (example.invalid)",
+     "ring": 1,
+     "created_at": "2026-12-12T15:00:00Z",
+     "kinds": [
+      "approval",
+      "decision",
+      "evidence",
+      "intent",
+      "key",
+      "receipt",
+      "revoke"
+     ],
+     "members": [
+      {
+       "member_id": "m-ash",
+       "device_id": "ash-laptop",
+       "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto",
+       "roles": [
+        "keeper"
+       ]
+      },
+      {
+       "member_id": "m-birch",
+       "device_id": "birch-laptop",
+       "key": "ed25519:UxW96ywFKlc0NeRNtGAaUmyKhX55BimybnXbWV4cx14",
+       "roles": [
+        "keeper"
+       ]
+      },
+      {
+       "member_id": "m-birch",
+       "device_id": "birch-phone",
+       "key": "ed25519:5aPKkGFQfhdYzqDGZUjZ4aJ9iiF0yGoyY8IjovdTqRE",
+       "roles": [
+        "keeper"
+       ]
+      },
+      {
+       "member_id": "m-cedar",
+       "device_id": "cedar-laptop",
+       "key": "ed25519:IUHM3xy8K4SJHgcMhmUNrdoReK41wDL1tcHy0FA3iXU",
+       "roles": [
+        "keeper"
+       ]
+      }
+     ],
+     "keeper_quorum": 2,
+     "epoch": {
+      "id": "ep-0001",
+      "pack": "pack:inventory@3",
+      "commit": "eRLswntEa1gVml-K42WFKb0axkki0HKjwPWJatDv8NM"
+     },
+     "erasable": [
+      "device.owner"
+     ]
+    },
+    "sigs": [
+     {
+      "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto",
+      "value": "MECLxAIx3Vp5Mlz3l4kInQjCqHMrClbzRSoY0YbB0enrNzsbQdYZMXKXdKcjt8AfYFKVhPpgmJQxsDLBYFn1Aw"
+     },
+     {
+      "key": "ed25519:UxW96ywFKlc0NeRNtGAaUmyKhX55BimybnXbWV4cx14",
+      "value": "Ez2uXlIwX_9h6jmS3v2lr0AKemYT3WSTi5dxVc4ybk3YFnpvSDYzmtmVBmWb56jRqtUap53Dn-SAC4dizvaDDg"
+     }
+    ]
+   },
+   "vault": {
+    "match_keys": {
+     "ep-0001": "eBkJ5eiptWjX-QAdXMQSpAXNSncgv9Or-DJ2VjMLnFA",
+     "ep-0002": "XQdOFGGf2CeFODVwpIAshP-Lus2DA6fgRzrQpJNWDS0"
+    },
+    "data": {}
+   },
+   "entries": [
+    {
+     "signer": "ash-laptop",
+     "note": "enroll alder-laptop",
+     "expect": "accept",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "key",
+      "issuer": {
+       "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:01:00Z",
+      "chain": {
+       "seq": 0,
+       "prev": null
+      },
+      "body": {
+       "op": "enroll",
+       "member_id": "m-alder",
+       "device_id": "alder-laptop",
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM",
+       "roles": [
+        "steward"
+       ],
+       "effective_at": 0
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:69119aa197c12a6b494cafc59bab820b86b1fadc800b9af872bad64af462b79a",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "14p2XXMhqa767avxrCwpzMU5MhBVJO1Nk6TfywGBk1FxkYhhoF7y_2ilyKu54shKtk2kgDMhr5YWI78ROZq4CA"
+      }
+     }
+    },
+    {
+     "signer": "ash-laptop",
+     "note": "enroll alder-desktop",
+     "expect": "accept",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "key",
+      "issuer": {
+       "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:02:00Z",
+      "chain": {
+       "seq": 1,
+       "prev": "gp1:sha256:69119aa197c12a6b494cafc59bab820b86b1fadc800b9af872bad64af462b79a"
+      },
+      "body": {
+       "op": "enroll",
+       "member_id": "m-alder",
+       "device_id": "alder-desktop",
+       "key": "ed25519:J3c7fq5Yt0AZHI--YgSCa8V-uoTLc0zfNvSi1QtHfbk",
+       "roles": [
+        "approver",
+        "steward"
+       ],
+       "effective_at": 1
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:ce6cb88dd2b50c53b373397daddd6537769c6ce53e44bca2098ed9ef1397df17",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "fHjUBbWYe1ut9PLSZPFY2gq9qmi2XsG0Ng67Gj3rpFJ0csth9_-f3UtGcq1yE3gFNuBAaWBZM7kYUm5le0BXDQ"
+      }
+     }
+    },
+    {
+     "signer": "ash-laptop",
+     "note": "enroll hazel-laptop",
+     "expect": "accept",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "key",
+      "issuer": {
+       "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:03:00Z",
+      "chain": {
+       "seq": 2,
+       "prev": "gp1:sha256:ce6cb88dd2b50c53b373397daddd6537769c6ce53e44bca2098ed9ef1397df17"
+      },
+      "body": {
+       "op": "enroll",
+       "member_id": "m-hazel",
+       "device_id": "hazel-laptop",
+       "key": "ed25519:NkUzUmgBvBZwHRRs_1sISfzNi7aEI9JorzNxrd7VMAY",
+       "roles": [
+        "approver"
+       ],
+       "effective_at": 2
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:365711a5bd4d1996c26473210f5b73ac46a3aa3a36e9113b25619c916e292bc8",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "9UDAyj1qkdabhpzGe1RLicL8t2APVv7cwKb5p8qpvCQUqtwdumZoaX4tSf3Be6kor9fbebVtezWph-G04O6yAA"
+      }
+     }
+    },
+    {
+     "signer": "alder-laptop",
+     "note": "seq 0",
+     "expect": "accept",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:04:00Z",
+      "chain": {
+       "seq": 0,
+       "prev": null
+      },
+      "body": {
+       "question": "Replace switch in closet 2?",
+       "options": {
+        "a": "yes",
+        "b": "no"
+       },
+       "chosen": "a",
+       "decided_at": "2026-12-12T15:04:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:4415f0643ee76dc405291600d8b31e548a56d01deb2048ddbb59c51ccea6578a",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "bbMTqW5lAWszLSWO3ciUDHxNRvSMemFu1fSCFJdMsZ-fIQ3SMCeXnCAke1RDumXj_ys9b2QaDOzp-tulkTQYDw"
+      }
+     }
+    },
+    {
+     "signer": "alder-laptop",
+     "note": "first of the pair at seq 1",
+     "expect": "accept",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:05:00Z",
+      "chain": {
+       "seq": 1,
+       "prev": "gp1:sha256:4415f0643ee76dc405291600d8b31e548a56d01deb2048ddbb59c51ccea6578a"
+      },
+      "body": {
+       "question": "Label format v2?",
+       "options": {
+        "a": "yes",
+        "b": "no"
+       },
+       "chosen": "a",
+       "decided_at": "2026-12-12T15:05:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:4eb4a8a228d1916ba840001e5b5bf3d022106b033ebb4575f364ba38d30eafe8",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "08o0Ymb78BDopk27VCA9zi6FEERIs82n_olwr02MOG2W1kqYr9gJSAWlzxXNvJwNe5m5xbdhtQWi_1p4qxQRCA"
+      }
+     }
+    },
+    {
+     "signer": "alder-laptop",
+     "note": "second of the pair: fork",
+     "expect": "quarantine",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:08:00Z",
+      "chain": {
+       "seq": 1,
+       "prev": "gp1:sha256:4415f0643ee76dc405291600d8b31e548a56d01deb2048ddbb59c51ccea6578a"
+      },
+      "body": {
+       "question": "Label format v3?",
+       "options": {
+        "a": "yes"
+       },
+       "chosen": "a",
+       "decided_at": "2026-12-12T15:08:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:e0baacf778b805d1d730ce7690d46afb9ad709b9d194f146167db52b0f7798de",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "qDc7nUjKRQXj8kDcOUVGvloDBUpmg68E84bojJf5QDUOLMCP277o1YRuBzcUQ3Iq8BFiwLoN5eU7_i4psifiBQ"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "log_size": 6,
+    "head": "0f6e8370f11fb22c9c47aaed022d62e41b14bb7cd09870f2c81f71f35ecfbc02",
+    "state_hash": "7c8af304a95a7f93560c278ebc9e32d29efa1d82a01c60fe174cfd6cfe45ccf6",
+    "registry": {
+     "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM": {
+      "member_id": "m-alder",
+      "roles": [
+       "steward"
+      ],
+      "until": null,
+      "reason": null
+     },
+     "ed25519:5aPKkGFQfhdYzqDGZUjZ4aJ9iiF0yGoyY8IjovdTqRE": {
+      "member_id": "m-birch",
+      "roles": [
+       "keeper"
+      ],
+      "until": null,
+      "reason": null
+     },
+     "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto": {
+      "member_id": "m-ash",
+      "roles": [
+       "keeper"
+      ],
+      "until": null,
+      "reason": null
+     },
+     "ed25519:IUHM3xy8K4SJHgcMhmUNrdoReK41wDL1tcHy0FA3iXU": {
+      "member_id": "m-cedar",
+      "roles": [
+       "keeper"
+      ],
+      "until": null,
+      "reason": null
+     },
+     "ed25519:J3c7fq5Yt0AZHI--YgSCa8V-uoTLc0zfNvSi1QtHfbk": {
+      "member_id": "m-alder",
+      "roles": [
+       "approver",
+       "steward"
+      ],
+      "until": null,
+      "reason": null
+     },
+     "ed25519:NkUzUmgBvBZwHRRs_1sISfzNi7aEI9JorzNxrd7VMAY": {
+      "member_id": "m-hazel",
+      "roles": [
+       "approver"
+      ],
+      "until": null,
+      "reason": null
+     },
+     "ed25519:UxW96ywFKlc0NeRNtGAaUmyKhX55BimybnXbWV4cx14": {
+      "member_id": "m-birch",
+      "roles": [
+       "keeper"
+      ],
+      "until": null,
+      "reason": null
+     }
+    },
+    "tainted": [],
+    "quarantine": {
+     "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM": {
+      "member_id": "m-alder",
+      "device_id": "alder-laptop",
+      "seq": 1,
+      "packets": [
+       "gp1:sha256:4eb4a8a228d1916ba840001e5b5bf3d022106b033ebb4575f364ba38d30eafe8",
+       "gp1:sha256:e0baacf778b805d1d730ce7690d46afb9ad709b9d194f146167db52b0f7798de"
+      ],
+      "keys": [
+       "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      ],
+      "from": 5,
+      "cleared_at": null,
+      "cleared_by": null
+     }
+    },
+    "checkpoints": [
+     {
+      "log_size": 6,
+      "head": "0f6e8370f11fb22c9c47aaed022d62e41b14bb7cd09870f2c81f71f35ecfbc02",
+      "state_hash": "7c8af304a95a7f93560c278ebc9e32d29efa1d82a01c60fe174cfd6cfe45ccf6"
+     }
+    ],
+    "recorded_log": [
+     {
+      "packet": {
+       "gp": "grove-packet.v1",
+       "kind": "key",
+       "issuer": {
+        "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto"
+       },
+       "audience": {
+        "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+        "ring": 1,
+        "epoch": "ep-0001"
+       },
+       "issued_at": "2026-12-12T15:01:00Z",
+       "chain": {
+        "seq": 0,
+        "prev": null
+       },
+       "body": {
+        "op": "enroll",
+        "member_id": "m-alder",
+        "device_id": "alder-laptop",
+        "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM",
+        "roles": [
+         "steward"
+        ],
+        "effective_at": 0
+       },
+       "provenance": {
+        "authored_by": "human",
+        "gate": {
+         "outcome": "approve",
+         "consent": "per_item"
+        }
+       },
+       "id": "gp1:sha256:69119aa197c12a6b494cafc59bab820b86b1fadc800b9af872bad64af462b79a",
+       "sig": {
+        "alg": "Ed25519",
+        "value": "14p2XXMhqa767avxrCwpzMU5MhBVJO1Nk6TfywGBk1FxkYhhoF7y_2ilyKu54shKtk2kgDMhr5YWI78ROZq4CA"
+       }
+      },
+      "intake": {}
+     },
+     {
+      "packet": {
+       "gp": "grove-packet.v1",
+       "kind": "key",
+       "issuer": {
+        "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto"
+       },
+       "audience": {
+        "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+        "ring": 1,
+        "epoch": "ep-0001"
+       },
+       "issued_at": "2026-12-12T15:02:00Z",
+       "chain": {
+        "seq": 1,
+        "prev": "gp1:sha256:69119aa197c12a6b494cafc59bab820b86b1fadc800b9af872bad64af462b79a"
+       },
+       "body": {
+        "op": "enroll",
+        "member_id": "m-alder",
+        "device_id": "alder-desktop",
+        "key": "ed25519:J3c7fq5Yt0AZHI--YgSCa8V-uoTLc0zfNvSi1QtHfbk",
+        "roles": [
+         "approver",
+         "steward"
+        ],
+        "effective_at": 1
+       },
+       "provenance": {
+        "authored_by": "human",
+        "gate": {
+         "outcome": "approve",
+         "consent": "per_item"
+        }
+       },
+       "id": "gp1:sha256:ce6cb88dd2b50c53b373397daddd6537769c6ce53e44bca2098ed9ef1397df17",
+       "sig": {
+        "alg": "Ed25519",
+        "value": "fHjUBbWYe1ut9PLSZPFY2gq9qmi2XsG0Ng67Gj3rpFJ0csth9_-f3UtGcq1yE3gFNuBAaWBZM7kYUm5le0BXDQ"
+       }
+      },
+      "intake": {}
+     },
+     {
+      "packet": {
+       "gp": "grove-packet.v1",
+       "kind": "key",
+       "issuer": {
+        "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto"
+       },
+       "audience": {
+        "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+        "ring": 1,
+        "epoch": "ep-0001"
+       },
+       "issued_at": "2026-12-12T15:03:00Z",
+       "chain": {
+        "seq": 2,
+        "prev": "gp1:sha256:ce6cb88dd2b50c53b373397daddd6537769c6ce53e44bca2098ed9ef1397df17"
+       },
+       "body": {
+        "op": "enroll",
+        "member_id": "m-hazel",
+        "device_id": "hazel-laptop",
+        "key": "ed25519:NkUzUmgBvBZwHRRs_1sISfzNi7aEI9JorzNxrd7VMAY",
+        "roles": [
+         "approver"
+        ],
+        "effective_at": 2
+       },
+       "provenance": {
+        "authored_by": "human",
+        "gate": {
+         "outcome": "approve",
+         "consent": "per_item"
+        }
+       },
+       "id": "gp1:sha256:365711a5bd4d1996c26473210f5b73ac46a3aa3a36e9113b25619c916e292bc8",
+       "sig": {
+        "alg": "Ed25519",
+        "value": "9UDAyj1qkdabhpzGe1RLicL8t2APVv7cwKb5p8qpvCQUqtwdumZoaX4tSf3Be6kor9fbebVtezWph-G04O6yAA"
+       }
+      },
+      "intake": {}
+     },
+     {
+      "packet": {
+       "gp": "grove-packet.v1",
+       "kind": "decision",
+       "issuer": {
+        "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+       },
+       "audience": {
+        "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+        "ring": 1,
+        "epoch": "ep-0001"
+       },
+       "issued_at": "2026-12-12T15:04:00Z",
+       "chain": {
+        "seq": 0,
+        "prev": null
+       },
+       "body": {
+        "question": "Replace switch in closet 2?",
+        "options": {
+         "a": "yes",
+         "b": "no"
+        },
+        "chosen": "a",
+        "decided_at": "2026-12-12T15:04:00Z"
+       },
+       "provenance": {
+        "authored_by": "human",
+        "gate": {
+         "outcome": "approve",
+         "consent": "per_item"
+        }
+       },
+       "id": "gp1:sha256:4415f0643ee76dc405291600d8b31e548a56d01deb2048ddbb59c51ccea6578a",
+       "sig": {
+        "alg": "Ed25519",
+        "value": "bbMTqW5lAWszLSWO3ciUDHxNRvSMemFu1fSCFJdMsZ-fIQ3SMCeXnCAke1RDumXj_ys9b2QaDOzp-tulkTQYDw"
+       }
+      },
+      "intake": {}
+     },
+     {
+      "packet": {
+       "gp": "grove-packet.v1",
+       "kind": "decision",
+       "issuer": {
+        "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+       },
+       "audience": {
+        "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+        "ring": 1,
+        "epoch": "ep-0001"
+       },
+       "issued_at": "2026-12-12T15:05:00Z",
+       "chain": {
+        "seq": 1,
+        "prev": "gp1:sha256:4415f0643ee76dc405291600d8b31e548a56d01deb2048ddbb59c51ccea6578a"
+       },
+       "body": {
+        "question": "Label format v2?",
+        "options": {
+         "a": "yes",
+         "b": "no"
+        },
+        "chosen": "a",
+        "decided_at": "2026-12-12T15:05:00Z"
+       },
+       "provenance": {
+        "authored_by": "human",
+        "gate": {
+         "outcome": "approve",
+         "consent": "per_item"
+        }
+       },
+       "id": "gp1:sha256:4eb4a8a228d1916ba840001e5b5bf3d022106b033ebb4575f364ba38d30eafe8",
+       "sig": {
+        "alg": "Ed25519",
+        "value": "08o0Ymb78BDopk27VCA9zi6FEERIs82n_olwr02MOG2W1kqYr9gJSAWlzxXNvJwNe5m5xbdhtQWi_1p4qxQRCA"
+       }
+      },
+      "intake": {}
+     },
+     {
+      "packet": {
+       "gp": "grove-packet.v1",
+       "kind": "decision",
+       "issuer": {
+        "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+       },
+       "audience": {
+        "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+        "ring": 1,
+        "epoch": "ep-0001"
+       },
+       "issued_at": "2026-12-12T15:08:00Z",
+       "chain": {
+        "seq": 1,
+        "prev": "gp1:sha256:4415f0643ee76dc405291600d8b31e548a56d01deb2048ddbb59c51ccea6578a"
+       },
+       "body": {
+        "question": "Label format v3?",
+        "options": {
+         "a": "yes"
+        },
+        "chosen": "a",
+        "decided_at": "2026-12-12T15:08:00Z"
+       },
+       "provenance": {
+        "authored_by": "human",
+        "gate": {
+         "outcome": "approve",
+         "consent": "per_item"
+        }
+       },
+       "id": "gp1:sha256:e0baacf778b805d1d730ce7690d46afb9ad709b9d194f146167db52b0f7798de",
+       "sig": {
+        "alg": "Ed25519",
+        "value": "qDc7nUjKRQXj8kDcOUVGvloDBUpmg68E84bojJf5QDUOLMCP277o1YRuBzcUQ3Iq8BFiwLoN5eU7_i4psifiBQ"
+       }
+      },
+      "intake": {
+       "fork": {
+        "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM",
+        "seq": 1,
+        "with": "gp1:sha256:4eb4a8a228d1916ba840001e5b5bf3d022106b033ebb4575f364ba38d30eafe8"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "15.4b-replica-b-first",
+   "description": "Replica that sees the fork pair in one arrival order.",
+   "genesis": {
+    "config": {
+     "gp_genesis": "grove-packet.v1",
+     "name": "Example Grove (example.invalid)",
+     "ring": 1,
+     "created_at": "2026-12-12T15:00:00Z",
+     "kinds": [
+      "approval",
+      "decision",
+      "evidence",
+      "intent",
+      "key",
+      "receipt",
+      "revoke"
+     ],
+     "members": [
+      {
+       "member_id": "m-ash",
+       "device_id": "ash-laptop",
+       "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto",
+       "roles": [
+        "keeper"
+       ]
+      },
+      {
+       "member_id": "m-birch",
+       "device_id": "birch-laptop",
+       "key": "ed25519:UxW96ywFKlc0NeRNtGAaUmyKhX55BimybnXbWV4cx14",
+       "roles": [
+        "keeper"
+       ]
+      },
+      {
+       "member_id": "m-birch",
+       "device_id": "birch-phone",
+       "key": "ed25519:5aPKkGFQfhdYzqDGZUjZ4aJ9iiF0yGoyY8IjovdTqRE",
+       "roles": [
+        "keeper"
+       ]
+      },
+      {
+       "member_id": "m-cedar",
+       "device_id": "cedar-laptop",
+       "key": "ed25519:IUHM3xy8K4SJHgcMhmUNrdoReK41wDL1tcHy0FA3iXU",
+       "roles": [
+        "keeper"
+       ]
+      }
+     ],
+     "keeper_quorum": 2,
+     "epoch": {
+      "id": "ep-0001",
+      "pack": "pack:inventory@3",
+      "commit": "eRLswntEa1gVml-K42WFKb0axkki0HKjwPWJatDv8NM"
+     },
+     "erasable": [
+      "device.owner"
+     ]
+    },
+    "sigs": [
+     {
+      "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto",
+      "value": "MECLxAIx3Vp5Mlz3l4kInQjCqHMrClbzRSoY0YbB0enrNzsbQdYZMXKXdKcjt8AfYFKVhPpgmJQxsDLBYFn1Aw"
+     },
+     {
+      "key": "ed25519:UxW96ywFKlc0NeRNtGAaUmyKhX55BimybnXbWV4cx14",
+      "value": "Ez2uXlIwX_9h6jmS3v2lr0AKemYT3WSTi5dxVc4ybk3YFnpvSDYzmtmVBmWb56jRqtUap53Dn-SAC4dizvaDDg"
+     }
+    ]
+   },
+   "vault": {
+    "match_keys": {
+     "ep-0001": "eBkJ5eiptWjX-QAdXMQSpAXNSncgv9Or-DJ2VjMLnFA",
+     "ep-0002": "XQdOFGGf2CeFODVwpIAshP-Lus2DA6fgRzrQpJNWDS0"
+    },
+    "data": {}
+   },
+   "entries": [
+    {
+     "signer": "ash-laptop",
+     "note": "enroll alder-laptop",
+     "expect": "accept",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "key",
+      "issuer": {
+       "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:01:00Z",
+      "chain": {
+       "seq": 0,
+       "prev": null
+      },
+      "body": {
+       "op": "enroll",
+       "member_id": "m-alder",
+       "device_id": "alder-laptop",
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM",
+       "roles": [
+        "steward"
+       ],
+       "effective_at": 0
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:69119aa197c12a6b494cafc59bab820b86b1fadc800b9af872bad64af462b79a",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "14p2XXMhqa767avxrCwpzMU5MhBVJO1Nk6TfywGBk1FxkYhhoF7y_2ilyKu54shKtk2kgDMhr5YWI78ROZq4CA"
+      }
+     }
+    },
+    {
+     "signer": "ash-laptop",
+     "note": "enroll alder-desktop",
+     "expect": "accept",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "key",
+      "issuer": {
+       "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:02:00Z",
+      "chain": {
+       "seq": 1,
+       "prev": "gp1:sha256:69119aa197c12a6b494cafc59bab820b86b1fadc800b9af872bad64af462b79a"
+      },
+      "body": {
+       "op": "enroll",
+       "member_id": "m-alder",
+       "device_id": "alder-desktop",
+       "key": "ed25519:J3c7fq5Yt0AZHI--YgSCa8V-uoTLc0zfNvSi1QtHfbk",
+       "roles": [
+        "approver",
+        "steward"
+       ],
+       "effective_at": 1
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:ce6cb88dd2b50c53b373397daddd6537769c6ce53e44bca2098ed9ef1397df17",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "fHjUBbWYe1ut9PLSZPFY2gq9qmi2XsG0Ng67Gj3rpFJ0csth9_-f3UtGcq1yE3gFNuBAaWBZM7kYUm5le0BXDQ"
+      }
+     }
+    },
+    {
+     "signer": "ash-laptop",
+     "note": "enroll hazel-laptop",
+     "expect": "accept",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "key",
+      "issuer": {
+       "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:03:00Z",
+      "chain": {
+       "seq": 2,
+       "prev": "gp1:sha256:ce6cb88dd2b50c53b373397daddd6537769c6ce53e44bca2098ed9ef1397df17"
+      },
+      "body": {
+       "op": "enroll",
+       "member_id": "m-hazel",
+       "device_id": "hazel-laptop",
+       "key": "ed25519:NkUzUmgBvBZwHRRs_1sISfzNi7aEI9JorzNxrd7VMAY",
+       "roles": [
+        "approver"
+       ],
+       "effective_at": 2
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:365711a5bd4d1996c26473210f5b73ac46a3aa3a36e9113b25619c916e292bc8",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "9UDAyj1qkdabhpzGe1RLicL8t2APVv7cwKb5p8qpvCQUqtwdumZoaX4tSf3Be6kor9fbebVtezWph-G04O6yAA"
+      }
+     }
+    },
+    {
+     "signer": "alder-laptop",
+     "note": "seq 0",
+     "expect": "accept",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:04:00Z",
+      "chain": {
+       "seq": 0,
+       "prev": null
+      },
+      "body": {
+       "question": "Replace switch in closet 2?",
+       "options": {
+        "a": "yes",
+        "b": "no"
+       },
+       "chosen": "a",
+       "decided_at": "2026-12-12T15:04:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:4415f0643ee76dc405291600d8b31e548a56d01deb2048ddbb59c51ccea6578a",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "bbMTqW5lAWszLSWO3ciUDHxNRvSMemFu1fSCFJdMsZ-fIQ3SMCeXnCAke1RDumXj_ys9b2QaDOzp-tulkTQYDw"
+      }
+     }
+    },
+    {
+     "signer": "alder-laptop",
+     "note": "first of the pair at seq 1",
+     "expect": "accept",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:08:00Z",
+      "chain": {
+       "seq": 1,
+       "prev": "gp1:sha256:4415f0643ee76dc405291600d8b31e548a56d01deb2048ddbb59c51ccea6578a"
+      },
+      "body": {
+       "question": "Label format v3?",
+       "options": {
+        "a": "yes"
+       },
+       "chosen": "a",
+       "decided_at": "2026-12-12T15:08:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:e0baacf778b805d1d730ce7690d46afb9ad709b9d194f146167db52b0f7798de",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "qDc7nUjKRQXj8kDcOUVGvloDBUpmg68E84bojJf5QDUOLMCP277o1YRuBzcUQ3Iq8BFiwLoN5eU7_i4psifiBQ"
+      }
+     }
+    },
+    {
+     "signer": "alder-laptop",
+     "note": "second of the pair: fork",
+     "expect": "quarantine",
+     "packet": {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:05:00Z",
+      "chain": {
+       "seq": 1,
+       "prev": "gp1:sha256:4415f0643ee76dc405291600d8b31e548a56d01deb2048ddbb59c51ccea6578a"
+      },
+      "body": {
+       "question": "Label format v2?",
+       "options": {
+        "a": "yes",
+        "b": "no"
+       },
+       "chosen": "a",
+       "decided_at": "2026-12-12T15:05:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:4eb4a8a228d1916ba840001e5b5bf3d022106b033ebb4575f364ba38d30eafe8",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "08o0Ymb78BDopk27VCA9zi6FEERIs82n_olwr02MOG2W1kqYr9gJSAWlzxXNvJwNe5m5xbdhtQWi_1p4qxQRCA"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "log_size": 6,
+    "head": "35a2a6a8876cf26bdcd6d858afde69dd780524d3aa6a6006f8d49e9515b0b9ff",
+    "state_hash": "d1e3db6806e7df42010f7a554d8148c20630d1b92c99809fc164e25585daa1c5",
+    "registry": {
+     "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM": {
+      "member_id": "m-alder",
+      "roles": [
+       "steward"
+      ],
+      "until": null,
+      "reason": null
+     },
+     "ed25519:5aPKkGFQfhdYzqDGZUjZ4aJ9iiF0yGoyY8IjovdTqRE": {
+      "member_id": "m-birch",
+      "roles": [
+       "keeper"
+      ],
+      "until": null,
+      "reason": null
+     },
+     "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto": {
+      "member_id": "m-ash",
+      "roles": [
+       "keeper"
+      ],
+      "until": null,
+      "reason": null
+     },
+     "ed25519:IUHM3xy8K4SJHgcMhmUNrdoReK41wDL1tcHy0FA3iXU": {
+      "member_id": "m-cedar",
+      "roles": [
+       "keeper"
+      ],
+      "until": null,
+      "reason": null
+     },
+     "ed25519:J3c7fq5Yt0AZHI--YgSCa8V-uoTLc0zfNvSi1QtHfbk": {
+      "member_id": "m-alder",
+      "roles": [
+       "approver",
+       "steward"
+      ],
+      "until": null,
+      "reason": null
+     },
+     "ed25519:NkUzUmgBvBZwHRRs_1sISfzNi7aEI9JorzNxrd7VMAY": {
+      "member_id": "m-hazel",
+      "roles": [
+       "approver"
+      ],
+      "until": null,
+      "reason": null
+     },
+     "ed25519:UxW96ywFKlc0NeRNtGAaUmyKhX55BimybnXbWV4cx14": {
+      "member_id": "m-birch",
+      "roles": [
+       "keeper"
+      ],
+      "until": null,
+      "reason": null
+     }
+    },
+    "tainted": [],
+    "quarantine": {
+     "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM": {
+      "member_id": "m-alder",
+      "device_id": "alder-laptop",
+      "seq": 1,
+      "packets": [
+       "gp1:sha256:4eb4a8a228d1916ba840001e5b5bf3d022106b033ebb4575f364ba38d30eafe8",
+       "gp1:sha256:e0baacf778b805d1d730ce7690d46afb9ad709b9d194f146167db52b0f7798de"
+      ],
+      "keys": [
+       "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      ],
+      "from": 5,
+      "cleared_at": null,
+      "cleared_by": null
+     }
+    },
+    "checkpoints": [
+     {
+      "log_size": 6,
+      "head": "35a2a6a8876cf26bdcd6d858afde69dd780524d3aa6a6006f8d49e9515b0b9ff",
+      "state_hash": "d1e3db6806e7df42010f7a554d8148c20630d1b92c99809fc164e25585daa1c5"
+     }
+    ],
+    "recorded_log": [
+     {
+      "packet": {
+       "gp": "grove-packet.v1",
+       "kind": "key",
+       "issuer": {
+        "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto"
+       },
+       "audience": {
+        "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+        "ring": 1,
+        "epoch": "ep-0001"
+       },
+       "issued_at": "2026-12-12T15:01:00Z",
+       "chain": {
+        "seq": 0,
+        "prev": null
+       },
+       "body": {
+        "op": "enroll",
+        "member_id": "m-alder",
+        "device_id": "alder-laptop",
+        "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM",
+        "roles": [
+         "steward"
+        ],
+        "effective_at": 0
+       },
+       "provenance": {
+        "authored_by": "human",
+        "gate": {
+         "outcome": "approve",
+         "consent": "per_item"
+        }
+       },
+       "id": "gp1:sha256:69119aa197c12a6b494cafc59bab820b86b1fadc800b9af872bad64af462b79a",
+       "sig": {
+        "alg": "Ed25519",
+        "value": "14p2XXMhqa767avxrCwpzMU5MhBVJO1Nk6TfywGBk1FxkYhhoF7y_2ilyKu54shKtk2kgDMhr5YWI78ROZq4CA"
+       }
+      },
+      "intake": {}
+     },
+     {
+      "packet": {
+       "gp": "grove-packet.v1",
+       "kind": "key",
+       "issuer": {
+        "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto"
+       },
+       "audience": {
+        "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+        "ring": 1,
+        "epoch": "ep-0001"
+       },
+       "issued_at": "2026-12-12T15:02:00Z",
+       "chain": {
+        "seq": 1,
+        "prev": "gp1:sha256:69119aa197c12a6b494cafc59bab820b86b1fadc800b9af872bad64af462b79a"
+       },
+       "body": {
+        "op": "enroll",
+        "member_id": "m-alder",
+        "device_id": "alder-desktop",
+        "key": "ed25519:J3c7fq5Yt0AZHI--YgSCa8V-uoTLc0zfNvSi1QtHfbk",
+        "roles": [
+         "approver",
+         "steward"
+        ],
+        "effective_at": 1
+       },
+       "provenance": {
+        "authored_by": "human",
+        "gate": {
+         "outcome": "approve",
+         "consent": "per_item"
+        }
+       },
+       "id": "gp1:sha256:ce6cb88dd2b50c53b373397daddd6537769c6ce53e44bca2098ed9ef1397df17",
+       "sig": {
+        "alg": "Ed25519",
+        "value": "fHjUBbWYe1ut9PLSZPFY2gq9qmi2XsG0Ng67Gj3rpFJ0csth9_-f3UtGcq1yE3gFNuBAaWBZM7kYUm5le0BXDQ"
+       }
+      },
+      "intake": {}
+     },
+     {
+      "packet": {
+       "gp": "grove-packet.v1",
+       "kind": "key",
+       "issuer": {
+        "key": "ed25519:8fALdAwLmNaOINaZ7_HS-wh2iRFYJht7NKPQ0d1_Yto"
+       },
+       "audience": {
+        "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+        "ring": 1,
+        "epoch": "ep-0001"
+       },
+       "issued_at": "2026-12-12T15:03:00Z",
+       "chain": {
+        "seq": 2,
+        "prev": "gp1:sha256:ce6cb88dd2b50c53b373397daddd6537769c6ce53e44bca2098ed9ef1397df17"
+       },
+       "body": {
+        "op": "enroll",
+        "member_id": "m-hazel",
+        "device_id": "hazel-laptop",
+        "key": "ed25519:NkUzUmgBvBZwHRRs_1sISfzNi7aEI9JorzNxrd7VMAY",
+        "roles": [
+         "approver"
+        ],
+        "effective_at": 2
+       },
+       "provenance": {
+        "authored_by": "human",
+        "gate": {
+         "outcome": "approve",
+         "consent": "per_item"
+        }
+       },
+       "id": "gp1:sha256:365711a5bd4d1996c26473210f5b73ac46a3aa3a36e9113b25619c916e292bc8",
+       "sig": {
+        "alg": "Ed25519",
+        "value": "9UDAyj1qkdabhpzGe1RLicL8t2APVv7cwKb5p8qpvCQUqtwdumZoaX4tSf3Be6kor9fbebVtezWph-G04O6yAA"
+       }
+      },
+      "intake": {}
+     },
+     {
+      "packet": {
+       "gp": "grove-packet.v1",
+       "kind": "decision",
+       "issuer": {
+        "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+       },
+       "audience": {
+        "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+        "ring": 1,
+        "epoch": "ep-0001"
+       },
+       "issued_at": "2026-12-12T15:04:00Z",
+       "chain": {
+        "seq": 0,
+        "prev": null
+       },
+       "body": {
+        "question": "Replace switch in closet 2?",
+        "options": {
+         "a": "yes",
+         "b": "no"
+        },
+        "chosen": "a",
+        "decided_at": "2026-12-12T15:04:00Z"
+       },
+       "provenance": {
+        "authored_by": "human",
+        "gate": {
+         "outcome": "approve",
+         "consent": "per_item"
+        }
+       },
+       "id": "gp1:sha256:4415f0643ee76dc405291600d8b31e548a56d01deb2048ddbb59c51ccea6578a",
+       "sig": {
+        "alg": "Ed25519",
+        "value": "bbMTqW5lAWszLSWO3ciUDHxNRvSMemFu1fSCFJdMsZ-fIQ3SMCeXnCAke1RDumXj_ys9b2QaDOzp-tulkTQYDw"
+       }
+      },
+      "intake": {}
+     },
+     {
+      "packet": {
+       "gp": "grove-packet.v1",
+       "kind": "decision",
+       "issuer": {
+        "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+       },
+       "audience": {
+        "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+        "ring": 1,
+        "epoch": "ep-0001"
+       },
+       "issued_at": "2026-12-12T15:08:00Z",
+       "chain": {
+        "seq": 1,
+        "prev": "gp1:sha256:4415f0643ee76dc405291600d8b31e548a56d01deb2048ddbb59c51ccea6578a"
+       },
+       "body": {
+        "question": "Label format v3?",
+        "options": {
+         "a": "yes"
+        },
+        "chosen": "a",
+        "decided_at": "2026-12-12T15:08:00Z"
+       },
+       "provenance": {
+        "authored_by": "human",
+        "gate": {
+         "outcome": "approve",
+         "consent": "per_item"
+        }
+       },
+       "id": "gp1:sha256:e0baacf778b805d1d730ce7690d46afb9ad709b9d194f146167db52b0f7798de",
+       "sig": {
+        "alg": "Ed25519",
+        "value": "qDc7nUjKRQXj8kDcOUVGvloDBUpmg68E84bojJf5QDUOLMCP277o1YRuBzcUQ3Iq8BFiwLoN5eU7_i4psifiBQ"
+       }
+      },
+      "intake": {}
+     },
+     {
+      "packet": {
+       "gp": "grove-packet.v1",
+       "kind": "decision",
+       "issuer": {
+        "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+       },
+       "audience": {
+        "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+        "ring": 1,
+        "epoch": "ep-0001"
+       },
+       "issued_at": "2026-12-12T15:05:00Z",
+       "chain": {
+        "seq": 1,
+        "prev": "gp1:sha256:4415f0643ee76dc405291600d8b31e548a56d01deb2048ddbb59c51ccea6578a"
+       },
+       "body": {
+        "question": "Label format v2?",
+        "options": {
+         "a": "yes",
+         "b": "no"
+        },
+        "chosen": "a",
+        "decided_at": "2026-12-12T15:05:00Z"
+       },
+       "provenance": {
+        "authored_by": "human",
+        "gate": {
+         "outcome": "approve",
+         "consent": "per_item"
+        }
+       },
+       "id": "gp1:sha256:4eb4a8a228d1916ba840001e5b5bf3d022106b033ebb4575f364ba38d30eafe8",
+       "sig": {
+        "alg": "Ed25519",
+        "value": "08o0Ymb78BDopk27VCA9zi6FEERIs82n_olwr02MOG2W1kqYr9gJSAWlzxXNvJwNe5m5xbdhtQWi_1p4qxQRCA"
+       }
+      },
+      "intake": {
+       "fork": {
+        "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM",
+        "seq": 1,
+        "with": "gp1:sha256:e0baacf778b805d1d730ce7690d46afb9ad709b9d194f146167db52b0f7798de"
+       }
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "fork_proofs": [
+  {
+   "name": "valid",
+   "note": "",
+   "proof": {
+    "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM",
+    "seq": 1,
+    "packets": [
+     {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:05:00Z",
+      "chain": {
+       "seq": 1,
+       "prev": "gp1:sha256:4415f0643ee76dc405291600d8b31e548a56d01deb2048ddbb59c51ccea6578a"
+      },
+      "body": {
+       "question": "Label format v2?",
+       "options": {
+        "a": "yes",
+        "b": "no"
+       },
+       "chosen": "a",
+       "decided_at": "2026-12-12T15:05:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:4eb4a8a228d1916ba840001e5b5bf3d022106b033ebb4575f364ba38d30eafe8",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "08o0Ymb78BDopk27VCA9zi6FEERIs82n_olwr02MOG2W1kqYr9gJSAWlzxXNvJwNe5m5xbdhtQWi_1p4qxQRCA"
+      }
+     },
+     {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:08:00Z",
+      "chain": {
+       "seq": 1,
+       "prev": "gp1:sha256:4415f0643ee76dc405291600d8b31e548a56d01deb2048ddbb59c51ccea6578a"
+      },
+      "body": {
+       "question": "Label format v3?",
+       "options": {
+        "a": "yes"
+       },
+       "chosen": "a",
+       "decided_at": "2026-12-12T15:08:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:e0baacf778b805d1d730ce7690d46afb9ad709b9d194f146167db52b0f7798de",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "qDc7nUjKRQXj8kDcOUVGvloDBUpmg68E84bojJf5QDUOLMCP277o1YRuBzcUQ3Iq8BFiwLoN5eU7_i4psifiBQ"
+      }
+     }
+    ]
+   },
+   "expect": {
+    "ids": [
+     "gp1:sha256:4eb4a8a228d1916ba840001e5b5bf3d022106b033ebb4575f364ba38d30eafe8",
+     "gp1:sha256:e0baacf778b805d1d730ce7690d46afb9ad709b9d194f146167db52b0f7798de"
+    ]
+   }
+  },
+  {
+   "name": "same-packet-twice",
+   "note": "a resend is not a fork",
+   "proof": {
+    "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM",
+    "seq": 1,
+    "packets": [
+     {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:05:00Z",
+      "chain": {
+       "seq": 1,
+       "prev": "gp1:sha256:4415f0643ee76dc405291600d8b31e548a56d01deb2048ddbb59c51ccea6578a"
+      },
+      "body": {
+       "question": "Label format v2?",
+       "options": {
+        "a": "yes",
+        "b": "no"
+       },
+       "chosen": "a",
+       "decided_at": "2026-12-12T15:05:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:4eb4a8a228d1916ba840001e5b5bf3d022106b033ebb4575f364ba38d30eafe8",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "08o0Ymb78BDopk27VCA9zi6FEERIs82n_olwr02MOG2W1kqYr9gJSAWlzxXNvJwNe5m5xbdhtQWi_1p4qxQRCA"
+      }
+     },
+     {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:05:00Z",
+      "chain": {
+       "seq": 1,
+       "prev": "gp1:sha256:4415f0643ee76dc405291600d8b31e548a56d01deb2048ddbb59c51ccea6578a"
+      },
+      "body": {
+       "question": "Label format v2?",
+       "options": {
+        "a": "yes",
+        "b": "no"
+       },
+       "chosen": "a",
+       "decided_at": "2026-12-12T15:05:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:4eb4a8a228d1916ba840001e5b5bf3d022106b033ebb4575f364ba38d30eafe8",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "08o0Ymb78BDopk27VCA9zi6FEERIs82n_olwr02MOG2W1kqYr9gJSAWlzxXNvJwNe5m5xbdhtQWi_1p4qxQRCA"
+      }
+     }
+    ]
+   },
+   "expect": {
+    "error": "E_REF"
+   }
+  },
+  {
+   "name": "different-seq",
+   "note": "",
+   "proof": {
+    "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM",
+    "seq": 1,
+    "packets": [
+     {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:04:00Z",
+      "chain": {
+       "seq": 0,
+       "prev": null
+      },
+      "body": {
+       "question": "Replace switch in closet 2?",
+       "options": {
+        "a": "yes",
+        "b": "no"
+       },
+       "chosen": "a",
+       "decided_at": "2026-12-12T15:04:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:4415f0643ee76dc405291600d8b31e548a56d01deb2048ddbb59c51ccea6578a",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "bbMTqW5lAWszLSWO3ciUDHxNRvSMemFu1fSCFJdMsZ-fIQ3SMCeXnCAke1RDumXj_ys9b2QaDOzp-tulkTQYDw"
+      }
+     },
+     {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:08:00Z",
+      "chain": {
+       "seq": 1,
+       "prev": "gp1:sha256:4415f0643ee76dc405291600d8b31e548a56d01deb2048ddbb59c51ccea6578a"
+      },
+      "body": {
+       "question": "Label format v3?",
+       "options": {
+        "a": "yes"
+       },
+       "chosen": "a",
+       "decided_at": "2026-12-12T15:08:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:e0baacf778b805d1d730ce7690d46afb9ad709b9d194f146167db52b0f7798de",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "qDc7nUjKRQXj8kDcOUVGvloDBUpmg68E84bojJf5QDUOLMCP277o1YRuBzcUQ3Iq8BFiwLoN5eU7_i4psifiBQ"
+      }
+     }
+    ]
+   },
+   "expect": {
+    "error": "E_REF"
+   }
+  },
+  {
+   "name": "tampered-packet",
+   "note": "",
+   "proof": {
+    "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM",
+    "seq": 1,
+    "packets": [
+     {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:05:00Z",
+      "chain": {
+       "seq": 1,
+       "prev": "gp1:sha256:4415f0643ee76dc405291600d8b31e548a56d01deb2048ddbb59c51ccea6578a"
+      },
+      "body": {
+       "question": "Label format v2?",
+       "options": {
+        "a": "yes",
+        "b": "no"
+       },
+       "chosen": "a",
+       "decided_at": "2026-12-12T15:05:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:4eb4a8a228d1916ba840001e5b5bf3d022106b033ebb4575f364ba38d30eafe8",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "08o0Ymb78BDopk27VCA9zi6FEERIs82n_olwr02MOG2W1kqYr9gJSAWlzxXNvJwNe5m5xbdhtQWi_1p4qxQRCA"
+      }
+     },
+     {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:08:00Z",
+      "chain": {
+       "seq": 1,
+       "prev": "gp1:sha256:4415f0643ee76dc405291600d8b31e548a56d01deb2048ddbb59c51ccea6578a"
+      },
+      "body": {
+       "question": "Label format v3?",
+       "options": {
+        "a": "yes"
+       },
+       "chosen": "b",
+       "decided_at": "2026-12-12T15:08:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:3af1c538388a49af843850a0991f2f222770266d359e380905a24120b03f698b",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "qDc7nUjKRQXj8kDcOUVGvloDBUpmg68E84bojJf5QDUOLMCP277o1YRuBzcUQ3Iq8BFiwLoN5eU7_i4psifiBQ"
+      }
+     }
+    ]
+   },
+   "expect": {
+    "error": "E_SIG"
+   }
+  },
+  {
+   "name": "claimed-key-mismatch",
+   "note": "",
+   "proof": {
+    "key": "ed25519:NkUzUmgBvBZwHRRs_1sISfzNi7aEI9JorzNxrd7VMAY",
+    "seq": 1,
+    "packets": [
+     {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:05:00Z",
+      "chain": {
+       "seq": 1,
+       "prev": "gp1:sha256:4415f0643ee76dc405291600d8b31e548a56d01deb2048ddbb59c51ccea6578a"
+      },
+      "body": {
+       "question": "Label format v2?",
+       "options": {
+        "a": "yes",
+        "b": "no"
+       },
+       "chosen": "a",
+       "decided_at": "2026-12-12T15:05:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:4eb4a8a228d1916ba840001e5b5bf3d022106b033ebb4575f364ba38d30eafe8",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "08o0Ymb78BDopk27VCA9zi6FEERIs82n_olwr02MOG2W1kqYr9gJSAWlzxXNvJwNe5m5xbdhtQWi_1p4qxQRCA"
+      }
+     },
+     {
+      "gp": "grove-packet.v1",
+      "kind": "decision",
+      "issuer": {
+       "key": "ed25519:-OWSe3ihZr7JhK5sWQAL0FMyevRodUl4YpXZygFbfYM"
+      },
+      "audience": {
+       "grove": "grove:sha256:25f1cdf805db5a61949a4f611adab5235d52b1120f0c0379aabacafffec8be6d",
+       "ring": 1,
+       "epoch": "ep-0001"
+      },
+      "issued_at": "2026-12-12T15:08:00Z",
+      "chain": {
+       "seq": 1,
+       "prev": "gp1:sha256:4415f0643ee76dc405291600d8b31e548a56d01deb2048ddbb59c51ccea6578a"
+      },
+      "body": {
+       "question": "Label format v3?",
+       "options": {
+        "a": "yes"
+       },
+       "chosen": "a",
+       "decided_at": "2026-12-12T15:08:00Z"
+      },
+      "provenance": {
+       "authored_by": "human",
+       "gate": {
+        "outcome": "approve",
+        "consent": "per_item"
+       }
+      },
+      "id": "gp1:sha256:e0baacf778b805d1d730ce7690d46afb9ad709b9d194f146167db52b0f7798de",
+      "sig": {
+       "alg": "Ed25519",
+       "value": "qDc7nUjKRQXj8kDcOUVGvloDBUpmg68E84bojJf5QDUOLMCP277o1YRuBzcUQ3Iq8BFiwLoN5eU7_i4psifiBQ"
+      }
+     }
+    ]
+   },
+   "expect": {
+    "error": "E_REF"
+   }
+  }
+ ],
+ "replica_pairs": [
+  {
+   "a": "15.4a-replica-a-first",
+   "b": "15.4b-replica-b-first",
+   "same_quarantine": true
+  }
+ ]
+}

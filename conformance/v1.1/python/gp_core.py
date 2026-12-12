@@ -2,7 +2,7 @@
 """grove-packet.v1 (Draft 0.2) reference core for the v1.1 Conformance Delta Pack.
 
 Python 3.9+ standard library only. Pure-Python Ed25519 (RFC 8032) with the
-strict acceptance policy of RFC-0001 Draft 0.2 section 5.4.
+strict acceptance policy of RFC-0001 Draft 0.2 section 4.7.
 """
 import base64
 import copy

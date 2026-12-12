@@ -1,0 +1,3029 @@
+{
+ "suite": "grove-packet.v1.2 conformance delta",
+ "file": "16-predicates",
+ "spec": "RFC-0001 Draft 0.2 sections 7.2, 7.3, 8.2, 10.1, 10.2",
+ "license": "CC0-1.0",
+ "note": "Synthetic test material only. Seeds and keys are public; never reuse them.",
+ "tables": {
+  "dirty": {
+   "pack": {
+    "entities": {
+     "device": {
+      "closed_world": true,
+      "keys": [
+       "SN-0001",
+       "SN-0002",
+       "SN-0003",
+       "SN-0004",
+       "SN-0005",
+       "SN-0006"
+      ]
+     },
+     "site": {
+      "closed_world": false
+     }
+    },
+    "authority": {
+     "device.location": [
+      "hand:directory.example.invalid",
+      "hand:scanner.example.invalid"
+     ],
+     "device.owner": [
+      "hand:directory.example.invalid",
+      "hand:people.example.invalid"
+     ],
+     "device.status": [
+      "hand:directory.example.invalid",
+      "hand:scanner.example.invalid"
+     ]
+    },
+    "erasable": [
+     "device.owner"
+    ]
+   },
+   "observations": [
+    {
+     "entity": "device",
+     "key": "SN-0001",
+     "field": "status",
+     "source": "hand:directory.example.invalid",
+     "log_index": 10,
+     "value": "active"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0001",
+     "field": "location",
+     "source": "hand:directory.example.invalid",
+     "log_index": 11,
+     "value": "room-101"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0001",
+     "field": "location",
+     "source": "hand:scanner.example.invalid",
+     "log_index": 12,
+     "value": "room-204"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0001",
+     "field": "owner",
+     "source": "hand:directory.example.invalid",
+     "log_index": 13,
+     "tag": "_NQ9G_7vEVg5sdcFZEgCtQNALIvIAllIygTqacm1Y50"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0001",
+     "field": "owner",
+     "source": "hand:people.example.invalid",
+     "log_index": 14,
+     "tag": "_NQ9G_7vEVg5sdcFZEgCtQNALIvIAllIygTqacm1Y50"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0001",
+     "field": "serial",
+     "source": "hand:directory.example.invalid",
+     "log_index": 15,
+     "value": "S-AAA1"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0001",
+     "field": "asset_no",
+     "source": "hand:directory.example.invalid",
+     "log_index": 16,
+     "value": 1
+    },
+    {
+     "entity": "device",
+     "key": "SN-0001",
+     "field": "site",
+     "source": "hand:directory.example.invalid",
+     "log_index": 17,
+     "value": "site-a"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0001",
+     "field": "cost",
+     "source": "hand:directory.example.invalid",
+     "log_index": 18,
+     "value": "100.10"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0001",
+     "field": "cost",
+     "source": "hand:books.example.invalid",
+     "log_index": 19,
+     "value": "100.10"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0001",
+     "field": "purchased_at",
+     "source": "hand:directory.example.invalid",
+     "log_index": 20,
+     "value": "2026-01-05T09:00:00Z"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0001",
+     "field": "deployed_at",
+     "source": "hand:directory.example.invalid",
+     "log_index": 21,
+     "value": "2026-01-04T09:00:00Z"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0001",
+     "field": "label",
+     "source": "hand:directory.example.invalid",
+     "log_index": 22,
+     "value": "-BM30Ww0ZrJxZSiduwW67MB7Hse3T6amf3EHldpzEIo"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0002",
+     "field": "status",
+     "source": "hand:directory.example.invalid",
+     "log_index": 23,
+     "value": "active"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0002",
+     "field": "location",
+     "source": "hand:directory.example.invalid",
+     "log_index": 24,
+     "value": "room-310"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0002",
+     "field": "location",
+     "source": "hand:scanner.example.invalid",
+     "log_index": 25,
+     "value": "room-310"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0002",
+     "field": "owner",
+     "source": "hand:directory.example.invalid",
+     "log_index": 26,
+     "tag": "9_Lv_zLaAUgb3uVK8hpoHtAqgZwOFrOhht8ZoS962Cw"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0002",
+     "field": "owner",
+     "source": "hand:people.example.invalid",
+     "log_index": 27,
+     "tag": "jVcTsNnxxBBsTjiNr_4xwjVNgg28PCAnWMVU7t-yZf4"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0002",
+     "field": "serial",
+     "source": "hand:directory.example.invalid",
+     "log_index": 28,
+     "value": "S-AAA1"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0002",
+     "field": "asset_no",
+     "source": "hand:directory.example.invalid",
+     "log_index": 29,
+     "value": 2
+    },
+    {
+     "entity": "device",
+     "key": "SN-0002",
+     "field": "site",
+     "source": "hand:directory.example.invalid",
+     "log_index": 30,
+     "value": "site-a"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0002",
+     "field": "cost",
+     "source": "hand:directory.example.invalid",
+     "log_index": 31,
+     "value": "0.1"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0002",
+     "field": "cost",
+     "source": "hand:books.example.invalid",
+     "log_index": 32,
+     "value": "0.3"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0002",
+     "field": "purchased_at",
+     "source": "hand:directory.example.invalid",
+     "log_index": 33,
+     "value": "2026-02-30T00:00:00Z"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0002",
+     "field": "label",
+     "source": "hand:directory.example.invalid",
+     "log_index": 34,
+     "value": "a+b"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0003",
+     "field": "status",
+     "source": "hand:directory.example.invalid",
+     "log_index": 35,
+     "value": "active"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0003",
+     "field": "location",
+     "source": "hand:scanner.example.invalid",
+     "log_index": 36,
+     "value": "room-412"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0003",
+     "field": "serial",
+     "source": "hand:directory.example.invalid",
+     "log_index": 37,
+     "value": "S-AAA3"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0003",
+     "field": "asset_no",
+     "source": "hand:directory.example.invalid",
+     "log_index": 38,
+     "value": 5
+    },
+    {
+     "entity": "device",
+     "key": "SN-0003",
+     "field": "site",
+     "source": "hand:directory.example.invalid",
+     "log_index": 39,
+     "value": "site-a"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0003",
+     "field": "cost",
+     "source": "hand:directory.example.invalid",
+     "log_index": 40,
+     "value": "0.2"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0004",
+     "field": "status",
+     "source": "hand:directory.example.invalid",
+     "log_index": 41,
+     "value": "retired"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0004",
+     "field": "status",
+     "source": "hand:scanner.example.invalid",
+     "log_index": 42,
+     "value": "active"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0004",
+     "field": "owner",
+     "source": "hand:directory.example.invalid",
+     "log_index": 43,
+     "tag": "_NQ9G_7vEVg5sdcFZEgCtQNALIvIAllIygTqacm1Y50"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0004",
+     "field": "serial",
+     "source": "hand:directory.example.invalid",
+     "log_index": 44,
+     "value": "S-AAA4"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0004",
+     "field": "asset_no",
+     "source": "hand:directory.example.invalid",
+     "log_index": 45,
+     "value": 6
+    },
+    {
+     "entity": "device",
+     "key": "SN-0004",
+     "field": "site",
+     "source": "hand:directory.example.invalid",
+     "log_index": 46,
+     "value": "site-a"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0005",
+     "field": "status",
+     "source": "hand:directory.example.invalid",
+     "log_index": 47,
+     "value": "lost"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0005",
+     "field": "serial",
+     "source": "hand:directory.example.invalid",
+     "log_index": 48,
+     "value": "s aaa5 caf\u00e9"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0005",
+     "field": "asset_no",
+     "source": "hand:directory.example.invalid",
+     "log_index": 49,
+     "value": "7"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0005",
+     "field": "site",
+     "source": "hand:directory.example.invalid",
+     "log_index": 50,
+     "value": "site-b"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0005",
+     "field": "cost",
+     "source": "hand:directory.example.invalid",
+     "log_index": 51,
+     "value": "50"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0005",
+     "field": "cost",
+     "source": "hand:books.example.invalid",
+     "log_index": 52,
+     "value": "49.999999999999999999"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0005",
+     "field": "location",
+     "source": "hand:directory.example.invalid",
+     "log_index": 53,
+     "value": "room-101"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0005",
+     "field": "location",
+     "source": "hand:scanner.example.invalid",
+     "log_index": 54,
+     "value": "room-101"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0006",
+     "field": "asset_no",
+     "source": "hand:directory.example.invalid",
+     "log_index": 55,
+     "value": 9
+    },
+    {
+     "entity": "device",
+     "key": "SN-0006",
+     "field": "site",
+     "source": "hand:directory.example.invalid",
+     "log_index": 56,
+     "value": "site-b"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0006",
+     "field": "status",
+     "source": "hand:directory.example.invalid",
+     "log_index": 57,
+     "value": "active"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0006",
+     "field": "status",
+     "source": "hand:directory.example.invalid",
+     "log_index": 58,
+     "value": "retired"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0007",
+     "field": "status",
+     "source": "hand:directory.example.invalid",
+     "log_index": 59,
+     "value": "active"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0007",
+     "field": "cost",
+     "source": "hand:directory.example.invalid",
+     "log_index": 60,
+     "value": "abc"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0007",
+     "field": "site",
+     "source": "hand:directory.example.invalid",
+     "log_index": 61,
+     "value": "site-b"
+    }
+   ],
+   "claims": {
+    "gp1:sha256:db1fe6cc2113bf8666db4b9ae9cdbb2551e9bfd368ec04af62e56a7e6914918d": "holding",
+    "gp1:sha256:6cc7d15fa8aa771e8d1c94f12539c84db762b4613dcc6181e8b8f1a5862a8e61": "falsified"
+   }
+  },
+  "clean": {
+   "pack": {
+    "entities": {
+     "device": {
+      "closed_world": true,
+      "keys": [
+       "SN-0001",
+       "SN-0002",
+       "SN-0003"
+      ]
+     },
+     "site": {
+      "closed_world": false
+     }
+    },
+    "authority": {
+     "device.location": [
+      "hand:directory.example.invalid",
+      "hand:scanner.example.invalid"
+     ],
+     "device.owner": [
+      "hand:directory.example.invalid",
+      "hand:people.example.invalid"
+     ],
+     "device.status": [
+      "hand:directory.example.invalid",
+      "hand:scanner.example.invalid"
+     ]
+    },
+    "erasable": [
+     "device.owner"
+    ]
+   },
+   "observations": [
+    {
+     "entity": "device",
+     "key": "SN-0001",
+     "field": "status",
+     "source": "hand:directory.example.invalid",
+     "log_index": 10,
+     "value": "active"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0001",
+     "field": "location",
+     "source": "hand:directory.example.invalid",
+     "log_index": 11,
+     "value": "room-101"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0001",
+     "field": "location",
+     "source": "hand:scanner.example.invalid",
+     "log_index": 12,
+     "value": "room-101"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0001",
+     "field": "owner",
+     "source": "hand:directory.example.invalid",
+     "log_index": 13,
+     "tag": "_NQ9G_7vEVg5sdcFZEgCtQNALIvIAllIygTqacm1Y50"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0001",
+     "field": "owner",
+     "source": "hand:people.example.invalid",
+     "log_index": 14,
+     "tag": "_NQ9G_7vEVg5sdcFZEgCtQNALIvIAllIygTqacm1Y50"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0001",
+     "field": "serial",
+     "source": "hand:directory.example.invalid",
+     "log_index": 15,
+     "value": "S-AAA1"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0001",
+     "field": "asset_no",
+     "source": "hand:directory.example.invalid",
+     "log_index": 16,
+     "value": 1
+    },
+    {
+     "entity": "device",
+     "key": "SN-0001",
+     "field": "site",
+     "source": "hand:directory.example.invalid",
+     "log_index": 17,
+     "value": "site-a"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0001",
+     "field": "cost",
+     "source": "hand:directory.example.invalid",
+     "log_index": 18,
+     "value": "0.1"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0001",
+     "field": "cost",
+     "source": "hand:books.example.invalid",
+     "log_index": 19,
+     "value": "0.1"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0001",
+     "field": "purchased_at",
+     "source": "hand:directory.example.invalid",
+     "log_index": 20,
+     "value": "2026-01-04T09:00:00Z"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0001",
+     "field": "deployed_at",
+     "source": "hand:directory.example.invalid",
+     "log_index": 21,
+     "value": "2026-01-05T09:00:00Z"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0002",
+     "field": "status",
+     "source": "hand:directory.example.invalid",
+     "log_index": 22,
+     "value": "active"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0002",
+     "field": "location",
+     "source": "hand:directory.example.invalid",
+     "log_index": 23,
+     "value": "room-310"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0002",
+     "field": "owner",
+     "source": "hand:directory.example.invalid",
+     "log_index": 24,
+     "tag": "9_Lv_zLaAUgb3uVK8hpoHtAqgZwOFrOhht8ZoS962Cw"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0002",
+     "field": "serial",
+     "source": "hand:directory.example.invalid",
+     "log_index": 25,
+     "value": "S-AAA2"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0002",
+     "field": "asset_no",
+     "source": "hand:directory.example.invalid",
+     "log_index": 26,
+     "value": 2
+    },
+    {
+     "entity": "device",
+     "key": "SN-0002",
+     "field": "site",
+     "source": "hand:directory.example.invalid",
+     "log_index": 27,
+     "value": "site-a"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0002",
+     "field": "cost",
+     "source": "hand:directory.example.invalid",
+     "log_index": 28,
+     "value": "0.2"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0002",
+     "field": "cost",
+     "source": "hand:books.example.invalid",
+     "log_index": 29,
+     "value": "0.2"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0003",
+     "field": "status",
+     "source": "hand:directory.example.invalid",
+     "log_index": 30,
+     "value": "retired"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0003",
+     "field": "location",
+     "source": "hand:directory.example.invalid",
+     "log_index": 31,
+     "value": "store"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0003",
+     "field": "asset_no",
+     "source": "hand:directory.example.invalid",
+     "log_index": 32,
+     "value": 3
+    },
+    {
+     "entity": "device",
+     "key": "SN-0003",
+     "field": "serial",
+     "source": "hand:directory.example.invalid",
+     "log_index": 33,
+     "value": "S-AAA3"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0003",
+     "field": "site",
+     "source": "hand:directory.example.invalid",
+     "log_index": 34,
+     "value": "site-a"
+    }
+   ],
+   "claims": {
+    "gp1:sha256:db1fe6cc2113bf8666db4b9ae9cdbb2551e9bfd368ec04af62e56a7e6914918d": "holding",
+    "gp1:sha256:6cc7d15fa8aa771e8d1c94f12539c84db762b4613dcc6181e8b8f1a5862a8e61": "falsified"
+   }
+  },
+  "open": {
+   "pack": {
+    "entities": {
+     "site": {
+      "closed_world": false
+     }
+    },
+    "authority": {},
+    "erasable": []
+   },
+   "observations": [
+    {
+     "entity": "site",
+     "key": "site-a",
+     "field": "address",
+     "source": "hand:directory.example.invalid",
+     "value": "192.0.2.10",
+     "log_index": 1
+    },
+    {
+     "entity": "site",
+     "key": "site-a",
+     "field": "address",
+     "source": "hand:scanner.example.invalid",
+     "value": "192.0.2.10",
+     "log_index": 2
+    }
+   ],
+   "claims": {}
+  },
+  "order": {
+   "pack": {
+    "entities": {
+     "device": {
+      "closed_world": true,
+      "keys": [
+       "SN-\ud83c\udf33",
+       "SN-\ufb01",
+       "SN-0001",
+       "SN-0002",
+       "SN-0003"
+      ]
+     }
+    },
+    "authority": {
+     "device.location": [
+      "hand:directory.example.invalid",
+      "hand:scanner.example.invalid"
+     ]
+    },
+    "erasable": []
+   },
+   "observations": [
+    {
+     "entity": "device",
+     "key": "SN-0001",
+     "field": "location",
+     "source": "hand:directory.example.invalid",
+     "log_index": 10,
+     "value": "room-9"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0001",
+     "field": "location",
+     "source": "hand:scanner.example.invalid",
+     "log_index": 11,
+     "value": "room-x"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0002",
+     "field": "location",
+     "source": "hand:directory.example.invalid",
+     "log_index": 12,
+     "value": "room-1"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0002",
+     "field": "location",
+     "source": "hand:scanner.example.invalid",
+     "log_index": 13,
+     "value": "room-y"
+    },
+    {
+     "entity": "device",
+     "key": "SN-\ud83c\udf33",
+     "field": "serial",
+     "source": "hand:directory.example.invalid",
+     "log_index": 14,
+     "value": "S-DUP"
+    },
+    {
+     "entity": "device",
+     "key": "SN-\ufb01",
+     "field": "serial",
+     "source": "hand:directory.example.invalid",
+     "log_index": 15,
+     "value": "S-DUP"
+    },
+    {
+     "entity": "device",
+     "key": "SN-0003",
+     "field": "serial",
+     "source": "hand:directory.example.invalid",
+     "log_index": 16,
+     "value": "S-DUP"
+    }
+   ],
+   "claims": {}
+  }
+ },
+ "cases": [
+  {
+   "name": "value_mismatch/pos",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "value_mismatch",
+    "params": {
+     "entity": "device",
+     "field": "location",
+     "sources": [
+      "hand:directory.example.invalid",
+      "hand:scanner.example.invalid"
+     ],
+     "where": {
+      "status": "active"
+     }
+    }
+   },
+   "expect": {
+    "count": 1,
+    "findings": [
+     {
+      "key": "SN-0001",
+      "a": "room-101",
+      "b": "room-204"
+     }
+    ],
+    "passed": false,
+    "assurance": "detected"
+   }
+  },
+  {
+   "name": "value_mismatch/neg",
+   "note": "",
+   "tables": "clean",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "value_mismatch",
+    "params": {
+     "entity": "device",
+     "field": "location",
+     "sources": [
+      "hand:directory.example.invalid",
+      "hand:scanner.example.invalid"
+     ],
+     "where": {
+      "status": "active"
+     }
+    }
+   },
+   "expect": {
+    "count": 0,
+    "findings": [],
+    "passed": true,
+    "assurance": "absent"
+   }
+  },
+  {
+   "name": "value_mismatch/erasable-tags",
+   "note": "erasable field compared by match tag only",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "value_mismatch",
+    "params": {
+     "entity": "device",
+     "field": "owner",
+     "sources": [
+      "hand:directory.example.invalid",
+      "hand:people.example.invalid"
+     ]
+    }
+   },
+   "expect": {
+    "count": 1,
+    "findings": [
+     {
+      "key": "SN-0002",
+      "a": {
+       "tag": "9_Lv_zLaAUgb3uVK8hpoHtAqgZwOFrOhht8ZoS962Cw"
+      },
+      "b": {
+       "tag": "jVcTsNnxxBBsTjiNr_4xwjVNgg28PCAnWMVU7t-yZf4"
+      }
+     }
+    ],
+    "passed": false,
+    "assurance": "detected"
+   }
+  },
+  {
+   "name": "ledger_gap/pos",
+   "note": "site-a has 1,2,5,6: one range finding 3..4, count 2; non-integer '7' ignored",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "ledger_gap",
+    "params": {
+     "entity": "device",
+     "field": "asset_no",
+     "partition": "site"
+    }
+   },
+   "expect": {
+    "count": 2,
+    "findings": [
+     {
+      "partition": "site-a",
+      "from": 3,
+      "to": 4
+     }
+    ],
+    "passed": false,
+    "assurance": "detected"
+   }
+  },
+  {
+   "name": "ledger_gap/neg",
+   "note": "",
+   "tables": "clean",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "ledger_gap",
+    "params": {
+     "entity": "device",
+     "field": "asset_no"
+    }
+   },
+   "expect": {
+    "count": 0,
+    "findings": [],
+    "passed": true,
+    "assurance": "absent"
+   }
+  },
+  {
+   "name": "status_conflict/pos",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "status_conflict",
+    "params": {
+     "entity": "device",
+     "field": "status",
+     "source_a": "hand:directory.example.invalid",
+     "source_b": "hand:scanner.example.invalid",
+     "conflicts": [
+      [
+       "retired",
+       "active"
+      ],
+      [
+       "lost",
+       "active"
+      ]
+     ]
+    }
+   },
+   "expect": {
+    "count": 1,
+    "findings": [
+     {
+      "key": "SN-0004",
+      "a": "retired",
+      "b": "active"
+     }
+    ],
+    "passed": false,
+    "assurance": "detected"
+   }
+  },
+  {
+   "name": "status_conflict/neg",
+   "note": "",
+   "tables": "clean",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "status_conflict",
+    "params": {
+     "entity": "device",
+     "field": "status",
+     "source_a": "hand:directory.example.invalid",
+     "source_b": "hand:scanner.example.invalid",
+     "conflicts": [
+      [
+       "retired",
+       "active"
+      ]
+     ]
+    }
+   },
+   "expect": {
+    "count": 0,
+    "findings": [],
+    "passed": true,
+    "assurance": "absent"
+   }
+  },
+  {
+   "name": "duplicate_serial/pos",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "duplicate_serial",
+    "params": {
+     "entity": "device",
+     "field": "serial"
+    }
+   },
+   "expect": {
+    "count": 1,
+    "findings": [
+     {
+      "value": "S-AAA1",
+      "keys": [
+       "SN-0001",
+       "SN-0002"
+      ]
+     }
+    ],
+    "passed": false,
+    "assurance": "detected"
+   }
+  },
+  {
+   "name": "duplicate_serial/neg",
+   "note": "",
+   "tables": "clean",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "duplicate_serial",
+    "params": {
+     "entity": "device",
+     "field": "serial"
+    }
+   },
+   "expect": {
+    "count": 0,
+    "findings": [],
+    "passed": true,
+    "assurance": "absent"
+   }
+  },
+  {
+   "name": "duplicate_serial/erasable-tags",
+   "note": "two devices share one owner tag; plaintext never needed",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "duplicate_serial",
+    "params": {
+     "entity": "device",
+     "field": "owner"
+    }
+   },
+   "expect": {
+    "count": 1,
+    "findings": [
+     {
+      "value": {
+       "tag": "_NQ9G_7vEVg5sdcFZEgCtQNALIvIAllIygTqacm1Y50"
+      },
+      "keys": [
+       "SN-0001",
+       "SN-0004"
+      ]
+     }
+    ],
+    "passed": false,
+    "assurance": "detected"
+   }
+  },
+  {
+   "name": "missing_record/pos",
+   "note": "closed world: SN-0003 and the observed-but-undeclared SN-0007 (both active) have no owner",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "missing_record",
+    "params": {
+     "entity": "device",
+     "field": "owner",
+     "where": {
+      "status": "active"
+     }
+    }
+   },
+   "expect": {
+    "count": 2,
+    "findings": [
+     {
+      "key": "SN-0003"
+     },
+     {
+      "key": "SN-0007"
+     }
+    ],
+    "passed": false,
+    "assurance": "detected"
+   }
+  },
+  {
+   "name": "missing_record/neg",
+   "note": "",
+   "tables": "clean",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "missing_record",
+    "params": {
+     "entity": "device",
+     "field": "serial"
+    }
+   },
+   "expect": {
+    "count": 0,
+    "findings": [],
+    "passed": true,
+    "assurance": "absent"
+   }
+  },
+  {
+   "name": "missing_record/closed-world-unobserved",
+   "note": "declared keys with no observations at all are findings in a closed world",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "missing_record",
+    "params": {
+     "entity": "device",
+     "field": "location"
+    }
+   },
+   "expect": {
+    "count": 3,
+    "findings": [
+     {
+      "key": "SN-0004"
+     },
+     {
+      "key": "SN-0006"
+     },
+     {
+      "key": "SN-0007"
+     }
+    ],
+    "passed": false,
+    "assurance": "detected"
+   }
+  },
+  {
+   "name": "aggregate_variance/pos",
+   "note": "site-b: 50 vs 49.999999999999999999 differs by exactly 1e-18; site-a 0.1+0.2+100.10 = 100.40 exactly (float sums would disagree); 'abc' is not a decimal and is skipped",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "aggregate_variance",
+    "params": {
+     "entity": "device",
+     "field": "cost",
+     "group_by": "site",
+     "source_a": "hand:directory.example.invalid",
+     "source_b": "hand:books.example.invalid",
+     "tolerance": "0"
+    }
+   },
+   "expect": {
+    "count": 1,
+    "findings": [
+     {
+      "group": "site-b",
+      "a": "50",
+      "b": "49.999999999999999999",
+      "diff": "0.000000000000000001"
+     }
+    ],
+    "passed": false,
+    "assurance": "detected"
+   }
+  },
+  {
+   "name": "aggregate_variance/neg",
+   "note": "",
+   "tables": "clean",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "aggregate_variance",
+    "params": {
+     "entity": "device",
+     "field": "cost",
+     "source_a": "hand:directory.example.invalid",
+     "source_b": "hand:books.example.invalid",
+     "tolerance": "0"
+    }
+   },
+   "expect": {
+    "count": 0,
+    "findings": [],
+    "passed": true,
+    "assurance": "absent"
+   }
+  },
+  {
+   "name": "aggregate_variance/expected",
+   "note": "site-a sum 100.4 is within tolerance; site-b sum 50 is not",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "aggregate_variance",
+    "params": {
+     "entity": "device",
+     "field": "cost",
+     "group_by": "site",
+     "source_a": "hand:directory.example.invalid",
+     "expected": "100.4",
+     "tolerance": "0.01"
+    }
+   },
+   "expect": {
+    "count": 1,
+    "findings": [
+     {
+      "group": "site-b",
+      "a": "50",
+      "b": "100.4",
+      "diff": "50.4"
+     }
+    ],
+    "passed": false,
+    "assurance": "detected"
+   }
+  },
+  {
+   "name": "temporal_order/pos",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "temporal_order",
+    "params": {
+     "entity": "device",
+     "before": "purchased_at",
+     "after": "deployed_at"
+    }
+   },
+   "expect": {
+    "count": 1,
+    "findings": [
+     {
+      "key": "SN-0001",
+      "before": "2026-01-05T09:00:00Z",
+      "after": "2026-01-04T09:00:00Z"
+     }
+    ],
+    "passed": false,
+    "assurance": "detected"
+   }
+  },
+  {
+   "name": "temporal_order/neg",
+   "note": "",
+   "tables": "clean",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "temporal_order",
+    "params": {
+     "entity": "device",
+     "before": "purchased_at",
+     "after": "deployed_at"
+    }
+   },
+   "expect": {
+    "count": 0,
+    "findings": [],
+    "passed": true,
+    "assurance": "absent"
+   }
+  },
+  {
+   "name": "claim_check/pos",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "claim_check",
+    "params": {
+     "claim": "gp1:sha256:6cc7d15fa8aa771e8d1c94f12539c84db762b4613dcc6181e8b8f1a5862a8e61",
+     "expect": "holding"
+    }
+   },
+   "expect": {
+    "count": 1,
+    "findings": [
+     {
+      "claim": "gp1:sha256:6cc7d15fa8aa771e8d1c94f12539c84db762b4613dcc6181e8b8f1a5862a8e61",
+      "status": "falsified"
+     }
+    ],
+    "passed": false,
+    "assurance": "detected"
+   }
+  },
+  {
+   "name": "claim_check/neg",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "claim_check",
+    "params": {
+     "claim": "gp1:sha256:db1fe6cc2113bf8666db4b9ae9cdbb2551e9bfd368ec04af62e56a7e6914918d",
+     "expect": "holding"
+    }
+   },
+   "expect": {
+    "count": 0,
+    "findings": [],
+    "passed": true,
+    "assurance": "absent"
+   }
+  },
+  {
+   "name": "field_authority_drift/pos",
+   "note": "SN-0001 has a dissenting scanner; SN-0003 fell through to the scanner",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "field_authority_drift",
+    "params": {
+     "entity": "device",
+     "field": "location"
+    }
+   },
+   "expect": {
+    "count": 2,
+    "findings": [
+     {
+      "key": "SN-0001",
+      "source": "hand:directory.example.invalid",
+      "dissent": [
+       "hand:scanner.example.invalid"
+      ]
+     },
+     {
+      "key": "SN-0003",
+      "source": "hand:scanner.example.invalid",
+      "dissent": []
+     }
+    ],
+    "passed": false,
+    "assurance": "detected"
+   }
+  },
+  {
+   "name": "field_authority_drift/neg",
+   "note": "",
+   "tables": "clean",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "field_authority_drift",
+    "params": {
+     "entity": "device",
+     "field": "location"
+    }
+   },
+   "expect": {
+    "count": 0,
+    "findings": [],
+    "passed": true,
+    "assurance": "absent"
+   }
+  },
+  {
+   "name": "field_authority_drift/erasable",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "field_authority_drift",
+    "params": {
+     "entity": "device",
+     "field": "owner"
+    }
+   },
+   "expect": {
+    "count": 1,
+    "findings": [
+     {
+      "key": "SN-0002",
+      "source": "hand:directory.example.invalid",
+      "dissent": [
+       "hand:people.example.invalid"
+      ]
+     }
+    ],
+    "passed": false,
+    "assurance": "detected"
+   }
+  },
+  {
+   "name": "data_quality/required/serial",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "data_quality",
+    "params": {
+     "entity": "device",
+     "field": "serial",
+     "rule": "required"
+    }
+   },
+   "expect": {
+    "count": 2,
+    "findings": [
+     {
+      "key": "SN-0006",
+      "value": null
+     },
+     {
+      "key": "SN-0007",
+      "value": null
+     }
+    ],
+    "passed": false,
+    "assurance": "detected"
+   }
+  },
+  {
+   "name": "data_quality/required/serial/neg",
+   "note": "",
+   "tables": "clean",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "data_quality",
+    "params": {
+     "entity": "device",
+     "field": "serial",
+     "rule": "required"
+    }
+   },
+   "expect": {
+    "count": 0,
+    "findings": [],
+    "passed": true,
+    "assurance": "absent"
+   }
+  },
+  {
+   "name": "data_quality/type/integer",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "data_quality",
+    "params": {
+     "entity": "device",
+     "field": "asset_no",
+     "rule": "type",
+     "arg": "integer"
+    }
+   },
+   "expect": {
+    "count": 1,
+    "findings": [
+     {
+      "key": "SN-0005",
+      "value": "7"
+     }
+    ],
+    "passed": false,
+    "assurance": "detected"
+   }
+  },
+  {
+   "name": "data_quality/type/integer/neg",
+   "note": "",
+   "tables": "clean",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "data_quality",
+    "params": {
+     "entity": "device",
+     "field": "asset_no",
+     "rule": "type",
+     "arg": "integer"
+    }
+   },
+   "expect": {
+    "count": 0,
+    "findings": [],
+    "passed": true,
+    "assurance": "absent"
+   }
+  },
+  {
+   "name": "data_quality/type/decimal",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "data_quality",
+    "params": {
+     "entity": "device",
+     "field": "cost",
+     "rule": "type",
+     "arg": "decimal"
+    }
+   },
+   "expect": {
+    "count": 1,
+    "findings": [
+     {
+      "key": "SN-0007",
+      "value": "abc"
+     }
+    ],
+    "passed": false,
+    "assurance": "detected"
+   }
+  },
+  {
+   "name": "data_quality/type/decimal/neg",
+   "note": "",
+   "tables": "clean",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "data_quality",
+    "params": {
+     "entity": "device",
+     "field": "cost",
+     "rule": "type",
+     "arg": "decimal"
+    }
+   },
+   "expect": {
+    "count": 0,
+    "findings": [],
+    "passed": true,
+    "assurance": "absent"
+   }
+  },
+  {
+   "name": "data_quality/enum/status",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "data_quality",
+    "params": {
+     "entity": "device",
+     "field": "status",
+     "rule": "enum",
+     "arg": [
+      "active",
+      "retired"
+     ]
+    }
+   },
+   "expect": {
+    "count": 1,
+    "findings": [
+     {
+      "key": "SN-0005",
+      "value": "lost"
+     }
+    ],
+    "passed": false,
+    "assurance": "detected"
+   }
+  },
+  {
+   "name": "data_quality/enum/status/neg",
+   "note": "",
+   "tables": "clean",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "data_quality",
+    "params": {
+     "entity": "device",
+     "field": "status",
+     "rule": "enum",
+     "arg": [
+      "active",
+      "retired"
+     ]
+    }
+   },
+   "expect": {
+    "count": 0,
+    "findings": [],
+    "passed": true,
+    "assurance": "absent"
+   }
+  },
+  {
+   "name": "data_quality/length_range/serial",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "data_quality",
+    "params": {
+     "entity": "device",
+     "field": "serial",
+     "rule": "length_range",
+     "arg": {
+      "min": 6,
+      "max": 6
+     }
+    }
+   },
+   "expect": {
+    "count": 1,
+    "findings": [
+     {
+      "key": "SN-0005",
+      "value": "s aaa5 caf\u00e9"
+     }
+    ],
+    "passed": false,
+    "assurance": "detected"
+   }
+  },
+  {
+   "name": "data_quality/length_range/serial/neg",
+   "note": "",
+   "tables": "clean",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "data_quality",
+    "params": {
+     "entity": "device",
+     "field": "serial",
+     "rule": "length_range",
+     "arg": {
+      "min": 6,
+      "max": 6
+     }
+    }
+   },
+   "expect": {
+    "count": 0,
+    "findings": [],
+    "passed": true,
+    "assurance": "absent"
+   }
+  },
+  {
+   "name": "data_quality/int_range/asset_no",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "data_quality",
+    "params": {
+     "entity": "device",
+     "field": "asset_no",
+     "rule": "int_range",
+     "arg": {
+      "min": 1,
+      "max": 8
+     }
+    }
+   },
+   "expect": {
+    "count": 2,
+    "findings": [
+     {
+      "key": "SN-0005",
+      "value": "7"
+     },
+     {
+      "key": "SN-0006",
+      "value": 9
+     }
+    ],
+    "passed": false,
+    "assurance": "detected"
+   }
+  },
+  {
+   "name": "data_quality/int_range/asset_no/neg",
+   "note": "",
+   "tables": "clean",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "data_quality",
+    "params": {
+     "entity": "device",
+     "field": "asset_no",
+     "rule": "int_range",
+     "arg": {
+      "min": 1,
+      "max": 8
+     }
+    }
+   },
+   "expect": {
+    "count": 0,
+    "findings": [],
+    "passed": true,
+    "assurance": "absent"
+   }
+  },
+  {
+   "name": "data_quality/decimal_range/cost",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "data_quality",
+    "params": {
+     "entity": "device",
+     "field": "cost",
+     "rule": "decimal_range",
+     "arg": {
+      "min": "0",
+      "max": "100"
+     }
+    }
+   },
+   "expect": {
+    "count": 2,
+    "findings": [
+     {
+      "key": "SN-0001",
+      "value": "100.10"
+     },
+     {
+      "key": "SN-0007",
+      "value": "abc"
+     }
+    ],
+    "passed": false,
+    "assurance": "detected"
+   }
+  },
+  {
+   "name": "data_quality/decimal_range/cost/neg",
+   "note": "",
+   "tables": "clean",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "data_quality",
+    "params": {
+     "entity": "device",
+     "field": "cost",
+     "rule": "decimal_range",
+     "arg": {
+      "min": "0",
+      "max": "100"
+     }
+    }
+   },
+   "expect": {
+    "count": 0,
+    "findings": [],
+    "passed": true,
+    "assurance": "absent"
+   }
+  },
+  {
+   "name": "data_quality/format/gp-time-v1",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "data_quality",
+    "params": {
+     "entity": "device",
+     "field": "purchased_at",
+     "rule": "format",
+     "arg": "gp-time-v1"
+    }
+   },
+   "expect": {
+    "count": 1,
+    "findings": [
+     {
+      "key": "SN-0002",
+      "value": "2026-02-30T00:00:00Z"
+     }
+    ],
+    "passed": false,
+    "assurance": "detected"
+   }
+  },
+  {
+   "name": "data_quality/format/gp-time-v1/neg",
+   "note": "",
+   "tables": "clean",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "data_quality",
+    "params": {
+     "entity": "device",
+     "field": "purchased_at",
+     "rule": "format",
+     "arg": "gp-time-v1"
+    }
+   },
+   "expect": {
+    "count": 0,
+    "findings": [],
+    "passed": true,
+    "assurance": "absent"
+   }
+  },
+  {
+   "name": "data_quality/format/base64url",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "data_quality",
+    "params": {
+     "entity": "device",
+     "field": "label",
+     "rule": "format",
+     "arg": "base64url"
+    }
+   },
+   "expect": {
+    "count": 1,
+    "findings": [
+     {
+      "key": "SN-0002",
+      "value": "a+b"
+     }
+    ],
+    "passed": false,
+    "assurance": "detected"
+   }
+  },
+  {
+   "name": "data_quality/format/base64url/neg",
+   "note": "",
+   "tables": "clean",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "data_quality",
+    "params": {
+     "entity": "device",
+     "field": "label",
+     "rule": "format",
+     "arg": "base64url"
+    }
+   },
+   "expect": {
+    "count": 0,
+    "findings": [],
+    "passed": true,
+    "assurance": "absent"
+   }
+  },
+  {
+   "name": "data_quality/format/ascii-printable",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "data_quality",
+    "params": {
+     "entity": "device",
+     "field": "serial",
+     "rule": "format",
+     "arg": "ascii-printable"
+    }
+   },
+   "expect": {
+    "count": 1,
+    "findings": [
+     {
+      "key": "SN-0005",
+      "value": "s aaa5 caf\u00e9"
+     }
+    ],
+    "passed": false,
+    "assurance": "detected"
+   }
+  },
+  {
+   "name": "data_quality/format/ascii-printable/neg",
+   "note": "",
+   "tables": "clean",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "data_quality",
+    "params": {
+     "entity": "device",
+     "field": "serial",
+     "rule": "format",
+     "arg": "ascii-printable"
+    }
+   },
+   "expect": {
+    "count": 0,
+    "findings": [],
+    "passed": true,
+    "assurance": "absent"
+   }
+  },
+  {
+   "name": "data_quality/format/nfc",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "data_quality",
+    "params": {
+     "entity": "device",
+     "field": "serial",
+     "rule": "format",
+     "arg": "nfc"
+    }
+   },
+   "expect": {
+    "count": 0,
+    "findings": [],
+    "passed": true,
+    "assurance": "absent"
+   }
+  },
+  {
+   "name": "data_quality/format/nfc/neg",
+   "note": "",
+   "tables": "clean",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "data_quality",
+    "params": {
+     "entity": "device",
+     "field": "serial",
+     "rule": "format",
+     "arg": "nfc"
+    }
+   },
+   "expect": {
+    "count": 0,
+    "findings": [],
+    "passed": true,
+    "assurance": "absent"
+   }
+  },
+  {
+   "name": "order/value_mismatch",
+   "note": "JCS puts member a before key, so SN-0002 (a=room-1) sorts before SN-0001 (a=room-9)",
+   "tables": "order",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "value_mismatch",
+    "params": {
+     "entity": "device",
+     "field": "location",
+     "sources": [
+      "hand:directory.example.invalid",
+      "hand:scanner.example.invalid"
+     ]
+    }
+   },
+   "expect": {
+    "count": 2,
+    "findings": [
+     {
+      "key": "SN-0002",
+      "a": "room-1",
+      "b": "room-y"
+     },
+     {
+      "key": "SN-0001",
+      "a": "room-9",
+      "b": "room-x"
+     }
+    ],
+    "passed": false,
+    "assurance": "detected"
+   }
+  },
+  {
+   "name": "order/duplicate_serial-non-bmp",
+   "note": "keys sort by UTF-8 bytes of their JCS form: U+FB01 before U+1F333 (UTF-16 order would invert them)",
+   "tables": "order",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "duplicate_serial",
+    "params": {
+     "entity": "device",
+     "field": "serial"
+    }
+   },
+   "expect": {
+    "count": 1,
+    "findings": [
+     {
+      "value": "S-DUP",
+      "keys": [
+       "SN-0003",
+       "SN-\ufb01",
+       "SN-\ud83c\udf33"
+      ]
+     }
+    ],
+    "passed": false,
+    "assurance": "detected"
+   }
+  },
+  {
+   "name": "max_findings-tolerates",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "value_mismatch",
+    "params": {
+     "entity": "device",
+     "field": "location",
+     "sources": [
+      "hand:directory.example.invalid",
+      "hand:scanner.example.invalid"
+     ]
+    },
+    "max_findings": 1
+   },
+   "expect": {
+    "count": 1,
+    "findings": [
+     {
+      "key": "SN-0001",
+      "a": "room-101",
+      "b": "room-204"
+     }
+    ],
+    "passed": true,
+    "assurance": "detected"
+   }
+  },
+  {
+   "name": "open-world-not-detected",
+   "note": "zero findings on an open-world set is not_detected, never absent",
+   "tables": "open",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "value_mismatch",
+    "params": {
+     "entity": "site",
+     "field": "address",
+     "sources": [
+      "hand:directory.example.invalid",
+      "hand:scanner.example.invalid"
+     ]
+    }
+   },
+   "expect": {
+    "count": 0,
+    "findings": [],
+    "passed": true,
+    "assurance": "not_detected"
+   }
+  },
+  {
+   "name": "E_PRED/unknown-detector",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "regex_match",
+    "params": {
+     "entity": "device",
+     "field": "serial"
+    }
+   },
+   "expect": {
+    "error": "E_PRED"
+   }
+  },
+  {
+   "name": "E_PRED/undeclared-param",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "value_mismatch",
+    "params": {
+     "entity": "device",
+     "field": "location",
+     "sources": [
+      "hand:directory.example.invalid",
+      "hand:scanner.example.invalid"
+     ],
+     "op": "ne"
+    }
+   },
+   "expect": {
+    "error": "E_PRED"
+   }
+  },
+  {
+   "name": "E_PRED/missing-param",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "value_mismatch",
+    "params": {
+     "entity": "device",
+     "field": "location"
+    }
+   },
+   "expect": {
+    "error": "E_PRED"
+   }
+  },
+  {
+   "name": "E_PRED/draft01-expr-string",
+   "note": "",
+   "tables": "dirty",
+   "predicate": "device.location != scanner.location",
+   "expect": {
+    "error": "E_PRED"
+   }
+  },
+  {
+   "name": "E_PRED/draft01-expr-member",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "expr": "count(device where owner == null) == 0"
+   },
+   "expect": {
+    "error": "E_PRED"
+   }
+  },
+  {
+   "name": "E_PRED/wrong-lang",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v0",
+    "detector": "missing_record",
+    "params": {
+     "entity": "device",
+     "field": "owner"
+    }
+   },
+   "expect": {
+    "error": "E_PRED"
+   }
+  },
+  {
+   "name": "E_PRED/sources-one",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "value_mismatch",
+    "params": {
+     "entity": "device",
+     "field": "location",
+     "sources": [
+      "hand:directory.example.invalid"
+     ]
+    }
+   },
+   "expect": {
+    "error": "E_PRED"
+   }
+  },
+  {
+   "name": "E_PRED/sources-same",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "value_mismatch",
+    "params": {
+     "entity": "device",
+     "field": "location",
+     "sources": [
+      "hand:directory.example.invalid",
+      "hand:directory.example.invalid"
+     ]
+    }
+   },
+   "expect": {
+    "error": "E_PRED"
+   }
+  },
+  {
+   "name": "E_PRED/erasable-ledger_gap",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "ledger_gap",
+    "params": {
+     "entity": "device",
+     "field": "owner"
+    }
+   },
+   "expect": {
+    "error": "E_PRED"
+   }
+  },
+  {
+   "name": "E_PRED/erasable-data_quality",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "data_quality",
+    "params": {
+     "entity": "device",
+     "field": "owner",
+     "rule": "required"
+    }
+   },
+   "expect": {
+    "error": "E_PRED"
+   }
+  },
+  {
+   "name": "E_PRED/erasable-where",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "missing_record",
+    "params": {
+     "entity": "device",
+     "field": "serial",
+     "where": {
+      "owner": "u-0193"
+     }
+    }
+   },
+   "expect": {
+    "error": "E_PRED"
+   }
+  },
+  {
+   "name": "E_PRED/erasable-group_by",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "aggregate_variance",
+    "params": {
+     "entity": "device",
+     "field": "cost",
+     "group_by": "owner",
+     "source_a": "hand:directory.example.invalid",
+     "source_b": "hand:books.example.invalid",
+     "tolerance": "0"
+    }
+   },
+   "expect": {
+    "error": "E_PRED"
+   }
+  },
+  {
+   "name": "E_PRED/missing_record-open-world",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "missing_record",
+    "params": {
+     "entity": "site",
+     "field": "address"
+    }
+   },
+   "expect": {
+    "error": "E_PRED"
+   }
+  },
+  {
+   "name": "E_PRED/tolerance-float",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "aggregate_variance",
+    "params": {
+     "entity": "device",
+     "field": "cost",
+     "source_a": "hand:directory.example.invalid",
+     "source_b": "hand:books.example.invalid",
+     "tolerance": 0.5
+    }
+   },
+   "expect": {
+    "error": "E_PRED"
+   }
+  },
+  {
+   "name": "E_PRED/tolerance-19-digits",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "aggregate_variance",
+    "params": {
+     "entity": "device",
+     "field": "cost",
+     "source_a": "hand:directory.example.invalid",
+     "source_b": "hand:books.example.invalid",
+     "tolerance": "0.0000000000000000001"
+    }
+   },
+   "expect": {
+    "error": "E_PRED"
+   }
+  },
+  {
+   "name": "E_PRED/decimal_range-number",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "data_quality",
+    "params": {
+     "entity": "device",
+     "field": "cost",
+     "rule": "decimal_range",
+     "arg": {
+      "min": 0,
+      "max": "100"
+     }
+    }
+   },
+   "expect": {
+    "error": "E_PRED"
+   }
+  },
+  {
+   "name": "E_PRED/both-source_b-and-expected",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "aggregate_variance",
+    "params": {
+     "entity": "device",
+     "field": "cost",
+     "source_a": "hand:directory.example.invalid",
+     "source_b": "hand:books.example.invalid",
+     "expected": "1",
+     "tolerance": "0"
+    }
+   },
+   "expect": {
+    "error": "E_PRED"
+   }
+  },
+  {
+   "name": "E_PRED/required-with-arg",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "data_quality",
+    "params": {
+     "entity": "device",
+     "field": "serial",
+     "rule": "required",
+     "arg": 1
+    }
+   },
+   "expect": {
+    "error": "E_PRED"
+   }
+  },
+  {
+   "name": "E_PRED/unknown-rule",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "data_quality",
+    "params": {
+     "entity": "device",
+     "field": "serial",
+     "rule": "regex",
+     "arg": ".*"
+    }
+   },
+   "expect": {
+    "error": "E_PRED"
+   }
+  },
+  {
+   "name": "E_PRED/unknown-format",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "data_quality",
+    "params": {
+     "entity": "device",
+     "field": "serial",
+     "rule": "format",
+     "arg": "email"
+    }
+   },
+   "expect": {
+    "error": "E_PRED"
+   }
+  },
+  {
+   "name": "E_PRED/range-extra-member",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "data_quality",
+    "params": {
+     "entity": "device",
+     "field": "asset_no",
+     "rule": "int_range",
+     "arg": {
+      "min": 1,
+      "max": 2,
+      "step": 1
+     }
+    }
+   },
+   "expect": {
+    "error": "E_PRED"
+   }
+  },
+  {
+   "name": "E_PRED/max_findings-negative",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "missing_record",
+    "params": {
+     "entity": "device",
+     "field": "owner"
+    },
+    "max_findings": -1
+   },
+   "expect": {
+    "error": "E_PRED"
+   }
+  },
+  {
+   "name": "E_PRED/max_findings-fraction",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "missing_record",
+    "params": {
+     "entity": "device",
+     "field": "owner"
+    },
+    "max_findings": 1.5
+   },
+   "expect": {
+    "error": "E_PRED"
+   }
+  },
+  {
+   "name": "E_PRED/entity-undeclared",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "missing_record",
+    "params": {
+     "entity": "laptop",
+     "field": "owner"
+    }
+   },
+   "expect": {
+    "error": "E_PRED"
+   }
+  },
+  {
+   "name": "E_PRED/conflicts-malformed",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "status_conflict",
+    "params": {
+     "entity": "device",
+     "field": "status",
+     "source_a": "hand:directory.example.invalid",
+     "source_b": "hand:scanner.example.invalid",
+     "conflicts": [
+      [
+       "retired"
+      ]
+     ]
+    }
+   },
+   "expect": {
+    "error": "E_PRED"
+   }
+  },
+  {
+   "name": "E_PRED/claim-id-malformed",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "claim_check",
+    "params": {
+     "claim": "contract-1",
+     "expect": "holding"
+    }
+   },
+   "expect": {
+    "error": "E_PRED"
+   }
+  },
+  {
+   "name": "E_PRED/claim-unknown",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "claim_check",
+    "params": {
+     "claim": "gp1:sha256:0000000000000000000000000000000000000000000000000000000000000000",
+     "expect": "holding"
+    }
+   },
+   "expect": {
+    "error": "E_PRED"
+   }
+  },
+  {
+   "name": "E_PRED/drift-unranked-field",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "field_authority_drift",
+    "params": {
+     "entity": "device",
+     "field": "serial"
+    }
+   },
+   "expect": {
+    "error": "E_PRED"
+   }
+  },
+  {
+   "name": "E_PRED/where-not-object",
+   "note": "",
+   "tables": "dirty",
+   "predicate": {
+    "lang": "gp-pred-v1",
+    "detector": "missing_record",
+    "params": {
+     "entity": "device",
+     "field": "owner",
+     "where": [
+      [
+       "status",
+       "active"
+      ]
+     ]
+    }
+   },
+   "expect": {
+    "error": "E_PRED"
+   }
+  }
+ ],
+ "tier_cases": [
+  {
+   "name": "untested",
+   "note": "",
+   "tables": "clean",
+   "contract": {
+    "lang": "gp-pred-v1",
+    "detector": "value_mismatch",
+    "params": {
+     "entity": "device",
+     "field": "location",
+     "sources": [
+      "hand:directory.example.invalid",
+      "hand:scanner.example.invalid"
+     ]
+    }
+   },
+   "receipts": [],
+   "expect": {
+    "status": "untested",
+    "flagged": false,
+    "field_contradiction": false,
+    "assurance": "absent"
+   }
+  },
+  {
+   "name": "survived-closed-probe",
+   "note": "",
+   "tables": "clean",
+   "contract": {
+    "lang": "gp-pred-v1",
+    "detector": "value_mismatch",
+    "params": {
+     "entity": "device",
+     "field": "location",
+     "sources": [
+      "hand:directory.example.invalid",
+      "hand:scanner.example.invalid"
+     ]
+    }
+   },
+   "receipts": [
+    {
+     "verdict": "survived_validation",
+     "probe": {
+      "world": "closed",
+      "findings": 0
+     }
+    }
+   ],
+   "expect": {
+    "status": "holding",
+    "flagged": false,
+    "field_contradiction": false,
+    "assurance": "absent"
+   }
+  },
+  {
+   "name": "open-world-cannot-prove-absence",
+   "note": "T1: not_detected never restores a falsified claim",
+   "tables": "clean",
+   "contract": {
+    "lang": "gp-pred-v1",
+    "detector": "value_mismatch",
+    "params": {
+     "entity": "device",
+     "field": "location",
+     "sources": [
+      "hand:directory.example.invalid",
+      "hand:scanner.example.invalid"
+     ]
+    }
+   },
+   "receipts": [
+    {
+     "verdict": "falsified_in_validation",
+     "probe": null
+    },
+    {
+     "verdict": "survived_validation",
+     "probe": {
+      "world": "open",
+      "findings": 0
+     }
+    }
+   ],
+   "expect": {
+    "status": "falsified",
+    "flagged": true,
+    "field_contradiction": false,
+    "assurance": "absent"
+   }
+  },
+  {
+   "name": "open-world-cannot-establish-holding",
+   "note": "T1: not_detected cannot move untested to holding",
+   "tables": "clean",
+   "contract": {
+    "lang": "gp-pred-v1",
+    "detector": "value_mismatch",
+    "params": {
+     "entity": "device",
+     "field": "location",
+     "sources": [
+      "hand:directory.example.invalid",
+      "hand:scanner.example.invalid"
+     ]
+    }
+   },
+   "receipts": [
+    {
+     "verdict": "survived_validation",
+     "probe": {
+      "world": "open",
+      "findings": 0
+     }
+    }
+   ],
+   "expect": {
+    "status": "untested",
+    "flagged": true,
+    "field_contradiction": false,
+    "assurance": "absent"
+   }
+  },
+  {
+   "name": "closed-probe-restores",
+   "note": "",
+   "tables": "clean",
+   "contract": {
+    "lang": "gp-pred-v1",
+    "detector": "value_mismatch",
+    "params": {
+     "entity": "device",
+     "field": "location",
+     "sources": [
+      "hand:directory.example.invalid",
+      "hand:scanner.example.invalid"
+     ]
+    }
+   },
+   "receipts": [
+    {
+     "verdict": "falsified_in_validation",
+     "probe": null
+    },
+    {
+     "verdict": "survived_validation",
+     "probe": {
+      "world": "closed",
+      "findings": 0
+     }
+    }
+   ],
+   "expect": {
+    "status": "holding",
+    "flagged": false,
+    "field_contradiction": false,
+    "assurance": "absent"
+   }
+  },
+  {
+   "name": "survival-without-probe-after-falsification",
+   "note": "section 7.3: must cite a probe run after the falsification",
+   "tables": "clean",
+   "contract": {
+    "lang": "gp-pred-v1",
+    "detector": "value_mismatch",
+    "params": {
+     "entity": "device",
+     "field": "location",
+     "sources": [
+      "hand:directory.example.invalid",
+      "hand:scanner.example.invalid"
+     ]
+    }
+   },
+   "receipts": [
+    {
+     "verdict": "falsified_in_validation",
+     "probe": null
+    },
+    {
+     "verdict": "survived_validation",
+     "probe": null
+    }
+   ],
+   "expect": {
+    "status": "falsified",
+    "flagged": true,
+    "field_contradiction": false,
+    "assurance": "absent"
+   }
+  },
+  {
+   "name": "field-contradiction-unsuppressible",
+   "note": "T2: live Field evidence fails the contract; the holding receipt cannot hide it",
+   "tables": "dirty",
+   "contract": {
+    "lang": "gp-pred-v1",
+    "detector": "value_mismatch",
+    "params": {
+     "entity": "device",
+     "field": "location",
+     "sources": [
+      "hand:directory.example.invalid",
+      "hand:scanner.example.invalid"
+     ]
+    }
+   },
+   "receipts": [
+    {
+     "verdict": "survived_validation",
+     "probe": {
+      "world": "closed",
+      "findings": 0
+     }
+    }
+   ],
+   "expect": {
+    "status": "falsified",
+    "flagged": false,
+    "field_contradiction": true,
+    "assurance": "detected"
+   }
+  },
+  {
+   "name": "inconclusive-cannot-suppress",
+   "note": "",
+   "tables": "dirty",
+   "contract": {
+    "lang": "gp-pred-v1",
+    "detector": "value_mismatch",
+    "params": {
+     "entity": "device",
+     "field": "location",
+     "sources": [
+      "hand:directory.example.invalid",
+      "hand:scanner.example.invalid"
+     ]
+    }
+   },
+   "receipts": [
+    {
+     "verdict": "survived_validation",
+     "probe": {
+      "world": "closed",
+      "findings": 0
+     }
+    },
+    {
+     "verdict": "inconclusive",
+     "probe": null
+    }
+   ],
+   "expect": {
+    "status": "falsified",
+    "flagged": true,
+    "field_contradiction": true,
+    "assurance": "detected"
+   }
+  },
+  {
+   "name": "untested-still-falsified-by-field",
+   "note": "",
+   "tables": "dirty",
+   "contract": {
+    "lang": "gp-pred-v1",
+    "detector": "value_mismatch",
+    "params": {
+     "entity": "device",
+     "field": "location",
+     "sources": [
+      "hand:directory.example.invalid",
+      "hand:scanner.example.invalid"
+     ]
+    }
+   },
+   "receipts": [],
+   "expect": {
+    "status": "falsified",
+    "flagged": false,
+    "field_contradiction": true,
+    "assurance": "detected"
+   }
+  },
+  {
+   "name": "tolerance-is-part-of-the-contract",
+   "note": "max_findings 1 tolerates the single mismatch",
+   "tables": "dirty",
+   "contract": {
+    "lang": "gp-pred-v1",
+    "detector": "value_mismatch",
+    "params": {
+     "entity": "device",
+     "field": "location",
+     "sources": [
+      "hand:directory.example.invalid",
+      "hand:scanner.example.invalid"
+     ]
+    },
+    "max_findings": 1
+   },
+   "receipts": [
+    {
+     "verdict": "survived_validation",
+     "probe": {
+      "world": "closed",
+      "findings": 0
+     }
+    }
+   ],
+   "expect": {
+    "status": "holding",
+    "flagged": false,
+    "field_contradiction": false,
+    "assurance": "detected"
+   }
+  }
+ ],
+ "decimal_cases": [
+  {
+   "s": "0",
+   "canonical": "0"
+  },
+  {
+   "s": "-0",
+   "canonical": "0"
+  },
+  {
+   "s": "1",
+   "canonical": "1"
+  },
+  {
+   "s": "1.0",
+   "canonical": "1"
+  },
+  {
+   "s": "1.50",
+   "canonical": "1.5"
+  },
+  {
+   "s": "-2.000000000000000001",
+   "canonical": "-2.000000000000000001"
+  },
+  {
+   "s": "0.000000000000000001",
+   "canonical": "0.000000000000000001"
+  },
+  {
+   "s": "123456789012345678.9",
+   "canonical": "123456789012345678.9"
+  },
+  {
+   "s": "1.",
+   "canonical": null
+  },
+  {
+   "s": ".5",
+   "canonical": null
+  },
+  {
+   "s": "+1",
+   "canonical": null
+  },
+  {
+   "s": "1e3",
+   "canonical": null
+  },
+  {
+   "s": "0x10",
+   "canonical": null
+  },
+  {
+   "s": "1.0000000000000000001",
+   "canonical": null
+  },
+  {
+   "s": " 1",
+   "canonical": null
+  },
+  {
+   "s": "\u0661",
+   "canonical": null
+  }
+ ],
+ "decimal_sums": [
+  {
+   "a": "0.1",
+   "b": "0.2",
+   "sum": "0.3"
+  },
+  {
+   "a": "100.10",
+   "b": "0.3",
+   "sum": "100.4"
+  },
+  {
+   "a": "-0.000000000000000001",
+   "b": "0.000000000000000001",
+   "sum": "0"
+  },
+  {
+   "a": "9007199254740993",
+   "b": "0.000000000000000001",
+   "sum": "9007199254740993.000000000000000001"
+  }
+ ],
+ "cli_cases": [
+  {
+   "name": "pred-value-mismatch",
+   "note": "",
+   "argv": [
+    "pred"
+   ],
+   "stdin_hex": "7b22707265646963617465223a7b226465746563746f72223a2276616c75655f6d69736d61746368222c226c616e67223a2267702d707265642d7631222c22706172616d73223a7b22656e74697479223a22646576696365222c226669656c64223a226c6f636174696f6e222c22736f7572636573223a5b2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2268616e643a7363616e6e65722e6578616d706c652e696e76616c6964225d2c227768657265223a7b22737461747573223a22616374697665227d7d7d2c227461626c6573223a7b22636c61696d73223a7b226770313a7368613235363a36636337643135666138616137373165386431633934663132353339633834646237363262343631336463633631383165386238663161353836326138653631223a2266616c736966696564222c226770313a7368613235363a64623166653663633231313362663836363664623462396165396364626232353531653962666433363865633034616636326535366137653639313439313864223a22686f6c64696e67227d2c226f62736572766174696f6e73223a5b7b22656e74697479223a22646576696365222c226669656c64223a22737461747573222c226b6579223a22534e2d30303031222c226c6f675f696e646578223a31302c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22616374697665227d2c7b22656e74697479223a22646576696365222c226669656c64223a226c6f636174696f6e222c226b6579223a22534e2d30303031222c226c6f675f696e646578223a31312c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22726f6f6d2d313031227d2c7b22656e74697479223a22646576696365222c226669656c64223a226c6f636174696f6e222c226b6579223a22534e2d30303031222c226c6f675f696e646578223a31322c22736f75726365223a2268616e643a7363616e6e65722e6578616d706c652e696e76616c6964222c2276616c7565223a22726f6f6d2d323034227d2c7b22656e74697479223a22646576696365222c226669656c64223a226f776e6572222c226b6579223a22534e2d30303031222c226c6f675f696e646578223a31332c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c22746167223a225f4e5139475f377645566735736463465a45674374514e414c497649416c6c497967547161636d31593530227d2c7b22656e74697479223a22646576696365222c226669656c64223a226f776e6572222c226b6579223a22534e2d30303031222c226c6f675f696e646578223a31342c22736f75726365223a2268616e643a70656f706c652e6578616d706c652e696e76616c6964222c22746167223a225f4e5139475f377645566735736463465a45674374514e414c497649416c6c497967547161636d31593530227d2c7b22656e74697479223a22646576696365222c226669656c64223a2273657269616c222c226b6579223a22534e2d30303031222c226c6f675f696e646578223a31352c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22532d41414131227d2c7b22656e74697479223a22646576696365222c226669656c64223a2261737365745f6e6f222c226b6579223a22534e2d30303031222c226c6f675f696e646578223a31362c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a317d2c7b22656e74697479223a22646576696365222c226669656c64223a2273697465222c226b6579223a22534e2d30303031222c226c6f675f696e646578223a31372c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22736974652d61227d2c7b22656e74697479223a22646576696365222c226669656c64223a22636f7374222c226b6579223a22534e2d30303031222c226c6f675f696e646578223a31382c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a223130302e3130227d2c7b22656e74697479223a22646576696365222c226669656c64223a22636f7374222c226b6579223a22534e2d30303031222c226c6f675f696e646578223a31392c22736f75726365223a2268616e643a626f6f6b732e6578616d706c652e696e76616c6964222c2276616c7565223a223130302e3130227d2c7b22656e74697479223a22646576696365222c226669656c64223a227075726368617365645f6174222c226b6579223a22534e2d30303031222c226c6f675f696e646578223a32302c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22323032362d30312d30355430393a30303a30305a227d2c7b22656e74697479223a22646576696365222c226669656c64223a226465706c6f7965645f6174222c226b6579223a22534e2d30303031222c226c6f675f696e646578223a32312c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22323032362d30312d30345430393a30303a30305a227d2c7b22656e74697479223a22646576696365222c226669656c64223a226c6162656c222c226b6579223a22534e2d30303031222c226c6f675f696e646578223a32322c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a222d424d33305777305a724a785a53696475775736374d4237487365335436616d663345486c64707a45496f227d2c7b22656e74697479223a22646576696365222c226669656c64223a22737461747573222c226b6579223a22534e2d30303032222c226c6f675f696e646578223a32332c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22616374697665227d2c7b22656e74697479223a22646576696365222c226669656c64223a226c6f636174696f6e222c226b6579223a22534e2d30303032222c226c6f675f696e646578223a32342c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22726f6f6d2d333130227d2c7b22656e74697479223a22646576696365222c226669656c64223a226c6f636174696f6e222c226b6579223a22534e2d30303032222c226c6f675f696e646578223a32352c22736f75726365223a2268616e643a7363616e6e65722e6578616d706c652e696e76616c6964222c2276616c7565223a22726f6f6d2d333130227d2c7b22656e74697479223a22646576696365222c226669656c64223a226f776e6572222c226b6579223a22534e2d30303032222c226c6f675f696e646578223a32362c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c22746167223a22395f4c765f7a4c61415567623375564b3868706f48744171675a774f46724f686874385a6f533936324377227d2c7b22656e74697479223a22646576696365222c226669656c64223a226f776e6572222c226b6579223a22534e2d30303032222c226c6f675f696e646578223a32372c22736f75726365223a2268616e643a70656f706c652e6578616d706c652e696e76616c6964222c22746167223a226a566354734e6e7878424273546a694e725f3478776a564e676732385043416e574d565537742d795a6634227d2c7b22656e74697479223a22646576696365222c226669656c64223a2273657269616c222c226b6579223a22534e2d30303032222c226c6f675f696e646578223a32382c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22532d41414131227d2c7b22656e74697479223a22646576696365222c226669656c64223a2261737365745f6e6f222c226b6579223a22534e2d30303032222c226c6f675f696e646578223a32392c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a327d2c7b22656e74697479223a22646576696365222c226669656c64223a2273697465222c226b6579223a22534e2d30303032222c226c6f675f696e646578223a33302c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22736974652d61227d2c7b22656e74697479223a22646576696365222c226669656c64223a22636f7374222c226b6579223a22534e2d30303032222c226c6f675f696e646578223a33312c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22302e31227d2c7b22656e74697479223a22646576696365222c226669656c64223a22636f7374222c226b6579223a22534e2d30303032222c226c6f675f696e646578223a33322c22736f75726365223a2268616e643a626f6f6b732e6578616d706c652e696e76616c6964222c2276616c7565223a22302e33227d2c7b22656e74697479223a22646576696365222c226669656c64223a227075726368617365645f6174222c226b6579223a22534e2d30303032222c226c6f675f696e646578223a33332c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22323032362d30322d33305430303a30303a30305a227d2c7b22656e74697479223a22646576696365222c226669656c64223a226c6162656c222c226b6579223a22534e2d30303032222c226c6f675f696e646578223a33342c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22612b62227d2c7b22656e74697479223a22646576696365222c226669656c64223a22737461747573222c226b6579223a22534e2d30303033222c226c6f675f696e646578223a33352c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22616374697665227d2c7b22656e74697479223a22646576696365222c226669656c64223a226c6f636174696f6e222c226b6579223a22534e2d30303033222c226c6f675f696e646578223a33362c22736f75726365223a2268616e643a7363616e6e65722e6578616d706c652e696e76616c6964222c2276616c7565223a22726f6f6d2d343132227d2c7b22656e74697479223a22646576696365222c226669656c64223a2273657269616c222c226b6579223a22534e2d30303033222c226c6f675f696e646578223a33372c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22532d41414133227d2c7b22656e74697479223a22646576696365222c226669656c64223a2261737365745f6e6f222c226b6579223a22534e2d30303033222c226c6f675f696e646578223a33382c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a357d2c7b22656e74697479223a22646576696365222c226669656c64223a2273697465222c226b6579223a22534e2d30303033222c226c6f675f696e646578223a33392c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22736974652d61227d2c7b22656e74697479223a22646576696365222c226669656c64223a22636f7374222c226b6579223a22534e2d30303033222c226c6f675f696e646578223a34302c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22302e32227d2c7b22656e74697479223a22646576696365222c226669656c64223a22737461747573222c226b6579223a22534e2d30303034222c226c6f675f696e646578223a34312c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a2272657469726564227d2c7b22656e74697479223a22646576696365222c226669656c64223a22737461747573222c226b6579223a22534e2d30303034222c226c6f675f696e646578223a34322c22736f75726365223a2268616e643a7363616e6e65722e6578616d706c652e696e76616c6964222c2276616c7565223a22616374697665227d2c7b22656e74697479223a22646576696365222c226669656c64223a226f776e6572222c226b6579223a22534e2d30303034222c226c6f675f696e646578223a34332c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c22746167223a225f4e5139475f377645566735736463465a45674374514e414c497649416c6c497967547161636d31593530227d2c7b22656e74697479223a22646576696365222c226669656c64223a2273657269616c222c226b6579223a22534e2d30303034222c226c6f675f696e646578223a34342c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22532d41414134227d2c7b22656e74697479223a22646576696365222c226669656c64223a2261737365745f6e6f222c226b6579223a22534e2d30303034222c226c6f675f696e646578223a34352c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a367d2c7b22656e74697479223a22646576696365222c226669656c64223a2273697465222c226b6579223a22534e2d30303034222c226c6f675f696e646578223a34362c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22736974652d61227d2c7b22656e74697479223a22646576696365222c226669656c64223a22737461747573222c226b6579223a22534e2d30303035222c226c6f675f696e646578223a34372c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a226c6f7374227d2c7b22656e74697479223a22646576696365222c226669656c64223a2273657269616c222c226b6579223a22534e2d30303035222c226c6f675f696e646578223a34382c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a2273206161613520636166c3a9227d2c7b22656e74697479223a22646576696365222c226669656c64223a2261737365745f6e6f222c226b6579223a22534e2d30303035222c226c6f675f696e646578223a34392c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a2237227d2c7b22656e74697479223a22646576696365222c226669656c64223a2273697465222c226b6579223a22534e2d30303035222c226c6f675f696e646578223a35302c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22736974652d62227d2c7b22656e74697479223a22646576696365222c226669656c64223a22636f7374222c226b6579223a22534e2d30303035222c226c6f675f696e646578223a35312c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a223530227d2c7b22656e74697479223a22646576696365222c226669656c64223a22636f7374222c226b6579223a22534e2d30303035222c226c6f675f696e646578223a35322c22736f75726365223a2268616e643a626f6f6b732e6578616d706c652e696e76616c6964222c2276616c7565223a2234392e393939393939393939393939393939393939227d2c7b22656e74697479223a22646576696365222c226669656c64223a226c6f636174696f6e222c226b6579223a22534e2d30303035222c226c6f675f696e646578223a35332c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22726f6f6d2d313031227d2c7b22656e74697479223a22646576696365222c226669656c64223a226c6f636174696f6e222c226b6579223a22534e2d30303035222c226c6f675f696e646578223a35342c22736f75726365223a2268616e643a7363616e6e65722e6578616d706c652e696e76616c6964222c2276616c7565223a22726f6f6d2d313031227d2c7b22656e74697479223a22646576696365222c226669656c64223a2261737365745f6e6f222c226b6579223a22534e2d30303036222c226c6f675f696e646578223a35352c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a397d2c7b22656e74697479223a22646576696365222c226669656c64223a2273697465222c226b6579223a22534e2d30303036222c226c6f675f696e646578223a35362c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22736974652d62227d2c7b22656e74697479223a22646576696365222c226669656c64223a22737461747573222c226b6579223a22534e2d30303036222c226c6f675f696e646578223a35372c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22616374697665227d2c7b22656e74697479223a22646576696365222c226669656c64223a22737461747573222c226b6579223a22534e2d30303036222c226c6f675f696e646578223a35382c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a2272657469726564227d2c7b22656e74697479223a22646576696365222c226669656c64223a22737461747573222c226b6579223a22534e2d30303037222c226c6f675f696e646578223a35392c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22616374697665227d2c7b22656e74697479223a22646576696365222c226669656c64223a22636f7374222c226b6579223a22534e2d30303037222c226c6f675f696e646578223a36302c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22616263227d2c7b22656e74697479223a22646576696365222c226669656c64223a2273697465222c226b6579223a22534e2d30303037222c226c6f675f696e646578223a36312c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22736974652d62227d5d2c227061636b223a7b22617574686f72697479223a7b226465766963652e6c6f636174696f6e223a5b2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2268616e643a7363616e6e65722e6578616d706c652e696e76616c6964225d2c226465766963652e6f776e6572223a5b2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2268616e643a70656f706c652e6578616d706c652e696e76616c6964225d2c226465766963652e737461747573223a5b2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2268616e643a7363616e6e65722e6578616d706c652e696e76616c6964225d7d2c22656e746974696573223a7b22646576696365223a7b22636c6f7365645f776f726c64223a747275652c226b657973223a5b22534e2d30303031222c22534e2d30303032222c22534e2d30303033222c22534e2d30303034222c22534e2d30303035222c22534e2d30303036225d7d2c2273697465223a7b22636c6f7365645f776f726c64223a66616c73657d7d2c226572617361626c65223a5b226465766963652e6f776e6572225d7d7d7d",
+   "expect_exit": 0,
+   "expect_stdout_hex": "7b226173737572616e6365223a226465746563746564222c22636f756e74223a312c2266696e64696e6773223a5b7b2261223a22726f6f6d2d313031222c2262223a22726f6f6d2d323034222c226b6579223a22534e2d30303031227d5d2c22706173736564223a66616c73657d0a"
+  },
+  {
+   "name": "pred-expr-rejected",
+   "note": "",
+   "argv": [
+    "pred"
+   ],
+   "stdin_hex": "7b22707265646963617465223a226465766963652e6f776e6572203d3d206e756c6c222c227461626c6573223a7b22636c61696d73223a7b226770313a7368613235363a36636337643135666138616137373165386431633934663132353339633834646237363262343631336463633631383165386238663161353836326138653631223a2266616c736966696564222c226770313a7368613235363a64623166653663633231313362663836363664623462396165396364626232353531653962666433363865633034616636326535366137653639313439313864223a22686f6c64696e67227d2c226f62736572766174696f6e73223a5b7b22656e74697479223a22646576696365222c226669656c64223a22737461747573222c226b6579223a22534e2d30303031222c226c6f675f696e646578223a31302c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22616374697665227d2c7b22656e74697479223a22646576696365222c226669656c64223a226c6f636174696f6e222c226b6579223a22534e2d30303031222c226c6f675f696e646578223a31312c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22726f6f6d2d313031227d2c7b22656e74697479223a22646576696365222c226669656c64223a226c6f636174696f6e222c226b6579223a22534e2d30303031222c226c6f675f696e646578223a31322c22736f75726365223a2268616e643a7363616e6e65722e6578616d706c652e696e76616c6964222c2276616c7565223a22726f6f6d2d323034227d2c7b22656e74697479223a22646576696365222c226669656c64223a226f776e6572222c226b6579223a22534e2d30303031222c226c6f675f696e646578223a31332c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c22746167223a225f4e5139475f377645566735736463465a45674374514e414c497649416c6c497967547161636d31593530227d2c7b22656e74697479223a22646576696365222c226669656c64223a226f776e6572222c226b6579223a22534e2d30303031222c226c6f675f696e646578223a31342c22736f75726365223a2268616e643a70656f706c652e6578616d706c652e696e76616c6964222c22746167223a225f4e5139475f377645566735736463465a45674374514e414c497649416c6c497967547161636d31593530227d2c7b22656e74697479223a22646576696365222c226669656c64223a2273657269616c222c226b6579223a22534e2d30303031222c226c6f675f696e646578223a31352c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22532d41414131227d2c7b22656e74697479223a22646576696365222c226669656c64223a2261737365745f6e6f222c226b6579223a22534e2d30303031222c226c6f675f696e646578223a31362c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a317d2c7b22656e74697479223a22646576696365222c226669656c64223a2273697465222c226b6579223a22534e2d30303031222c226c6f675f696e646578223a31372c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22736974652d61227d2c7b22656e74697479223a22646576696365222c226669656c64223a22636f7374222c226b6579223a22534e2d30303031222c226c6f675f696e646578223a31382c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a223130302e3130227d2c7b22656e74697479223a22646576696365222c226669656c64223a22636f7374222c226b6579223a22534e2d30303031222c226c6f675f696e646578223a31392c22736f75726365223a2268616e643a626f6f6b732e6578616d706c652e696e76616c6964222c2276616c7565223a223130302e3130227d2c7b22656e74697479223a22646576696365222c226669656c64223a227075726368617365645f6174222c226b6579223a22534e2d30303031222c226c6f675f696e646578223a32302c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22323032362d30312d30355430393a30303a30305a227d2c7b22656e74697479223a22646576696365222c226669656c64223a226465706c6f7965645f6174222c226b6579223a22534e2d30303031222c226c6f675f696e646578223a32312c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22323032362d30312d30345430393a30303a30305a227d2c7b22656e74697479223a22646576696365222c226669656c64223a226c6162656c222c226b6579223a22534e2d30303031222c226c6f675f696e646578223a32322c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a222d424d33305777305a724a785a53696475775736374d4237487365335436616d663345486c64707a45496f227d2c7b22656e74697479223a22646576696365222c226669656c64223a22737461747573222c226b6579223a22534e2d30303032222c226c6f675f696e646578223a32332c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22616374697665227d2c7b22656e74697479223a22646576696365222c226669656c64223a226c6f636174696f6e222c226b6579223a22534e2d30303032222c226c6f675f696e646578223a32342c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22726f6f6d2d333130227d2c7b22656e74697479223a22646576696365222c226669656c64223a226c6f636174696f6e222c226b6579223a22534e2d30303032222c226c6f675f696e646578223a32352c22736f75726365223a2268616e643a7363616e6e65722e6578616d706c652e696e76616c6964222c2276616c7565223a22726f6f6d2d333130227d2c7b22656e74697479223a22646576696365222c226669656c64223a226f776e6572222c226b6579223a22534e2d30303032222c226c6f675f696e646578223a32362c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c22746167223a22395f4c765f7a4c61415567623375564b3868706f48744171675a774f46724f686874385a6f533936324377227d2c7b22656e74697479223a22646576696365222c226669656c64223a226f776e6572222c226b6579223a22534e2d30303032222c226c6f675f696e646578223a32372c22736f75726365223a2268616e643a70656f706c652e6578616d706c652e696e76616c6964222c22746167223a226a566354734e6e7878424273546a694e725f3478776a564e676732385043416e574d565537742d795a6634227d2c7b22656e74697479223a22646576696365222c226669656c64223a2273657269616c222c226b6579223a22534e2d30303032222c226c6f675f696e646578223a32382c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22532d41414131227d2c7b22656e74697479223a22646576696365222c226669656c64223a2261737365745f6e6f222c226b6579223a22534e2d30303032222c226c6f675f696e646578223a32392c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a327d2c7b22656e74697479223a22646576696365222c226669656c64223a2273697465222c226b6579223a22534e2d30303032222c226c6f675f696e646578223a33302c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22736974652d61227d2c7b22656e74697479223a22646576696365222c226669656c64223a22636f7374222c226b6579223a22534e2d30303032222c226c6f675f696e646578223a33312c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22302e31227d2c7b22656e74697479223a22646576696365222c226669656c64223a22636f7374222c226b6579223a22534e2d30303032222c226c6f675f696e646578223a33322c22736f75726365223a2268616e643a626f6f6b732e6578616d706c652e696e76616c6964222c2276616c7565223a22302e33227d2c7b22656e74697479223a22646576696365222c226669656c64223a227075726368617365645f6174222c226b6579223a22534e2d30303032222c226c6f675f696e646578223a33332c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22323032362d30322d33305430303a30303a30305a227d2c7b22656e74697479223a22646576696365222c226669656c64223a226c6162656c222c226b6579223a22534e2d30303032222c226c6f675f696e646578223a33342c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22612b62227d2c7b22656e74697479223a22646576696365222c226669656c64223a22737461747573222c226b6579223a22534e2d30303033222c226c6f675f696e646578223a33352c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22616374697665227d2c7b22656e74697479223a22646576696365222c226669656c64223a226c6f636174696f6e222c226b6579223a22534e2d30303033222c226c6f675f696e646578223a33362c22736f75726365223a2268616e643a7363616e6e65722e6578616d706c652e696e76616c6964222c2276616c7565223a22726f6f6d2d343132227d2c7b22656e74697479223a22646576696365222c226669656c64223a2273657269616c222c226b6579223a22534e2d30303033222c226c6f675f696e646578223a33372c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22532d41414133227d2c7b22656e74697479223a22646576696365222c226669656c64223a2261737365745f6e6f222c226b6579223a22534e2d30303033222c226c6f675f696e646578223a33382c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a357d2c7b22656e74697479223a22646576696365222c226669656c64223a2273697465222c226b6579223a22534e2d30303033222c226c6f675f696e646578223a33392c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22736974652d61227d2c7b22656e74697479223a22646576696365222c226669656c64223a22636f7374222c226b6579223a22534e2d30303033222c226c6f675f696e646578223a34302c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22302e32227d2c7b22656e74697479223a22646576696365222c226669656c64223a22737461747573222c226b6579223a22534e2d30303034222c226c6f675f696e646578223a34312c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a2272657469726564227d2c7b22656e74697479223a22646576696365222c226669656c64223a22737461747573222c226b6579223a22534e2d30303034222c226c6f675f696e646578223a34322c22736f75726365223a2268616e643a7363616e6e65722e6578616d706c652e696e76616c6964222c2276616c7565223a22616374697665227d2c7b22656e74697479223a22646576696365222c226669656c64223a226f776e6572222c226b6579223a22534e2d30303034222c226c6f675f696e646578223a34332c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c22746167223a225f4e5139475f377645566735736463465a45674374514e414c497649416c6c497967547161636d31593530227d2c7b22656e74697479223a22646576696365222c226669656c64223a2273657269616c222c226b6579223a22534e2d30303034222c226c6f675f696e646578223a34342c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22532d41414134227d2c7b22656e74697479223a22646576696365222c226669656c64223a2261737365745f6e6f222c226b6579223a22534e2d30303034222c226c6f675f696e646578223a34352c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a367d2c7b22656e74697479223a22646576696365222c226669656c64223a2273697465222c226b6579223a22534e2d30303034222c226c6f675f696e646578223a34362c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22736974652d61227d2c7b22656e74697479223a22646576696365222c226669656c64223a22737461747573222c226b6579223a22534e2d30303035222c226c6f675f696e646578223a34372c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a226c6f7374227d2c7b22656e74697479223a22646576696365222c226669656c64223a2273657269616c222c226b6579223a22534e2d30303035222c226c6f675f696e646578223a34382c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a2273206161613520636166c3a9227d2c7b22656e74697479223a22646576696365222c226669656c64223a2261737365745f6e6f222c226b6579223a22534e2d30303035222c226c6f675f696e646578223a34392c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a2237227d2c7b22656e74697479223a22646576696365222c226669656c64223a2273697465222c226b6579223a22534e2d30303035222c226c6f675f696e646578223a35302c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22736974652d62227d2c7b22656e74697479223a22646576696365222c226669656c64223a22636f7374222c226b6579223a22534e2d30303035222c226c6f675f696e646578223a35312c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a223530227d2c7b22656e74697479223a22646576696365222c226669656c64223a22636f7374222c226b6579223a22534e2d30303035222c226c6f675f696e646578223a35322c22736f75726365223a2268616e643a626f6f6b732e6578616d706c652e696e76616c6964222c2276616c7565223a2234392e393939393939393939393939393939393939227d2c7b22656e74697479223a22646576696365222c226669656c64223a226c6f636174696f6e222c226b6579223a22534e2d30303035222c226c6f675f696e646578223a35332c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22726f6f6d2d313031227d2c7b22656e74697479223a22646576696365222c226669656c64223a226c6f636174696f6e222c226b6579223a22534e2d30303035222c226c6f675f696e646578223a35342c22736f75726365223a2268616e643a7363616e6e65722e6578616d706c652e696e76616c6964222c2276616c7565223a22726f6f6d2d313031227d2c7b22656e74697479223a22646576696365222c226669656c64223a2261737365745f6e6f222c226b6579223a22534e2d30303036222c226c6f675f696e646578223a35352c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a397d2c7b22656e74697479223a22646576696365222c226669656c64223a2273697465222c226b6579223a22534e2d30303036222c226c6f675f696e646578223a35362c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22736974652d62227d2c7b22656e74697479223a22646576696365222c226669656c64223a22737461747573222c226b6579223a22534e2d30303036222c226c6f675f696e646578223a35372c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22616374697665227d2c7b22656e74697479223a22646576696365222c226669656c64223a22737461747573222c226b6579223a22534e2d30303036222c226c6f675f696e646578223a35382c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a2272657469726564227d2c7b22656e74697479223a22646576696365222c226669656c64223a22737461747573222c226b6579223a22534e2d30303037222c226c6f675f696e646578223a35392c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22616374697665227d2c7b22656e74697479223a22646576696365222c226669656c64223a22636f7374222c226b6579223a22534e2d30303037222c226c6f675f696e646578223a36302c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22616263227d2c7b22656e74697479223a22646576696365222c226669656c64223a2273697465222c226b6579223a22534e2d30303037222c226c6f675f696e646578223a36312c22736f75726365223a2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2276616c7565223a22736974652d62227d5d2c227061636b223a7b22617574686f72697479223a7b226465766963652e6c6f636174696f6e223a5b2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2268616e643a7363616e6e65722e6578616d706c652e696e76616c6964225d2c226465766963652e6f776e6572223a5b2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2268616e643a70656f706c652e6578616d706c652e696e76616c6964225d2c226465766963652e737461747573223a5b2268616e643a6469726563746f72792e6578616d706c652e696e76616c6964222c2268616e643a7363616e6e65722e6578616d706c652e696e76616c6964225d7d2c22656e746974696573223a7b22646576696365223a7b22636c6f7365645f776f726c64223a747275652c226b657973223a5b22534e2d30303031222c22534e2d30303032222c22534e2d30303033222c22534e2d30303034222c22534e2d30303035222c22534e2d30303036225d7d2c2273697465223a7b22636c6f7365645f776f726c64223a66616c73657d7d2c226572617361626c65223a5b226465766963652e6f776e6572225d7d7d7d",
+   "expect_exit": 1,
+   "expect_stdout_hex": "455f505245440a"
+  }
+ ]
+}

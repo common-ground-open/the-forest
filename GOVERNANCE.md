@@ -23,7 +23,7 @@ Packet-level rules and app-level behavior are verified differently:
 * **Packet verification (mechanically testable):** Passing every test vector proves an implementation parses, canonicalizes, signs, verifies, and renders `grove-packet.v1` bytes identically.
 * **App behavior (code-auditable):** Invariants 1, 2, and 5 below describe how an application behaves around keys and UI; a fork that removes an Export Gate or wires a click-bot still emits valid packet bytes. Those invariants can only be checked by reading the app's source code.
 
-Because a pure verifier library has no UI, conformance is claimed **per role**, always naming the exact vector-set SHA-256 hash(es) passed (for example: `grove-packet.v1 Verifier, vectors v1.0+v1.1 (sha256:..., sha256:...)`):
+Because a pure verifier library has no UI, conformance is claimed **per role**, always naming the exact vector-set SHA-256 hash(es) passed (for example: `grove-packet.v1 Verifier, Draft 0.2 vectors v1.1+v1.2 (sha256:..., sha256:...)`):
 
 * **Verifier:** Parses and verifies packets; passes 100% of the named vector set(s).
 * **Sender (a Garden):** Verifier + Invariants 1, 2, and 5.

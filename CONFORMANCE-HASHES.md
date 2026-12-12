@@ -2,16 +2,34 @@
 
 Each conformance vector set is identified by its canonical SHA-256 digest—computed over the sorted `sha256sum`-format lines (`<hex>  <filename>\n`, UTF-8, LF) of every `.json` file in that set.
 
-A conformance claim names the role (`Verifier`, `Sender`, or `Receiver`) and the exact vector-set hash(es) passed (see [`GOVERNANCE.md`](GOVERNANCE.md)).
+New Draft 0.2 implementations target **`v1.1` + `v1.2`**. (`v1.0` is retained as the legacy Draft 0.1 archive.) A conformance claim names the role (`Verifier`, `Sender`, or `Receiver`) and the exact vector-set hash(es) passed (see [`GOVERNANCE.md`](GOVERNANCE.md)).
 
 ## Summary
 
 | Set | Scope | Files | Set SHA-256 |
 |---|---|---:|---|
-| `v1.0` | Core `grove-packet.v1` wire format (`conformance/v1.0/vectors/`) | 12 | `sha256:3bd4318444b11775a827592075af34280f205893abc359ae402785507f688f42` |
-| `v1.1` | Draft 0.2 delta extending `v1.0` (`conformance/v1.1/vectors/`) | 3 | `sha256:acd5c08d51dcfc7eeab4d656f54e61297825b1648cdfd7dd00ff8d66b4d3b50c` |
+| `v1.1` | **Draft 0.2 target (core):** role binding, match epochs, CLI & wire strictness (`conformance/v1.1/vectors/`) | 3 | `sha256:acd5c08d51dcfc7eeab4d656f54e61297825b1648cdfd7dd00ff8d66b4d3b50c` |
+| `v1.2` | **Draft 0.2 target (complete):** fork quarantine, predicates, Vault AES-GCM, Merkle Ring 2 (`conformance/v1.2/vectors/`) | 4 | `sha256:17d67f066c0059e926b7f5ac03171a62f47fc6cafb2bcc30d4ed616d638ffb0b` |
+| `v1.0` | *Legacy Draft 0.1 archive* (`conformance/v1.0/vectors/`) — conflicts with Draft 0.2 | 12 | `sha256:3bd4318444b11775a827592075af34280f205893abc359ae402785507f688f42` |
 
-## `v1.0` Files (`conformance/v1.0/vectors/`)
+## `v1.1` Files (`conformance/v1.1/vectors/`)
+
+```text
+03c158afd97c3eaa24b4b3caa8e99af24af9a18061c61c6de0e3e1e98eeea6b7  12-role-binding.json
+661ef2cab73c558c1b37ecac58d12748027c23d0480acdc4b2bd5a19cda497ac  13-match-epoch.json
+eff3839784914133ead38b9af26a45c6d0f5fccb2f89a4368f5e6440bfa1ef8c  14-cli-portability.json
+```
+
+## `v1.2` Files (`conformance/v1.2/vectors/`)
+
+```text
+1fc08aaa039df5097e67caacfba1fe037e58e30f088fb6093338a954d86706e7  15-fork-quarantine.json
+f62db023ed76e778809d96e24a81362cb74b5d0c4e7b1be6cfafb6827e5c1652  16-predicates.json
+6ed6dc091f7a493fb3fe4de486d1afb560e6e863e168af1a30bff597291fc718  17-vault-aead.json
+2ae2f9a83b17af892203a3c66635c0770eaa795b8384e357c49ea9a2b9bfeef2  18-merkle-ring2.json
+```
+
+## `v1.0` Files — Legacy Draft 0.1 Archive (`conformance/v1.0/vectors/`)
 
 ```text
 f9367048d7bf95acb1100a6af433032cef4d6db9714064882e8367e140c1411a  01-jcs.json
@@ -26,14 +44,6 @@ a7bf866d7a511446f29e18d296b8d04d9b5271dcaafb359e260277bf56fad835  05-packet-veri
 828fe6a48c0db8e26271610b7b1c0fc6d711d33e6592c7618b0593ab11624e08  10-guards.json
 ebc24d5ca145ac920510c59395a7a6a2214a6d59004cccfd1c799687d6b3f502  11-render.json
 c9c03a71826e764a4f1b8ca0e708236e10056c52c22dbd3ec5097c4312fbb2e8  manifest.json
-```
-
-## `v1.1` Files (`conformance/v1.1/vectors/`)
-
-```text
-03c158afd97c3eaa24b4b3caa8e99af24af9a18061c61c6de0e3e1e98eeea6b7  12-role-binding.json
-661ef2cab73c558c1b37ecac58d12748027c23d0480acdc4b2bd5a19cda497ac  13-match-epoch.json
-eff3839784914133ead38b9af26a45c6d0f5fccb2f89a4368f5e6440bfa1ef8c  14-cli-portability.json
 ```
 
 ## Reproducing Locally

@@ -80,7 +80,7 @@ People now decide things alongside AI. The reasoning behind those decisions sits
 | **Encoding confuser (new)** | Exploits parser or platform differences (non-NFC, big integers, BOM, CRLF, code pages, `-`-prefixed arguments) | `gp-json-v1` profile and CLI rules (§4, §9.3), all with vectors |
 | Prompt-injected model | Text in a packet tries to steer a model | Models hold no keys or approvals; packets reach models via `gp-render-v1` as quoted data (§9.2) |
 | Compute provider | Keeps prompts it was told not to keep | Context-manifest Gate before any cloud call; retention promises recorded as policy claims, not proofs (§9.1) |
-| Hostile script in the Garden | Calls the signing function | Non-extractable keys; signing needs a user gesture in an isolated Gate frame |
+| Hostile script in the Garden | Calls the signing function | Non-extractable OS-keystore keys in native Gardens (standalone browser Gardens MUST document IndexedDB seed/backup exposure in `SECURITY.md`); signing needs a user gesture in an isolated Gate frame |
 
 Residual risk, stated plainly: the protocol prevents accidental leakage, not deliberate exfiltration by the Garden's own owner. A single Keeper can still enroll a non-Keeper sock puppet; every enrollment is in the log and R4 counts members, but detection of that abuse is social, not cryptographic.
 
@@ -330,7 +330,7 @@ Genesis members are active from log index 0.
 
 ### 6.2 One key per device
 
-Each device generates its own non-extractable key for each Grove it joins. Private keys MUST NOT be copied between devices. Each device key has its own export chain. A `device_id` is bound to one `member_id` forever and to at most one active key at a time (`E_KEY_DUPLICATE`). Keys never repeat across bindings (`E_KEY_DUPLICATE`). The same person in two Groves has unrelated keys and member IDs.
+Each device generates its own key for each Grove it joins (native Gardens SHOULD store keys as non-extractable in the OS keystore; standalone single-file browser Gardens MUST document IndexedDB seed/backup exposure clearly). Private keys MUST NOT be copied between devices. Each device key has its own export chain. A `device_id` is bound to one `member_id` forever and to at most one active key at a time (`E_KEY_DUPLICATE`). Keys never repeat across bindings (`E_KEY_DUPLICATE`). The same person in two Groves has unrelated keys and member IDs.
 
 ### 6.3 Enrollment
 
@@ -582,21 +582,23 @@ The suite, not the prose, is the final authority.
 | Encodings | Canonical base64url, `gp-time-v1` | **14** (`wire/b64url`, `wire/time`) |
 | ID and signature | Valid, tampered, wrong prefix; `sig.alg`; malleable S; small-order, non-canonical and off-curve keys; RFC 8032 test 1 | base set†; **14** (`wire/ed25519`, `wire/packet`) |
 | Redaction | Disclosure match, decoys, duplicates, withheld predicate | base set†; **13** (disclosure cases) |
-| Chains | Gap, fork, resend | base set† |
-| Role binding | Enrolled roles, spoofed `issuer.role`, unenrolled keys, multi-device SoD bypass, R2, R4 pool, revoked and rotated keys, compromise taint, Keeper grants, K1–K3, genesis | **12** |
-| Match tags and epochs | NUL framing and the unframed collision, pointer rules, epoch rotation and re-tag, Vault commitment, key-material-in-log, epoch binding, erasure, replay parity across 2 epochs | **13** |
+| Chains & fork quarantine | Identical-resend ack, chain fork quarantine across Groves, Q8 quarantine survives self-rotation (`E_QUARANTINE_SURVIVES_ROTATE`), 2-Keeper clearance + permanent key retirement | **15** (`conformance/v1.2/`) |
+| Role binding | Enrolled roles, spoofed `issuer.role`, unenrolled keys, multi-device SoD bypass, R2, R4 pool, revoked and rotated keys, compromise taint, Keeper grants, K1–K3, genesis | **12** (`conformance/v1.1/`) |
+| Match tags and epochs | NUL framing and the unframed collision, pointer rules, epoch rotation and re-tag, Vault commitment, key-material-in-log, epoch binding, erasure, replay parity across 2 epochs | **13** (`conformance/v1.1/`) |
 | Rendering | Byte-exact `gp-render-v1` with NEL, U+2028, bidi | **14** (`cli/render-unicode`) |
 | CLI portability | `-`-prefixed keys and seeds via `--flag=value`, UTF-8 LF output, exit codes | **14** (`cli/*`) |
-| Replay | A fixed log and config produce one exact `state_hash` | **12**, **13** |
-| Predicates, AEAD, Merkle proofs | `gp-pred-v1` detectors; AES-256-GCM vault records; Ring 2 proofs | Planned v1.2 set |
+| Replay | A fixed log and config produce one exact `state_hash` | **12**, **13**, **15** |
+| Predicates (`gp-pred-v1`) | All 10 fixed detectors, scaled-integer decimals, closed parameters, `E_PRED`, Contract/Probe/Field tiers, unsuppressible `falsified` | **16** (`conformance/v1.2/`) |
+| Vault AEAD (`AES-256-GCM`) | NIST SP 800-38D known-answer vectors, per-disclosure AAD binding, tamper rejections (`E_VAULT_*`), crypto-shredding replay parity | **17** (`conformance/v1.2/`) |
+| Merkle Ring 2 (RFC 9162) | Leaf/interior domain separation, roots, inclusion & consistency proofs, split-view rejection, signed checkpoints | **18** (`conformance/v1.2/`) |
 
-† Areas carried from Draft 0.1 §10.2. Their vectors are not part of the v1.1 delta pack; fork quarantine and identical-resend acks in particular are specified here but not yet vectored.
+† `conformance/v1.0/` is retained as the legacy Draft 0.1 archive (it precedes removal of `issuer.role`). New Draft 0.2 implementations target **`conformance/v1.1/` + `conformance/v1.2/`** (`12`–`18`), which cover 100% of Draft 0.2.
 
-**Conformance levels.** *Core*: canonicalization, encodings, ID and signature, rendering. *Intake*: Core plus role binding, SoD, chains, redaction, match tags, epochs and replay. *Tooling*: Core plus CLI portability. The v1.1 delta pack runs in Python 3.9+ and Node 18+ with zero third-party installs and cross-checks the two byte-for-byte.
+**Conformance levels.** *Core*: canonicalization, encodings, ID and signature, rendering. *Intake*: Core plus role binding, SoD, chains/fork quarantine, redaction, match tags, epochs, predicates, Vault AEAD, Merkle checkpoints, and replay. *Tooling*: Core plus CLI portability. Both the `v1.1` and `v1.2` packs run in Python 3.9+ and Node 18+ with zero third-party installs and cross-check the two byte-for-byte.
 
 ### 13.3 Freeze criteria
 
-v1 freezes when (a) two implementations written independently from this text pass every vector (including the planned v1.2 vectors), and (b) one Ring 1 pilot has replayed its log to a matching `state_hash`. All spec open questions (Q1–Q8) are resolved for v1. The two delta-pack implementations were written together; they prove cross-runtime determinism, not independence.
+v1 freezes when (a) two implementations written independently from this text pass every Draft 0.2 vector (`conformance/v1.1/` + `conformance/v1.2/`), and (b) one Ring 1 pilot has replayed its log to a matching `state_hash`. All spec open questions (Q1–Q8) are resolved and 100% vectored for v1. The included Python and Node implementations were written together; they prove cross-runtime determinism, not independence.
 
 ### 13.4 Open questions
 

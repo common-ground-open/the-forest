@@ -6,7 +6,7 @@ Contributions are welcome via GitHub Pull Requests. Every PR automatically runs 
 
 1. **Build an independent `grove-packet.v1` implementation (for `v1.0` freeze)**
    - Implement a verifier and CLI directly from [`spec/RFC-0001-grove-packet-v1.md`](spec/RFC-0001-grove-packet-v1.md) in a distinct language (Rust, Go, Zig, Swift, C#, etc.) without porting `conformance/v1.0/python` or `conformance/v1.1/js`.
-   - Pass every vector in `conformance/v1.0/vectors/` and `conformance/v1.1/vectors/` and check the set hashes in [`CONFORMANCE-HASHES.md`](CONFORMANCE-HASHES.md).
+   - Pass every Draft 0.2 vector in `conformance/v1.1/vectors/` and `conformance/v1.2/vectors/` and check the set hashes in [`CONFORMANCE-HASHES.md`](CONFORMANCE-HASHES.md). (`conformance/v1.0/` is a legacy Draft 0.1 archive—do not target it for new implementations.)
    - Open an Issue or PR for any spec ambiguity where two faithful readings emit different bytes or error codes.
 2. **Add adversarial conformance vectors**
    - Try to break JCS canonicalization, base64url strictness, Ed25519 acceptance rules, selective disclosure, separation of duties, or `gp-render-v1` escaping.
