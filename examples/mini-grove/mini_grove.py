@@ -72,6 +72,41 @@ def normalize_header(name: str) -> str:
     return s
 
 
+_CTX_ESCAPE_RE = re.compile(r"[\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]")
+
+
+def esc_ctx(value: Any) -> str:
+    s = json.dumps(str(value), ensure_ascii=False)
+    return _CTX_ESCAPE_RE.sub(lambda m: f"\\u{ord(m.group(0)):04x}", s)
+
+
+def parse_int_strict(raw: Any) -> int | None:
+    s = str("" if raw is None else raw).strip()
+    if not re.fullmatch(r"-?[0-9]+", s):
+        return None
+    return int(s)
+
+
+def parse_cents_strict(raw: Any) -> int | None:
+    s = str("" if raw is None else raw).strip()
+    m = re.fullmatch(r"(-?)([0-9]+)(?:\.([0-9]{1,2}))?", s)
+    if not m:
+        return None
+    sign = -1 if m.group(1) == "-" else 1
+    dollars = int(m.group(2))
+    cents = int((m.group(3) or "").ljust(2, "0"))
+    return sign * (dollars * 100 + cents)
+
+
+def format_usd_cents(cents: int | None) -> str:
+    if cents is None:
+        return "n/a"
+    neg = "-" if cents < 0 else ""
+    ab = abs(cents)
+    d, c = divmod(ab, 100)
+    return f"{neg}{d}" if c == 0 else f"{neg}{d}.{c:02d}"
+
+
 def header_fingerprint(raw_headers: list[str]) -> tuple[list[str], str]:
     norm = [normalize_header(h) for h in raw_headers]
     canon = json.dumps(norm, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
@@ -128,14 +163,20 @@ def load_rows_with_mapping(csv_path: Path, mapping: dict[str, Any]) -> list[dict
             )
         idx = {h: i for i, h in enumerate(norm)}
         cols: dict[str, str] = mapping["columns"]
+        missing_cols = [col_name for col_name in cols.values() if col_name not in idx]
+        if missing_cols:
+            raise ValueError(
+                f"UNCONFIRMED_SCHEMA_DRIFT for {csv_path.name}: "
+                f"confirmed mapping references missing column(s): {missing_cols}"
+            )
         out: list[dict[str, str]] = []
         for row in reader:
             if not any(cell.strip() for cell in row):
                 continue
             rec: dict[str, str] = {}
             for canonical, col_name in cols.items():
-                pos = idx.get(col_name)
-                rec[canonical] = row[pos].strip() if pos is not None and pos < len(row) else ""
+                pos = idx[col_name]
+                rec[canonical] = row[pos].strip() if pos < len(row) else ""
             out.append(rec)
         return out
 
@@ -194,12 +235,17 @@ def reconcile(inputs_dir: Path, mappings_path: Path, packet_path: Path, pub_b64u
             }
         )
 
-    # Deterministic per-product rollups (zero LLM)
+    # Deterministic per-product rollups (zero LLM, exact integer cents, never coerce 0/invalid to billed)
     active_by_product: dict[str, int] = {}
+    inv_invalid_by_product: dict[str, int] = {}
     for r in slotted["org.inventory"]:
         if r.get("status", "").lower() == "active":
             prod = r["product"]
-            active_by_product[prod] = active_by_product.get(prod, 0) + int(r["active_qty"])
+            qty = parse_int_strict(r.get("active_qty"))
+            if qty is None:
+                inv_invalid_by_product[prod] = inv_invalid_by_product.get(prod, 0) + 1
+            else:
+                active_by_product[prod] = active_by_product.get(prod, 0) + qty
 
     open_reclaims_by_product: dict[str, list[str]] = {}
     for r in slotted["org.ticketing"]:
@@ -209,14 +255,29 @@ def reconcile(inputs_dir: Path, mappings_path: Path, packet_path: Path, pub_b64u
     findings: list[dict[str, Any]] = []
     for r in slotted["org.procurement"]:
         prod = r["product"]
-        billed = int(r["billed_qty"])
-        contracted = int(r.get("contracted_qty") or billed)
+        data_errors: list[str] = []
+        billed = parse_int_strict(r.get("billed_qty"))
+        if billed is None:
+            data_errors.append("invalid_billed_qty")
+        contracted: int | None = None
+        if "contracted_qty" in r:
+            contracted = parse_int_strict(r.get("contracted_qty"))
+            if contracted is None:
+                data_errors.append("invalid_contracted_qty")
+        unit_cost_cents: int | None = 0
+        if "unit_cost" in r and str(r.get("unit_cost", "")).strip() != "":
+            unit_cost_cents = parse_cents_strict(r.get("unit_cost"))
+            if unit_cost_cents is None:
+                data_errors.append("invalid_unit_cost")
+        if prod in inv_invalid_by_product:
+            data_errors.append("invalid_active_qty")
+
         active = active_by_product.get(prod, 0)
         reclaim_tickets = open_reclaims_by_product.get(prod, [])
-        over_contract = billed - contracted
-        over_active = billed - active
-        unit_cost = int(r.get("unit_cost") or 0)
-        if over_contract != 0 or over_active != 0 or reclaim_tickets:
+        over_contract = (billed - contracted) if (billed is not None and contracted is not None) else None
+        over_active = (billed - active) if billed is not None else None
+        var_cents = (over_contract * unit_cost_cents) if (over_contract is not None and unit_cost_cents is not None) else None
+        if data_errors or (over_contract is not None and over_contract != 0) or (over_active is not None and over_active != 0) or reclaim_tickets:
             findings.append(
                 {
                     "product": prod,
@@ -226,19 +287,34 @@ def reconcile(inputs_dir: Path, mappings_path: Path, packet_path: Path, pub_b64u
                     "billed_seats": billed,
                     "active_inventory_seats": active,
                     "billing_variance_seats": over_contract,
-                    "billing_variance_usd": over_contract * unit_cost,
+                    "billing_variance_cents": var_cents,
+                    "billing_variance_usd": format_usd_cents(var_cents),
                     "open_offboarding_tickets": reclaim_tickets,
                     "projected_seats_after_reclaim": active - len(reclaim_tickets),
+                    "data_errors": data_errors,
                 }
             )
+
+    body = pkt_check["packet"].get("body") or {}
+    choice_val = body.get("chosen") if "chosen" in body else body.get("choice", "[withheld]")
+    if isinstance(body.get("rationale"), str):
+        rationale_clear = True
+        rationale_val = body["rationale"]
+    elif body.get("_sd"):
+        rationale_clear = False
+        rationale_val = "[withheld]"
+    else:
+        rationale_clear = False
+        rationale_val = "[not provided]"
 
     return {
         "garden_packet": {
             "id": pkt_check["packet"]["id"],
             "issuer": pkt_check["packet"]["issuer"]["key"],
-            "question": pkt_check["packet"]["body"].get("question", "[withheld]"),
-            "choice": pkt_check["packet"]["body"].get("choice", "[withheld]"),
-            "withheld_digests": len(pkt_check["packet"]["body"].get("_sd", [])),
+            "question": body.get("question", "[withheld]"),
+            "choice": choice_val,
+            "rationale_clear": rationale_clear,
+            "rationale": rationale_val,
             "verified": True,
         },
         "intake": intake_log,
@@ -253,24 +329,28 @@ def render_org_tree(report: dict[str, Any]) -> str:
         "========================================================================",
         "The Forest (RFC-0001 + RFC-0002)  <-- public-domain schemas & rules",
         " └── Private Grove (self-hosted inside org walls)",
-        f"     ├── [Human Decision · RFC-0001] {gp['id'][:28]}... (Ed25519 OK, choice={gp['choice']})",
+        f"     ├── [Human Decision · RFC-0001] {gp['id'][:28]}... (Ed25519 OK, choice={esc_ctx(gp['choice'])})",
     ]
     for item in report["intake"]:
         lines.append(
-            f"     ├── [{item['slot']}] {item['file']} -> {item['rows']} rows "
+            f"     ├── [{item['slot']}] {esc_ctx(item['file'])} -> {item['rows']} rows "
             f"(mapping confirmed: {item['header_sha256'][:19]}...)"
         )
     lines.append("     └── [Deterministic Findings (zero LLM)]")
     for f in report["findings"]:
+        var_seats = f["billing_variance_seats"]
+        sign_seats = f"+{var_seats}" if (var_seats is not None and var_seats > 0) else str("n/a" if var_seats is None else var_seats)
+        err_note = f" [data_errors: {', '.join(f['data_errors'])}]" if f.get("data_errors") else ""
         lines.append(
-            f"         * {f['product']} ({f['doc_id']}): billed {f['billed_seats']} vs contracted "
+            f"         * {esc_ctx(f['product'])} ({esc_ctx(f['doc_id'])}): billed {f['billed_seats']} vs contracted "
             f"{f['contracted_seats']} vs active inventory {f['active_inventory_seats']} "
-            f"(+{f['billing_variance_seats']} seats / ${f['billing_variance_usd']} variance)"
+            f"({sign_seats} seats / ${f['billing_variance_usd']} variance){err_note}"
         )
         if f["open_offboarding_tickets"]:
+            tix = ", ".join(esc_ctx(t) for t in f["open_offboarding_tickets"])
             lines.append(
                 f"           Open offboarding reclaim tickets: {len(f['open_offboarding_tickets'])} "
-                f"({', '.join(f['open_offboarding_tickets'])}) -> projected active seats after reclaim: "
+                f"({tix}) -> projected active seats after reclaim: "
                 f"{f['projected_seats_after_reclaim']}"
             )
     return "\n".join(lines)
@@ -278,24 +358,35 @@ def render_org_tree(report: dict[str, Any]) -> str:
 
 def render_for_internal_llm(report: dict[str, Any]) -> str:
     gp = report["garden_packet"]
+    rat_out = esc_ctx(gp["rationale"]) if gp.get("rationale_clear") else gp["rationale"]
     lines = [
         "````gp-grove-context-v1",
         "note: Deterministic, read-only reconciliation summary for an organization's own internal LLM.",
         "note: Counts were computed in plain code. Cite the exact gp1 packet id; never invent ids.",
-        f"> verified_decision_packet: {gp['id']}",
-        f"> verified_signer: {gp['issuer']}",
-        f"> question: {json.dumps(gp['question'])}",
-        f"> human_choice: {gp['choice']}",
-        f"> rationale: [withheld] ({gp['withheld_digests']} _sd digests)",
+        f"> verified_decision_packet: {esc_ctx(gp['id'])}",
+        f"> verified_signer: {esc_ctx(gp['issuer'])}",
+        f"> question: {esc_ctx(gp['question'])}",
+        f"> human_choice: {esc_ctx(gp['choice'])}",
+        f"> rationale: {rat_out}",
     ]
     for item in report["intake"]:
-        lines.append(f"> intake_slot: {item['slot']} | file={item['file']} | rows={item['rows']} | {item['header_sha256']}")
-    for f in report["findings"]:
         lines.append(
-            f"> contradiction: product={f['product']} doc={f['doc_id']} billed={f['billed_seats']} "
-            f"contracted={f['contracted_seats']} active_inventory={f['active_inventory_seats']} "
-            f"variance_seats={f['billing_variance_seats']} variance_usd={f['billing_variance_usd']} "
-            f"open_reclaim_tickets={','.join(f['open_offboarding_tickets'])}"
+            f"> intake_slot: {esc_ctx(item['slot'])} | file={esc_ctx(item['file'])} | "
+            f"rows={item['rows']} | header={esc_ctx(item['header_sha256'])}"
+        )
+    for f in report["findings"]:
+        tix = "[" + ",".join(esc_ctx(t) for t in f["open_offboarding_tickets"]) + "]"
+        errs = ""
+        if f.get("data_errors"):
+            errs = " data_errors=[" + ",".join(esc_ctx(e) for e in f["data_errors"]) + "]"
+        billed = "invalid" if f["billed_seats"] is None else f["billed_seats"]
+        contracted = "n/a" if f["contracted_seats"] is None else f["contracted_seats"]
+        var_seats = "n/a" if f["billing_variance_seats"] is None else f["billing_variance_seats"]
+        lines.append(
+            f"> contradiction: product={esc_ctx(f['product'])} doc={esc_ctx(f['doc_id'])} billed={billed} "
+            f"contracted={contracted} active_inventory={f['active_inventory_seats']} "
+            f"variance_seats={var_seats} variance_usd={f['billing_variance_usd']} "
+            f"open_reclaim_tickets={tix}{errs}"
         )
     lines.append("````")
     return "\n".join(lines)

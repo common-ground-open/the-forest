@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-D1R+/Tc/Xb4WUPuULqHXTvhvLV/npoNp4IYVITj/HH4=' 'sha256-uONKZk053GYHju1lRC2orBAWbV2cc5QgTtgE8D32a6Q='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-D1R+/Tc/Xb4WUPuULqHXTvhvLV/npoNp4IYVITj/HH4=' 'sha256-fgdMlirlnOO6v5DXm8HcXJ1A0rZpx5jjh9i/B76VWjE='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Common Ground · Growing Grove Demo (RFC-0001 + RFC-0002)</title>
 <script>(function(){try{var t=localStorage.getItem('grove.demo.theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);var s=parseInt(localStorage.getItem('grove.demo.scale'),10);if(s>=85&&s<=150)document.documentElement.style.fontSize=s+'%';}catch(e){}})();</script>
@@ -242,11 +242,114 @@ const unb64u = s => {
   return u;
 };
 const canon = v => {
+  if (typeof v === 'number' && !Number.isFinite(v)) { const e = new Error('non-finite number'); e.code = 'E_JSON_NUMBER'; throw e; }
   if (v === null || typeof v !== 'object') return JSON.stringify(v);
   if (Array.isArray(v)) return '[' + v.map(canon).join(',') + ']';
   return '{' + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}';
 };
+const escCtx = s => JSON.stringify(String(s)).replace(/[\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
 const sha256Hex = async u8 => hex(new Uint8Array(await crypto.subtle.digest('SHA-256', u8)));
+
+/* ===================== Strict RFC-0001 §4.1 JSON parser (rejects dup keys, Infinity, surrogates, non-NFC) ===================== */
+function checkStrNorm(s) {
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    if (c >= 0xd800 && c <= 0xdbff) {
+      const n = s.charCodeAt(i + 1);
+      if (n >= 0xdc00 && n <= 0xdfff) { i++; continue; }
+      const e = new Error('lone high surrogate'); e.code = 'E_JSON_SURROGATE'; throw e;
+    }
+    if (c >= 0xdc00 && c <= 0xdfff) {
+      const e = new Error('lone low surrogate'); e.code = 'E_JSON_SURROGATE'; throw e;
+    }
+  }
+  if (s.normalize('NFC') !== s) { const e = new Error('non-NFC string'); e.code = 'E_JSON_NFC'; throw e; }
+  return s;
+}
+function parseStrictJson(raw) {
+  if (typeof raw !== 'string') { const e = new Error('expected JSON string'); e.code = 'E_JSON'; throw e; }
+  let i = 0; const n = raw.length;
+  const fail = (code, msg) => { const e = new Error(msg || code); e.code = code; throw e; };
+  const ws = () => { while (i < n && (raw[i] === ' ' || raw[i] === '\t' || raw[i] === '\n' || raw[i] === '\r')) i++; };
+  const parseStr = () => {
+    const start = i;
+    if (raw[i] !== '"') fail('E_JSON', 'expected string');
+    i++;
+    while (i < n) {
+      const ch = raw[i];
+      if (ch === '\\') { i += 2; continue; }
+      if (ch === '"') { i++; break; }
+      if (ch.charCodeAt(0) < 0x20) fail('E_JSON', 'unescaped control char');
+      i++;
+    }
+    let val;
+    try { val = JSON.parse(raw.slice(start, i)); } catch { fail('E_JSON', 'bad string'); }
+    return checkStrNorm(val);
+  };
+  const parseNum = () => {
+    const m = /^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/.exec(raw.slice(i));
+    if (!m) fail('E_JSON', 'bad number');
+    i += m[0].length;
+    const num = Number(m[0]);
+    if (!Number.isFinite(num)) fail('E_JSON_NUMBER', 'non-finite number');
+    return num;
+  };
+  const parseVal = depth => {
+    if (depth > 64) fail('E_SIZE', 'nesting depth exceeded');
+    ws();
+    if (i >= n) fail('E_JSON', 'unexpected EOF');
+    const ch = raw[i];
+    if (ch === '"') return parseStr();
+    if (ch === '{') {
+      i++; ws();
+      const obj = Object.create(null);
+      if (raw[i] === '}') { i++; return obj; }
+      while (true) {
+        ws();
+        if (raw[i] !== '"') fail('E_JSON', 'expected object key');
+        const k = parseStr();
+        if (Object.prototype.hasOwnProperty.call(obj, k)) fail('E_JSON_DUP', 'duplicate JSON key: ' + k);
+        ws();
+        if (raw[i] !== ':') fail('E_JSON', 'expected colon');
+        i++;
+        obj[k] = parseVal(depth + 1);
+        ws();
+        if (raw[i] === ',') { i++; continue; }
+        if (raw[i] === '}') { i++; return obj; }
+        fail('E_JSON', 'expected , or }');
+      }
+    }
+    if (ch === '[') {
+      i++; ws();
+      const arr = [];
+      if (raw[i] === ']') { i++; return arr; }
+      while (true) {
+        arr.push(parseVal(depth + 1));
+        ws();
+        if (raw[i] === ',') { i++; continue; }
+        if (raw[i] === ']') { i++; return arr; }
+        fail('E_JSON', 'expected , or ]');
+      }
+    }
+    if (raw.startsWith('true', i)) { i += 4; return true; }
+    if (raw.startsWith('false', i)) { i += 5; return false; }
+    if (raw.startsWith('null', i)) { i += 4; return null; }
+    if (ch === '-' || (ch >= '0' && ch <= '9')) return parseNum();
+    fail('E_JSON', 'unexpected token');
+  };
+  const out = parseVal(0);
+  ws();
+  if (i !== n) fail('E_JSON', 'trailing data');
+  return out;
+}
+function checkValueNorm(v, depth = 0) {
+  if (depth > 64) { const e = new Error('nesting depth exceeded'); e.code = 'E_SIZE'; throw e; }
+  if (typeof v === 'string') return checkStrNorm(v);
+  if (typeof v === 'number') { if (!Number.isFinite(v)) { const e = new Error('non-finite number'); e.code = 'E_JSON_NUMBER'; throw e; } return; }
+  if (v === null || typeof v !== 'object') return;
+  if (Array.isArray(v)) { for (const x of v) checkValueNorm(x, depth + 1); return; }
+  for (const k of Object.keys(v)) { checkStrNorm(k); checkValueNorm(v[k], depth + 1); }
+}
 
 /* ===================== synthetic fixtures (match examples/mini-grove/inputs/ & garden-to-forest) ===================== */
 const SAMPLE_CSVS = {
@@ -399,7 +502,7 @@ async function sniffCSV(fileName, text, teamHint) {
     }
   }
   const dataRows = rows.slice(1).map(r => {
-    const obj = {};
+    const obj = Object.create(null);
     norm.forEach((h, idx) => { obj[h] = (r[idx] || '').trim(); });
     return obj;
   });
@@ -453,31 +556,31 @@ const StrictEd25519 = (() => {
   const le = (n, len) => { const b = new Uint8Array(len); for (let i = 0; i < len; i++) { b[i] = Number(n & 255n); n >>= 8n; } return b; };
   const fromLE = b => { let n = 0n; for (let i = b.length - 1; i >= 0; i--) n = (n << 8n) | BigInt(b[i]); return n; };
   const enc = p => { const zi = inv(p.Z), x = M(p.X * zi), y = M(p.Y * zi); const b = le(y, 32); if (x & 1n) b[31] |= 0x80; return b; };
-  const decStrict = bytes => {
-    if (bytes.length !== 32) throw new Error('E_KEY_ENCODING');
+  const decPoint = (bytes, rejectSmallOrder) => {
+    if (bytes.length !== 32) throw new Error(rejectSmallOrder ? 'E_KEY_ENCODING' : 'E_SIG');
     const c = bytes.slice(); const sign = c[31] >> 7; c[31] &= 0x7f;
-    const y = fromLE(c); if (y >= P) throw new Error('E_KEY_INVALID');
+    const y = fromLE(c); if (y >= P) throw new Error(rejectSmallOrder ? 'E_KEY_INVALID' : 'E_SIG');
     const u = M(y * y - 1n), v = M(D * y * y + 1n);
     let x = M(u * pw(v, 3n) * pw(u * pw(v, 7n), (P - 5n) / 8n));
     const vx2 = M(v * x * x);
-    if (vx2 === u) { /* ok */ } else if (vx2 === M(-u)) x = M(x * SQRTM1); else throw new Error('E_KEY_INVALID');
-    if (x === 0n && sign) throw new Error('E_KEY_INVALID');
+    if (vx2 === u) { /* ok */ } else if (vx2 === M(-u)) x = M(x * SQRTM1); else throw new Error(rejectSmallOrder ? 'E_KEY_INVALID' : 'E_SIG');
+    if (x === 0n && sign) throw new Error(rejectSmallOrder ? 'E_KEY_INVALID' : 'E_SIG');
     if (Number(x & 1n) !== sign) x = M(-x);
     const out = pt(x, y, 1n, M(x * y));
-    if (isIdent(mul(out, 8n))) throw new Error('E_KEY_SMALL_ORDER');
+    if (rejectSmallOrder && isIdent(mul(out, 8n))) throw new Error('E_KEY_SMALL_ORDER');
     return out;
   };
-  const BASE = decStrict(le(M(4n * inv(5n)), 32));
+  const BASE = decPoint(le(M(4n * inv(5n)), 32), true);
   const eq = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
   return {
     async verify(pub, sig, msg) {
       if (pub.length !== 32) return { ok: false, code: 'E_KEY_ENCODING', reason: 'E_KEY_ENCODING: public key must be 32 bytes' };
-      if (sig.length !== 64) return { ok: false, code: 'E_SIG_ENCODING', reason: 'E_SIG_ENCODING: signature must be 64 bytes' };
       let A, R;
-      try { A = decStrict(pub); } catch (e) { return { ok: false, code: e.message, reason: e.message + ': invalid or small-order public key' }; }
-      try { R = decStrict(sig.slice(0, 32)); } catch (e) { return { ok: false, code: 'E_SIG_ENCODING', reason: 'E_SIG_ENCODING: invalid or small-order R point' }; }
+      try { A = decPoint(pub, true); } catch (e) { return { ok: false, code: e.message, reason: e.message + ': invalid or small-order public key' }; }
+      if (sig.length !== 64) return { ok: false, code: 'E_SIG_ENCODING', reason: 'E_SIG_ENCODING: signature must be 64 bytes' };
       const S = fromLE(sig.slice(32));
       if (S >= L) return { ok: false, code: 'E_SIG_MALLEABLE', reason: 'E_SIG_MALLEABLE: S >= L' };
+      try { R = decPoint(sig.slice(0, 32), false); } catch { return { ok: false, code: 'E_SIG', reason: 'E_SIG: invalid R point in signature' }; }
       const buf = new Uint8Array(64 + msg.length);
       buf.set(sig.slice(0, 32), 0); buf.set(pub, 32); buf.set(msg, 64);
       const h = new Uint8Array(await crypto.subtle.digest('SHA-512', buf));
@@ -490,24 +593,85 @@ const StrictEd25519 = (() => {
   };
 })();
 
-async function verifyPacket(pkt) {
-  try {
-    if (!pkt || typeof pkt !== 'object' || pkt.gp !== 'grove-packet.v1') return { ok: false, code: 'E_SCHEMA', reason: 'E_SCHEMA: not a grove-packet.v1 envelope' };
-    if (!pkt.issuer || typeof pkt.issuer !== 'object' || typeof pkt.issuer.key !== 'string') return { ok: false, code: 'E_SCHEMA', reason: 'E_SCHEMA: missing issuer.key' };
-    if ('role' in pkt.issuer) return { ok: false, code: 'E_ROLE_UNENROLLED', reason: 'E_ROLE_UNENROLLED: issuer.role is forbidden in Draft 0.2' };
-    if (!pkt.issuer.key.startsWith('ed25519:')) return { ok: false, code: 'E_KEY_ENCODING', reason: 'E_KEY_ENCODING: issuer.key must start with ed25519:' };
-    if (!pkt.sig || typeof pkt.sig !== 'object' || pkt.sig.alg !== 'Ed25519' || typeof pkt.sig.value !== 'string') return { ok: false, code: 'E_SIG_ENCODING', reason: 'E_SIG_ENCODING: sig must be {alg: "Ed25519", value: <base64url>}' };
+const isPlainObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const CORE_KINDS = new Set(['approval', 'decision', 'evidence', 'intent', 'key', 'pin', 'receipt', 'revoke']);
+const TOP_REQUIRED = ['gp', 'kind', 'issuer', 'audience', 'issued_at', 'chain', 'body', 'provenance', 'id', 'sig'];
+const TOP_ALLOWED = new Set([...TOP_REQUIRED, 'sd']);
+function isGpTimeV1(s) {
+  if (typeof s !== 'string') return false;
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})Z$/.exec(s);
+  if (!m) return false;
+  const [, Y, Mo, D, H, Mi, Se] = m.map(Number);
+  if (Mo < 1 || Mo > 12 || D < 1 || D > 31 || H > 23 || Mi > 59 || Se > 59) return false;
+  const dt = new Date(Date.UTC(Y, Mo - 1, D, H, Mi, Se));
+  return dt.getUTCFullYear() === Y && dt.getUTCMonth() === Mo - 1 && dt.getUTCDate() === D;
+}
+function getChoice(body) {
+  if (!isPlainObj(body)) return undefined;
+  if (hasOwn(body, 'chosen') && typeof body.chosen === 'string') return body.chosen;
+  if (hasOwn(body, 'choice') && typeof body.choice === 'string') return body.choice;
+  return undefined;
+}
+function getRationaleDisplay(body) {
+  if (!isPlainObj(body)) return { clear: false, text: '[not provided]' };
+  if (hasOwn(body, 'rationale') && typeof body.rationale === 'string') return { clear: true, text: body.rationale };
+  if (Array.isArray(body._sd) && body._sd.length > 0) return { clear: false, text: '[withheld]' };
+  return { clear: false, text: '[not provided]' };
+}
 
+async function verifyPacket(pktOrRaw) {
+  try {
+    let pkt = pktOrRaw;
+    if (typeof pktOrRaw === 'string') {
+      try { pkt = parseStrictJson(pktOrRaw); }
+      catch (e) { const code = (e && e.code) || 'E_JSON'; return { ok: false, code, reason: `${code}: ${e && e.message ? e.message : 'invalid JSON'}` }; }
+    } else {
+      try { checkValueNorm(pkt); }
+      catch (e) { const code = (e && e.code) || 'E_JSON'; return { ok: false, code, reason: `${code}: ${e && e.message ? e.message : 'invalid value'}` }; }
+    }
+    if (!isPlainObj(pkt)) return { ok: false, code: 'E_SCHEMA', reason: 'E_SCHEMA: packet must be a JSON object' };
+    for (const k of Object.keys(pkt)) {
+      if (!TOP_ALLOWED.has(k)) return { ok: false, code: 'E_SCHEMA', reason: `E_SCHEMA: unknown top-level member "${k}"` };
+    }
+    for (const k of TOP_REQUIRED) {
+      if (!hasOwn(pkt, k)) return { ok: false, code: 'E_SCHEMA', reason: `E_SCHEMA: missing required member "${k}"` };
+    }
+    if (pkt.gp !== 'grove-packet.v1') return { ok: false, code: 'E_SCHEMA', reason: 'E_SCHEMA: gp must be "grove-packet.v1"' };
+    if (typeof pkt.kind !== 'string' || !CORE_KINDS.has(pkt.kind)) return { ok: false, code: 'E_SCHEMA', reason: 'E_SCHEMA: unknown packet kind' };
+    if (!isGpTimeV1(pkt.issued_at)) return { ok: false, code: 'E_TIME', reason: 'E_TIME: issued_at must be valid gp-time-v1 (YYYY-MM-DDTHH:MM:SSZ)' };
+    if (!isPlainObj(pkt.audience) || Object.keys(pkt.audience).sort().join() !== 'epoch,grove,ring'
+      || typeof pkt.audience.grove !== 'string' || !pkt.audience.grove
+      || typeof pkt.audience.epoch !== 'string' || !pkt.audience.epoch
+      || !Number.isInteger(pkt.audience.ring) || pkt.audience.ring < 0 || pkt.audience.ring > 3) {
+      return { ok: false, code: 'E_SCHEMA', reason: 'E_SCHEMA: invalid audience {grove, ring, epoch}' };
+    }
+    if (!isPlainObj(pkt.chain) || Object.keys(pkt.chain).sort().join() !== 'prev,seq'
+      || !Number.isSafeInteger(pkt.chain.seq) || pkt.chain.seq < 0
+      || (pkt.chain.seq === 0 ? pkt.chain.prev !== null : (typeof pkt.chain.prev !== 'string' || !/^gp1:sha256:[0-9a-f]{64}$/.test(pkt.chain.prev)))) {
+      return { ok: false, code: 'E_SCHEMA', reason: 'E_SCHEMA: invalid chain {seq, prev}' };
+    }
+    if (!isPlainObj(pkt.body)) return { ok: false, code: 'E_SCHEMA', reason: 'E_SCHEMA: body must be a JSON object' };
+    if (!isPlainObj(pkt.provenance)) return { ok: false, code: 'E_SCHEMA', reason: 'E_SCHEMA: provenance must be a JSON object' };
+    if (!isPlainObj(pkt.issuer)) return { ok: false, code: 'E_SCHEMA', reason: 'E_SCHEMA: issuer must be a JSON object' };
+    if (hasOwn(pkt.issuer, 'role')) return { ok: false, code: 'E_ROLE_UNENROLLED', reason: 'E_ROLE_UNENROLLED: issuer.role is forbidden in Draft 0.2' };
+    if (Object.keys(pkt.issuer).join() !== 'key' || typeof pkt.issuer.key !== 'string') return { ok: false, code: 'E_SCHEMA', reason: 'E_SCHEMA: issuer must contain only string "key"' };
+    if (!isPlainObj(pkt.sig) || Object.keys(pkt.sig).sort().join() !== 'alg,value') return { ok: false, code: 'E_SCHEMA', reason: 'E_SCHEMA: sig must be {alg, value}' };
+    if (pkt.sig.alg !== 'Ed25519') return { ok: false, code: 'E_SIG_ALG', reason: 'E_SIG_ALG: sig.alg must be exactly "Ed25519"' };
+    if (typeof pkt.sig.value !== 'string') return { ok: false, code: 'E_SIG_ENCODING', reason: 'E_SIG_ENCODING: sig.value must be a string' };
+
+    const unsigned = Object.create(null);
+    for (const k of Object.keys(pkt)) if (k !== 'id' && k !== 'sig') unsigned[k] = pkt[k];
+    const digestBytes = new Uint8Array(await crypto.subtle.digest('SHA-256', TE.encode(canon(unsigned))));
+    const expectedId = 'gp1:sha256:' + hex(digestBytes);
+    if (pkt.id !== expectedId) return { ok: false, code: 'E_ID', reason: 'E_ID: packet content was modified after signing' };
+
+    if (!pkt.issuer.key.startsWith('ed25519:')) return { ok: false, code: 'E_KEY_ENCODING', reason: 'E_KEY_ENCODING: issuer.key must start with ed25519:' };
     let pubRaw, sigRaw;
     try { pubRaw = strictB64u(pkt.issuer.key.slice(8)); } catch { return { ok: false, code: 'E_KEY_ENCODING', reason: 'E_KEY_ENCODING: non-canonical base64url key' }; }
     try { sigRaw = strictB64u(pkt.sig.value); } catch { return { ok: false, code: 'E_SIG_ENCODING', reason: 'E_SIG_ENCODING: non-canonical base64url signature' }; }
     if (pubRaw.length !== 32) return { ok: false, code: 'E_KEY_ENCODING', reason: 'E_KEY_ENCODING: key must be 32 bytes' };
     if (sigRaw.length !== 64) return { ok: false, code: 'E_SIG_ENCODING', reason: 'E_SIG_ENCODING: signature must be 64 bytes' };
-
-    const { id, sig, ...unsigned } = pkt;
-    const digestBytes = new Uint8Array(await crypto.subtle.digest('SHA-256', TE.encode(canon(unsigned))));
-    const expectedId = 'gp1:sha256:' + hex(digestBytes);
-    if (id !== expectedId) return { ok: false, code: 'E_ID', reason: 'E_ID: packet content was modified after signing' };
 
     const prefix = TE.encode('grove-packet.v1/sig\n');
     const msg = new Uint8Array(prefix.length + digestBytes.length);
@@ -520,9 +684,13 @@ async function verifyPacket(pkt) {
     if (!enrolledLabel) {
       return { ok: false, code: 'E_KEY_UNENROLLED', reason: 'E_KEY_UNENROLLED: signature is cryptographically valid, but this key is not enrolled in this Grove' };
     }
-    return { ok: true, sigStatus: `Ed25519 §4.7 ✓ (${enrolledLabel})`, id };
+    if (pkt.kind !== 'decision') {
+      return { ok: false, code: 'E_KIND', reason: `E_KIND: this demo only ingests "decision" packets (got "${pkt.kind}")` };
+    }
+    return { ok: true, sigStatus: `Ed25519 §4.7 ✓ (${enrolledLabel})`, id: pkt.id, packet: pkt };
   } catch (e) {
-    return { ok: false, code: 'E_VERIFY', reason: 'Verification failed closed: ' + (e && e.message ? e.message : String(e)) };
+    const code = (e && e.code) || 'E_VERIFY';
+    return { ok: false, code, reason: `${code}: ${e && e.message ? e.message : String(e)}` };
   }
 }
 
@@ -548,84 +716,144 @@ function toast(msg, kind = '') {
   while ($('#toasts').children.length > 2) $('#toasts').firstChild.remove();
 }
 
-function runReconciliation() {
-  const inv = ST.confirmed['org.inventory'];
-  const proc = ST.confirmed['org.procurement'];
-  const tkt = ST.confirmed['org.ticketing'];
-  const activeByProd = {};
+/* ===================== exact integer/cents parsers & reconciliation ===================== */
+function parseIntStrict(raw) {
+  const s = String(raw == null ? '' : raw).trim();
+  if (!/^-?[0-9]+$/.test(s)) return null;
+  const n = Number(s);
+  return Number.isSafeInteger(n) ? n : null;
+}
+function parseCentsStrict(raw) {
+  const s = String(raw == null ? '' : raw).trim();
+  const m = /^(-?)([0-9]+)(?:\.([0-9]{1,2}))?$/.exec(s);
+  if (!m) return null;
+  const sign = m[1] === '-' ? -1 : 1;
+  const dollars = Number(m[2]);
+  const cents = Number((m[3] || '').padEnd(2, '0'));
+  const total = sign * (dollars * 100 + cents);
+  return Number.isSafeInteger(total) ? total : null;
+}
+function formatUsdCents(cents) {
+  if (cents === null || cents === undefined) return 'n/a';
+  const neg = cents < 0 ? '-' : '';
+  const abs = Math.abs(cents);
+  const d = Math.floor(abs / 100);
+  const c = abs % 100;
+  return c === 0 ? `${neg}${d}` : `${neg}${d}.${String(c).padStart(2, '0')}`;
+}
+function fmtSigned(n) { return n === null ? 'n/a' : (n > 0 ? `+${n}` : String(n)); }
+
+function reconcileSlots(confirmed) {
+  const inv = confirmed['org.inventory'];
+  const proc = confirmed['org.procurement'];
+  const tkt = confirmed['org.ticketing'];
+  const activeByProd = Object.create(null);
+  const invInvalidByProd = Object.create(null);
   if (inv) {
     for (const r of inv.rows) {
       const status = (r[inv.columns.status] || '').toLowerCase();
       if (status === 'active') {
         const p = r[inv.columns.product] || '';
-        const q = parseInt(r[inv.columns.active_qty] || '0', 10) || 0;
-        activeByProd[p] = (activeByProd[p] || 0) + q;
+        const q = parseIntStrict(r[inv.columns.active_qty]);
+        if (q === null) invInvalidByProd[p] = (invInvalidByProd[p] || 0) + 1;
+        else activeByProd[p] = (activeByProd[p] || 0) + q;
       }
     }
   }
-  const reclaimsByProd = {};
+  const reclaimsByProd = Object.create(null);
   if (tkt) {
     for (const r of tkt.rows) {
       const status = (r[tkt.columns.status] || '').toLowerCase();
       const cat = (r[tkt.columns.category] || '').toLowerCase();
       if (status === 'open' && cat.includes('reclaim')) {
         const p = r[tkt.columns.product] || '';
-        (reclaimsByProd[p] = reclaimsByProd[p] || []).push(r[tkt.columns.ticket_id] || '?');
+        if (!hasOwn(reclaimsByProd, p)) reclaimsByProd[p] = [];
+        reclaimsByProd[p].push(r[tkt.columns.ticket_id] || '?');
       }
     }
   }
   const findings = [];
   if (proc) {
+    const hasContractedCol = Boolean(proc.columns.contracted_qty);
+    const hasUnitCostCol = Boolean(proc.columns.unit_cost);
     for (const r of proc.rows) {
       const p = r[proc.columns.product] || '';
-      const billed = parseInt(r[proc.columns.billed_qty] || '0', 10) || 0;
-      const contracted = parseInt(r[proc.columns.contracted_qty] || String(billed), 10) || billed;
-      const unitCost = parseInt(r[proc.columns.unit_cost] || '0', 10) || 0;
-      const active = inv ? (activeByProd[p] || 0) : null;
-      const reclaims = reclaimsByProd[p] || [];
-      const varSeats = billed - contracted;
-      if (varSeats !== 0 || (active !== null && billed !== active) || reclaims.length) {
+      const dataErrors = [];
+      const billed = parseIntStrict(r[proc.columns.billed_qty]);
+      if (billed === null) dataErrors.push('invalid_billed_qty');
+      let contracted = null;
+      if (hasContractedCol) {
+        contracted = parseIntStrict(r[proc.columns.contracted_qty]);
+        if (contracted === null) dataErrors.push('invalid_contracted_qty');
+      }
+      let unitCostCents = 0;
+      if (hasUnitCostCol) {
+        const rawCost = String(r[proc.columns.unit_cost] == null ? '' : r[proc.columns.unit_cost]).trim();
+        if (rawCost !== '') {
+          const parsed = parseCentsStrict(rawCost);
+          if (parsed === null) { unitCostCents = null; dataErrors.push('invalid_unit_cost'); }
+          else unitCostCents = parsed;
+        }
+      }
+      if (hasOwn(invInvalidByProd, p)) dataErrors.push('invalid_active_qty');
+      const active = inv ? (hasOwn(activeByProd, p) ? activeByProd[p] : 0) : null;
+      const reclaims = hasOwn(reclaimsByProd, p) ? reclaimsByProd[p] : [];
+      const varSeats = (billed !== null && contracted !== null) ? (billed - contracted) : null;
+      const varCents = (varSeats !== null && unitCostCents !== null) ? (varSeats * unitCostCents) : null;
+      const activeDiff = (active !== null && billed !== null && billed !== active);
+      if (dataErrors.length || (varSeats !== null && varSeats !== 0) || activeDiff || reclaims.length) {
         findings.push({
           product: p,
           docId: r[proc.columns.doc_id] || '?',
           vendor: r[proc.columns.vendor] || '',
           billed, contracted, active,
           varSeats,
-          varUsd: varSeats * unitCost,
+          varCents,
+          varUsd: formatUsdCents(varCents),
           reclaims,
-          projected: active !== null ? active - reclaims.length : null
+          projected: active !== null ? active - reclaims.length : null,
+          dataErrors
         });
       }
     }
   }
-  ST.findings = findings;
+  return findings;
 }
 
-function buildContextBlock() {
-  const slots = Object.values(ST.confirmed);
-  if (!slots.length && !ST.packets.length && !ST.notes.length) return '';
+function runReconciliation() {
+  ST.findings = reconcileSlots(ST.confirmed);
+}
+
+function buildContextBlockFrom(st) {
+  const slots = Object.values(st.confirmed);
+  if (!slots.length && !st.packets.length && !st.notes.length) return '';
   const lines = [
     '````gp-grove-context-v1',
-    `mode: ${ST.mode === 'garden' ? 'personal-garden' : 'private-grove'}`,
+    `mode: ${st.mode === 'garden' ? 'personal-garden' : 'private-grove'}`,
     'note: Deterministic, read-only context for whichever LLM you choose. Counts are plain code; cite exact gp1 ids.'
   ];
-  for (const n of ST.notes) lines.push(`> note: ${JSON.stringify(n)}`);
-  for (const p of ST.packets) {
-    lines.push(`> verified_decision_packet: ${p.packet.id}`);
-    lines.push(`> verified_signer: ${p.packet.issuer.key} (${p.sigStatus})`);
-    lines.push(`> question: ${JSON.stringify(p.packet.body.question || '[withheld]')}`);
-    lines.push(`> human_choice: ${p.packet.body.choice || '[withheld]'}`);
-    lines.push(`> rationale: [withheld] (${(p.packet.body._sd || []).length} _sd digests)`);
+  for (const n of st.notes) lines.push(`> note: ${escCtx(n)}`);
+  for (const p of st.packets) {
+    const ch = getChoice(p.packet.body);
+    const rat = getRationaleDisplay(p.packet.body);
+    lines.push(`> verified_decision_packet: ${escCtx(p.packet.id)}`);
+    lines.push(`> verified_signer: ${escCtx(p.packet.issuer.key)} (${escCtx(p.sigStatus)})`);
+    lines.push(`> question: ${escCtx(typeof p.packet.body.question === 'string' ? p.packet.body.question : '[withheld]')}`);
+    lines.push(`> human_choice: ${escCtx(ch !== undefined ? ch : '[withheld]')}`);
+    lines.push(`> rationale: ${rat.clear ? escCtx(rat.text) : rat.text}`);
   }
   for (const s of slots) {
-    lines.push(`> intake_slot: ${s.slot} | team=${s.team} | file=${s.file} | rows=${s.rows.length} | ${s.headerSha}`);
+    lines.push(`> intake_slot: ${escCtx(s.slot)} | team=${escCtx(s.team)} | file=${escCtx(s.file)} | rows=${s.rows.length} | header=${escCtx(s.headerSha)}`);
   }
-  for (const f of ST.findings) {
-    lines.push(`> contradiction: product=${f.product} doc=${f.docId} billed=${f.billed} contracted=${f.contracted} active_inventory=${f.active === null ? 'n/a' : f.active} variance_seats=${f.varSeats} variance_usd=${f.varUsd} open_reclaim_tickets=${f.reclaims.join(',') || 'none'}`);
+  for (const f of st.findings) {
+    const tix = f.reclaims.length ? '[' + f.reclaims.map(escCtx).join(',') + ']' : '[]';
+    const errs = f.dataErrors.length ? ` data_errors=[${f.dataErrors.map(escCtx).join(',')}]` : '';
+    lines.push(`> contradiction: product=${escCtx(f.product)} doc=${escCtx(f.docId)} billed=${f.billed === null ? 'invalid' : f.billed} contracted=${f.contracted === null ? 'n/a' : f.contracted} active_inventory=${f.active === null ? 'n/a' : f.active} variance_seats=${f.varSeats === null ? 'n/a' : f.varSeats} variance_usd=${f.varUsd} open_reclaim_tickets=${tix}${errs}`);
   }
   lines.push('````');
   return lines.join('\n');
 }
+function buildContextBlock() { return buildContextBlockFrom(ST); }
 
 /* ===================== SVG Org Tree Renderer ===================== */
 function renderTreeSVG() {
@@ -641,7 +869,8 @@ function renderTreeSVG() {
     branches.push({ label: SLOT_LABEL[s.slot] || s.slot, sub, tag: s.slot, tone: 'sage' });
   }
   for (const p of ST.packets) {
-    branches.push({ label: 'Human Decision', sub: `choice=${p.packet.body.choice} · Ed25519 ✓`, tag: 'RFC-0001', tone: 'sage' });
+    const ch = getChoice(p.packet.body);
+    branches.push({ label: 'Human Decision', sub: `choice=${ch !== undefined ? ch : '[withheld]'} · Ed25519 ✓`, tag: 'RFC-0001', tone: 'sage' });
   }
   if (ST.notes.length && !branches.length) {
     branches.push({ label: 'Private Notes', sub: `${ST.notes.length} local note(s)`, tag: 'local', tone: 'sage' });
@@ -682,10 +911,13 @@ function renderTreeSVG() {
 
   if (hasConflict) {
     const f = ST.findings[0];
+    const summary = f.varSeats !== null
+      ? `${fmtSigned(f.varSeats)} billed seats ($${f.varUsd})`
+      : (f.dataErrors.length ? `data error (${f.dataErrors.join(', ')})` : 'active/ticket mismatch');
     nodes += `<g transform="translate(${rootX - 185} 274)">
       <rect width="370" height="58" rx="12" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.8"/>
       <text x="185" y="22" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--amber)">CONTRADICTION SURFACED (PLAIN CODE · ZERO LLM)</text>
-      <text x="185" y="42" text-anchor="middle" font-size="12" font-weight="600" fill="var(--text)">${esc(f.product)}: +${f.varSeats} billed seats ($${f.varUsd})${f.reclaims.length ? ` · ${f.reclaims.length} reclaim tickets` : ''}</text>
+      <text x="185" y="42" text-anchor="middle" font-size="12" font-weight="600" fill="var(--text)">${esc(f.product)}: ${esc(summary)}${f.reclaims.length ? ` · ${f.reclaims.length} reclaim tickets` : ''}</text>
     </g>`;
   }
 
@@ -720,7 +952,7 @@ function render() {
       <div class="row"><span class="badge warn">Deterministic Reconciliation</span><strong>${esc(f.product)} · ${esc(f.docId)}</strong></div>
       <div class="tablewrap"><table><colgroup><col style="width:24%"><col style="width:24%"><col style="width:26%"><col style="width:26%"></colgroup>
         <thead><tr><th>Contracted</th><th>Billed</th><th>Active Inventory</th><th>Variance</th></tr></thead>
-        <tbody><tr><td class="mono">${f.contracted}</td><td class="mono">${f.billed}</td><td class="mono">${f.active === null ? 'pending CSV' : f.active}</td><td class="mono">+${f.varSeats} seats ($${f.varUsd})</td></tr></tbody>
+        <tbody><tr><td class="mono">${f.contracted === null ? 'invalid/n/a' : f.contracted}</td><td class="mono">${f.billed === null ? 'invalid' : f.billed}</td><td class="mono">${f.active === null ? 'pending CSV' : f.active}</td><td class="mono">${f.varSeats === null ? (f.dataErrors.length ? esc(f.dataErrors.join(', ')) : 'n/a') : `${fmtSigned(f.varSeats)} seats ($${esc(f.varUsd)})`}</td></tr></tbody>
       </table></div>
       ${f.reclaims.length ? `<p class="small" style="margin-top:.45rem"><strong>IT Support overlap:</strong> ${f.reclaims.length} open offboarding reclaim ticket(s) (<span class="mono">${esc(f.reclaims.join(', '))}</span>) → projected active seats after reclaim: <strong>${f.projected}</strong>.</p>` : ''}
     </div>`).join('');
@@ -790,9 +1022,9 @@ async function ingestCSV(fileName, text, teamHint) {
   }
 }
 
-async function ingestPacket(pkt, label) {
+async function ingestPacket(pktOrRaw, label) {
   if (!ST.mode) ST.mode = 'grove';
-  const v = await verifyPacket(pkt);
+  const v = await verifyPacket(pktOrRaw);
   if (!v.ok) {
     ST.messages.push({
       kind: 'drift',
@@ -805,15 +1037,18 @@ async function ingestPacket(pkt, label) {
     toast('Packet rejected: ' + v.reason, 'bad');
     return;
   }
+  const pkt = v.packet;
   if (!ST.packets.some(x => x.packet.id === pkt.id)) {
     ST.packets.push({ packet: pkt, sigStatus: v.sigStatus });
   }
+  const ch = getChoice(pkt.body);
+  const rat = getRationaleDisplay(pkt.body);
   ST.messages.push({
     kind: 'ok',
     title: `${label || 'Signed Garden packet'} verified & linked`,
     badge: v.sigStatus,
     badgeKind: 'ok',
-    html: `Packet <span class="mono">${esc(pkt.id.slice(0, 26))}…</span> · choice <strong>${esc(pkt.body.choice)}</strong> · private rationale remains <span class="mono">[withheld]</span> (${(pkt.body._sd || []).length} salted <span class="mono">_sd</span> digests).`
+    html: `Packet <span class="mono">${esc(pkt.id.slice(0, 26))}…</span> · choice <strong>${esc(ch !== undefined ? ch : '[withheld]')}</strong> · rationale ${rat.clear ? esc(rat.text) : `<span class="mono">${esc(rat.text)}</span>`}.`
   });
   render();
   toast('Verified RFC-0001 packet — branch sprouted!');
@@ -825,8 +1060,7 @@ function handleFile(file) {
   fr.onload = async () => {
     const text = String(fr.result || '');
     if (file.name.toLowerCase().endsWith('.json') || text.trim().startsWith('{')) {
-      try { await ingestPacket(JSON.parse(text), file.name); }
-      catch { toast('Could not parse JSON file as grove-packet.v1.', 'bad'); }
+      await ingestPacket(text, file.name);
     } else {
       await ingestCSV(file.name, text, 'Uploaded CSV');
     }
@@ -902,7 +1136,7 @@ const ACT = {
       title: 'Offline Preview: How your internal LLM uses this grown context',
       badge: 'Read-only · Zero network',
       badgeKind: 'ok',
-      html: `<em>Draft memo to vendor billing:</em> Per verified decision <span class="mono">${esc(pktId)}</span>, invoice <strong>${esc(f.docId)}</strong> bills <strong>${f.billed}</strong> seats for ${esc(f.product)} against <strong>${f.contracted}</strong> contracted and <strong>${f.active === null ? 'unverified' : f.active}</strong> active inventory seats (+${f.varSeats} seats / $${f.varUsd}). ${f.reclaims.length ? `Additionally, ${f.reclaims.length} open offboarding tickets (${esc(f.reclaims.join(', '))}) are queued internally.` : ''} Please issue a credit memo before payment releases. <br><span class="muted">(Notice: the LLM only drafted text from verified plain-code counts—no write access, no signing key.)</span>`
+      html: `<em>Draft memo to vendor billing:</em> Per verified decision <span class="mono">${esc(pktId)}</span>, invoice <strong>${esc(f.docId)}</strong> bills <strong>${f.billed === null ? 'invalid' : f.billed}</strong> seats for ${esc(f.product)} against <strong>${f.contracted === null ? 'invalid/n/a' : f.contracted}</strong> contracted and <strong>${f.active === null ? 'unverified' : f.active}</strong> active inventory seats (${f.varSeats === null ? 'variance n/a' : `${fmtSigned(f.varSeats)} seats / $${esc(f.varUsd)}`}). ${f.reclaims.length ? `Additionally, ${f.reclaims.length} open offboarding tickets (${esc(f.reclaims.join(', '))}) are queued internally.` : ''} Please issue a credit memo before payment releases. <br><span class="muted">(Notice: the LLM only drafted text from verified plain-code counts—no write access, no signing key.)</span>`
     });
     render();
   }
