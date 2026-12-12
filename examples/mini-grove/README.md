@@ -12,15 +12,24 @@
 3. **Enforces human-confirmed column mappings:** Checks every CSV's normalized header SHA-256 against [`confirmed-mappings.json`](confirmed-mappings.json). If an upstream export changes columns unexpectedly, intake stops with `UNCONFIRMED_SCHEMA_DRIFT` instead of silently mis-counting.
 4. **Reconciles in plain code & prepares read-only LLM context:** Flags the `+5` seat (`$1,000`) billing mismatch and `4` open offboarding tickets deterministically, then prints a fenced read-only context block ready for whatever internal LLM (Ollama, vLLM, Azure OpenAI, Bedrock) the organization already operates.
 
-## Run in 10 Seconds (Zero Installs)
+## 1. Interactive Browser Demo (Recommended — "Plant the Seed")
 
-From the root of `the-forest`:
+Open **[`mini-grove.html`](mini-grove.html)** directly in any modern browser (double-click locally—zero server, zero installs, strict `connect-src 'none'` CSP):
+
+* Starts from a **single calm seed**—send a first note, start as **one person (`My Garden`)**, or start as **an empty company Grove (`Grow Our Grove`)**.
+* Click a team chip—or drag-and-drop any real `.csv` or signed `grove-packet.v1` `.json`—to watch **Inventory**, **Procurement**, **IT Support**, and **Finance** sprout live onto the **Org Architecture Tree**, trigger `UNCONFIRMED_SCHEMA_DRIFT` on renamed columns, verify Ed25519 signatures in WebCrypto, and grow a clean read-only LLM context block (`gp-grove-context-v1`).
+
+## 2. Terminal CLI Demo (10 Seconds, Zero Installs)
+
+From the root of `the-forest`, first inspect how deterministic header sniffing classifies raw CSV exports:
 
 ```sh
-# 1. Inspect how deterministic header sniffing classifies raw CSV exports
 python3 examples/mini-grove/mini_grove.py sniff examples/mini-grove/inputs/*.csv
+```
 
-# 2. Run the full org-tree reconciliation + read-only internal LLM context block
+Then run the full org-tree reconciliation + read-only internal LLM context block:
+
+```sh
 python3 examples/mini-grove/mini_grove.py demo
 ```
 

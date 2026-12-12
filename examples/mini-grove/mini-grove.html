@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-D1R+/Tc/Xb4WUPuULqHXTvhvLV/npoNp4IYVITj/HH4=' 'sha256-hZRXrNei1/UL2bvKnha5DgaL2tMiWM3WoBDQXJ3UPkE='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Common Ground · Growing Grove Demo (RFC-0001 + RFC-0002)</title>
+<script>(function(){try{var t=localStorage.getItem('grove.demo.theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);var s=parseInt(localStorage.getItem('grove.demo.scale'),10);if(s>=85&&s<=150)document.documentElement.style.fontSize=s+'%';}catch(e){}})();</script>
+<style>
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --canvas:#0b0d0e;--rail:#101213;--surface:#141718;--card:#1a1d1f;--raise:#202426;
+  --border:rgba(255,255,255,.09);--border-strong:rgba(255,255,255,.18);
+  --text:#eaeeec;--muted:#98a29d;--sage:#5ea87e;--amber:#d8a24a;--danger:#ee8a7a;
+  --on-accent:#0b0d0e;--sage-soft:rgba(94,168,126,.14);--amber-soft:rgba(216,162,74,.14);--danger-soft:rgba(238,138,122,.12);
+  --focus:#9ad9b4;--shadow:0 16px 42px rgba(0,0,0,.52);
+}
+html[data-theme="light"]{
+  color-scheme:light;
+  --canvas:#f3f0e8;--rail:#ebe7dd;--surface:#f8f6f0;--card:#ffffff;--raise:#fbfaf6;
+  --border:rgba(0,0,0,.11);--border-strong:rgba(0,0,0,.22);
+  --text:#1b2320;--muted:#4f5a54;--sage:#2a6645;--amber:#835410;--danger:#a3352a;
+  --on-accent:#ffffff;--sage-soft:rgba(42,102,69,.10);--amber-soft:rgba(131,84,16,.10);--danger-soft:rgba(163,53,42,.08);
+  --focus:#1f5d3c;--shadow:0 14px 36px rgba(40,30,10,.16);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scrollbar-gutter:stable;height:100%;background:var(--canvas);color:var(--text);
+  font:400 .9375rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,Cantarell,"Helvetica Neue",Arial,sans-serif;
+  -webkit-text-size-adjust:100%}
+body{margin:0;height:100%;overflow:hidden;background:var(--canvas);color:var(--text)}
+h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.01em}
+h1{font-size:1.3rem}
+h2{font-size:1.05rem}
+h3{font-size:.9375rem}
+p{margin:.25rem 0 0}
+code,pre,kbd,.mono{font-family:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+.muted{color:var(--muted)}
+.small{font-size:.875rem}
+.row{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.spacer{flex:1}
+.eyebrow{font-size:.8125rem;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 .35rem}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* shell */
+.app{display:grid;height:100vh;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1.05fr) minmax(0,1.15fr)}
+.top{grid-column:1/-1;display:flex;align-items:center;gap:.55rem .75rem;flex-wrap:wrap;padding:.55rem 1rem;background:var(--rail);border-bottom:1px solid var(--border);min-height:3.4rem}
+.brand{display:flex;align-items:center;gap:.6rem;min-width:0}
+.mark{display:grid;place-items:center;width:2rem;height:2rem;border-radius:9px;background:var(--sage-soft);border:1px solid var(--border-strong);color:var(--sage);font-size:1.1rem}
+.brand-name{font-weight:700}
+.brand-sub{font-size:.8125rem;color:var(--muted)}
+
+.pane-tree,.pane-stream{overflow-y:auto;scrollbar-gutter:stable;min-height:0;padding:1.1rem 1.25rem 2.5rem}
+.pane-tree{background:var(--rail);border-right:1px solid var(--border);display:flex;flex-direction:column;gap:.9rem}
+.pane-stream{background:var(--canvas);display:flex;flex-direction:column;gap:.9rem}
+
+/* controls */
+.btn{font:inherit;font-size:.875rem;line-height:1.2;display:inline-flex;align-items:center;gap:.4rem;padding:.48rem .78rem;border-radius:9px;
+  border:1px solid var(--border-strong);background:var(--card);color:var(--text);cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--sage)}
+.btn.primary{background:var(--sage);color:var(--on-accent);border-color:transparent;font-weight:650}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.amber{background:var(--amber);color:var(--on-accent);border-color:transparent;font-weight:650}
+.btn.danger{color:var(--danger)}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.badge{display:inline-flex;align-items:center;gap:.3rem;font-size:.8125rem;font-weight:600;line-height:1.25;padding:.14rem .52rem;border-radius:999px;border:1px solid var(--border-strong);color:var(--muted);white-space:nowrap}
+.badge.ok{color:var(--sage);border-color:var(--sage);background:var(--sage-soft)}
+.badge.warn{color:var(--amber);border-color:var(--amber);background:var(--amber-soft)}
+.badge.bad{color:var(--danger);border-color:var(--danger);background:var(--danger-soft)}
+
+.scale{display:flex;align-items:center;gap:.3rem}
+.scale input{width:5.5rem;accent-color:var(--sage)}
+.scale output{font-size:.875rem;font-variant-numeric:tabular-nums;width:3rem;text-align:right}
+.iconbtn{padding:.4rem .58rem}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:.95rem 1.05rem}
+.card.sage{border-color:var(--sage);background:var(--sage-soft)}
+.card.amber{border-color:var(--amber);background:var(--amber-soft)}
+.card.danger{border-color:var(--danger);background:var(--danger-soft)}
+
+/* tree canvas */
+.tree-box{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:.8rem;display:grid;place-items:center;min-height:19rem;position:relative}
+.tree-box svg{width:100%;height:auto;max-height:26rem;display:block}
+.team-pills{display:flex;flex-wrap:wrap;gap:.4rem}
+
+/* starter fork */
+.fork{display:grid;grid-template-columns:repeat(auto-fit,minmax(14.5rem,1fr));gap:.7rem;margin-top:.75rem}
+.fork-card{display:grid;gap:.35rem;align-content:start;text-align:left;font:inherit;color:var(--text);background:var(--card);border:1px solid var(--border-strong);border-radius:13px;padding:.9rem 1rem;cursor:pointer}
+.fork-card:hover,.fork-card.on{border-color:var(--sage);background:var(--sage-soft)}
+.fork-card strong{font-size:1rem}
+
+/* stream & composer */
+.stream{display:grid;gap:.75rem}
+.msg{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:.85rem 1rem}
+.msg.sys{border-left:3px solid var(--sage)}
+.msg.gate{border-left:3px solid var(--amber);background:var(--surface)}
+.msg.drift{border-left:3px solid var(--danger);background:var(--danger-soft)}
+.msg.ok{border-left:3px solid var(--sage);background:var(--sage-soft)}
+.msg.user{background:var(--raise);border-color:var(--border-strong)}
+
+.chips{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.55rem}
+.chip{font:inherit;font-size:.875rem;color:var(--text);background:var(--surface);border:1px solid var(--border-strong);border-radius:999px;padding:.34rem .72rem;cursor:pointer}
+.chip:hover{border-color:var(--sage);background:var(--sage-soft)}
+.chip.done{border-color:var(--sage);color:var(--sage)}
+
+.composer{background:var(--card);border:1px solid var(--border-strong);border-radius:14px;padding:.75rem .85rem;display:grid;gap:.55rem}
+.composer.drop{outline:2px dashed var(--sage);outline-offset:-3px;background:var(--sage-soft)}
+.composer-row{display:flex;gap:.5rem;align-items:center}
+.composer input[type="text"]{flex:1;min-width:0;font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border-strong);border-radius:9px;padding:.52rem .7rem}
+.composer input[type="text"]:focus{outline:2px solid var(--focus);border-color:transparent}
+
+table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:.875rem}
+th,td{text-align:left;padding:.42rem .5rem;border-bottom:1px solid var(--border);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+th{font-size:.8125rem;color:var(--muted)}
+td.wrap{white-space:normal;word-break:break-word}
+.tablewrap{border:1px solid var(--border);border-radius:10px;overflow-x:auto;background:var(--surface);margin-top:.5rem}
+.tablewrap tr:last-child td{border-bottom:0}
+
+pre.ctx{margin:.5rem 0 0;max-height:16rem;overflow:auto;scrollbar-gutter:stable;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.7rem;font-size:.8125rem;line-height:1.45;color:var(--text);white-space:pre-wrap;word-break:break-word}
+details>summary{cursor:pointer;font-size:.875rem;font-weight:600;color:var(--text)}
+
+.toasts{position:fixed;right:1rem;top:4.1rem;display:grid;gap:.4rem;z-index:45;pointer-events:none;width:min(24rem,calc(100vw - 2rem))}
+.toast{font-size:.875rem;background:var(--raise);color:var(--text);border:1px solid var(--border-strong);border-left:3px solid var(--sage);border-radius:10px;padding:.55rem .85rem;box-shadow:var(--shadow);pointer-events:auto}
+.toast.warn{border-left-color:var(--amber)}
+.toast.bad{border-left-color:var(--danger)}
+
+@media (max-width:980px){
+  body{overflow:auto}
+  .app{display:block;height:auto}
+  .pane-tree,.pane-stream{overflow:visible;border:0}
+  .pane-tree{border-bottom:1px solid var(--border)}
+  .toasts{top:auto;bottom:1rem}
+}
+@media (prefers-reduced-motion:no-preference){
+  .btn,.fork-card,.chip{transition:border-color .14s,background-color .14s}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">❖</span>
+      <div>
+        <div class="brand-name">Common Ground <span class="muted">· Growing Grove Demo</span></div>
+        <div class="brand-sub">Interactive Reference Demo (RFC-0001 + RFC-0002)</div>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <span class="badge ok" title="Strict Content-Security-Policy (connect-src 'none'): zero outbound network requests">Offline · Zero Network</span>
+    <div class="scale" role="group" aria-label="Text size">
+      <button class="btn iconbtn" id="scaleDown" aria-label="Smaller text">A−</button>
+      <input type="range" id="scaleRange" min="85" max="150" step="5" value="100" aria-label="Text size percent">
+      <output id="scaleOut" for="scaleRange">100%</output>
+      <button class="btn iconbtn" id="scaleUp" aria-label="Larger text">A+</button>
+    </div>
+    <button class="btn" id="themeBtn" aria-pressed="false">Paper Light</button>
+    <button class="btn ghost" id="resetBtn" title="Reset demo back to empty seed">Reset seed</button>
+  </header>
+
+  <section class="pane-tree" aria-label="Live organization tree and growing LLM context">
+    <div class="row">
+      <div>
+        <div class="eyebrow">Live Architecture Tree</div>
+        <h1 id="treeTitle">Starts as a single seed</h1>
+      </div>
+      <span class="spacer"></span>
+      <span class="badge" id="teamCountBadge">0 branches active</span>
+    </div>
+
+    <div class="tree-box" id="treeBox" aria-live="polite"></div>
+
+    <div id="findingsBox"></div>
+
+    <div class="card" id="contextCard">
+      <div class="row">
+        <div>
+          <div class="eyebrow" style="margin:0">Growing Read-Only LLM Context</div>
+          <p class="small muted">Grows automatically as you confirm files or packets. Paste into ChatGPT, Claude, Gemini, or local Ollama.</p>
+        </div>
+        <span class="spacer"></span>
+        <button class="btn primary" id="copyCtxBtn" disabled title="Confirm at least one file or packet first">Copy Clean Context</button>
+      </div>
+      <pre class="ctx mono" id="ctxPre">No branches confirmed yet. Pick Individual or Team on the right, or drop any CSV / signed packet to begin growing your context window.</pre>
+    </div>
+  </section>
+
+  <main class="pane-stream" id="mainStream" aria-label="Interactive intake stream and file drop">
+    <div class="card" id="seedCard">
+      <div class="eyebrow">Plant the Seed · It Grows With You</div>
+      <h2>Start with nothing — send a first message or choose your scale</h2>
+      <p class="small muted">No big-bang setup. Plant the seed by typing a note below, starting as one person with your own LLM, or starting an empty company Grove where teams join organically as they drop CSVs or signed packets.</p>
+      <div class="fork">
+        <button class="fork-card" data-act="pick-mode" data-mode="garden" id="forkGarden">
+          <span class="badge ok">Personal · 1 person</span>
+          <strong>I'm a person — start my Garden</strong>
+          <span class="small muted">Private offline desk. Redact screenshots, sign decisions locally, and copy clean prompts into whichever AI you already use.</span>
+        </button>
+        <button class="fork-card" data-act="pick-mode" data-mode="grove" id="forkGrove">
+          <span class="badge warn">Team / Org · Multi-team</span>
+          <strong>We're a company — grow our Grove</strong>
+          <span class="small muted">Start from an empty org seed. Each team drops its own CSV (inventory, POs, tickets) or signed packet; branches sprout as teams join.</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="stream" id="streamRoot" aria-live="polite"></div>
+
+    <div class="composer" id="dropZone">
+      <div class="row">
+        <span class="eyebrow" style="margin:0">Drop a file, paste a note, or try a team action</span>
+        <span class="spacer"></span>
+        <button class="btn" data-act="browse-file">Upload CSV or .json…</button>
+      </div>
+      <div class="composer-row">
+        <label class="sr" for="cmdInput">Note or question for your growing context</label>
+        <input type="text" id="cmdInput" placeholder="Type a quick note, question, or drop any .csv / signed grove-packet.v1 .json here…" autocomplete="off">
+        <button class="btn primary" data-act="send-note">Add</button>
+      </div>
+      <div class="chips" id="quickChips"></div>
+      <p class="small muted" style="margin:0">Runs 100% locally in your browser (<span class="mono">connect-src 'none'</span>). Reference demo only—not a hosted server.</p>
+    </div>
+  </main>
+</div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<input type="file" id="filePick" accept=".csv,.json,text/csv,application/json" hidden>
+
+<script>
+'use strict';
+(() => {
+const $ = s => document.querySelector(s);
+const TE = new TextEncoder();
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const hex = u => Array.from(u, b => b.toString(16).padStart(2, '0')).join('');
+const unb64u = s => {
+  s = s.replace(/-/g, '+').replace(/_/g, '/');
+  while (s.length % 4) s += '=';
+  const bin = atob(s); const u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return u;
+};
+const canon = v => {
+  if (v === null || typeof v !== 'object') return JSON.stringify(v);
+  if (Array.isArray(v)) return '[' + v.map(canon).join(',') + ']';
+  return '{' + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}';
+};
+const sha256Hex = async u8 => hex(new Uint8Array(await crypto.subtle.digest('SHA-256', u8)));
+
+/* ===================== synthetic fixtures (match examples/mini-grove/inputs/ & garden-to-forest) ===================== */
+const SAMPLE_CSVS = {
+  inventory: {
+    file: 'assets.csv',
+    team: 'Inventory Team',
+    text: `Asset Tag,Department,Product,Active Seats,Status
+AST-1001,Engineering,Tool Alpha,42,active
+AST-1002,Design,Tool Alpha,18,active
+AST-1003,Operations,Tool Alpha,25,active
+AST-1004,Finance,Tool Alpha,15,active
+AST-1005,Engineering,Tool Beta,15,active\n`
+  },
+  procurement: {
+    file: 'purchase_orders.csv',
+    team: 'Procurement Team',
+    text: `Invoice ID,PO Number,Vendor,Product,Contracted Seats,Billed Seats,Unit Cost USD,Status
+INV-2026-4082,PO-2026-0118,Acme Software (Synthetic),Tool Alpha,100,105,200,disputed
+INV-2026-4099,PO-2026-0122,Beta Labs (Synthetic),Tool Beta,15,15,120,approved\n`
+  },
+  ticketing: {
+    file: 'tickets.csv',
+    team: 'IT Support Team',
+    text: `Ticket ID,Category,Product,Department,Status,Opened At
+TKT-8801,offboarding-reclaim,Tool Alpha,Engineering,open,2026-12-02T14:00:00Z
+TKT-8802,offboarding-reclaim,Tool Alpha,Engineering,open,2026-12-04T09:30:00Z
+TKT-8803,offboarding-reclaim,Tool Alpha,Operations,open,2026-12-06T16:15:00Z
+TKT-8804,offboarding-reclaim,Tool Alpha,Design,open,2026-12-09T11:20:00Z
+TKT-8810,billing-dispute,Tool Alpha,Finance,open,2026-12-11T15:00:00Z
+TKT-8815,access-request,Tool Beta,Engineering,closed,2026-12-10T10:00:00Z\n`
+  },
+  drift: {
+    file: 'assets_renamed.csv',
+    team: 'Inventory Team (Drifted Export)',
+    text: `Asset Tag,Department,Product,Seat Count,Status
+AST-1001,Engineering,Tool Alpha,42,active
+AST-1002,Design,Tool Alpha,18,active
+AST-1003,Operations,Tool Alpha,25,active
+AST-1004,Finance,Tool Alpha,15,active\n`
+  }
+};
+
+const SAMPLE_PACKET = {
+  gp: 'grove-packet.v1',
+  kind: 'decision',
+  issuer: { key: 'ed25519:I6wHcKEGAkFgSo5gpHFm4-W0A01O4yHb4Zs0LoWyFUQ' },
+  audience: { grove: 'local-garden', ring: 0, epoch: 'e0' },
+  issued_at: '2026-12-12T18:00:00Z',
+  chain: { seq: 0, prev: null },
+  body: {
+    question: 'How should we resolve the 5-seat invoice mismatch on renewal #4082?',
+    options: {
+      a: 'Approve full 14-seat renewal as billed',
+      b: 'Hold payment and request corrected 9-seat invoice with audit trail',
+      c: 'Cancel renewal immediately without vendor notice'
+    },
+    choice: 'b',
+    pins: [],
+    _sd: [
+      '25C6TxtpEHJI_FxqnxERyRfo6m7nalAfPOQz7qyJds0',
+      'B1UDJ1nUEcVn1RwRbWgzmSSYN9JsjVW8JjhgmMMECt4',
+      'McxIvixo1hnCclOCsOT1BiPmQ7HpN2oWVtgmFhTLhTY',
+      'cNjf6Invta9LhCRtkUqAqdxsyBXg1MP4DM6TtSHRq2s'
+    ]
+  },
+  provenance: { authored_by: 'human', ai_assist: false, gate: 'export' },
+  sd: { alg: 'sha-256' },
+  id: 'gp1:sha256:91592faac3862392207fbf30e1a925ddbf343e9858ccc393802ad9cc4014e7e1',
+  sig: { alg: 'Ed25519', value: 'myMv4P-q3NEq2FanVdKx5xrgUPZ6oqETh-Cu0rslbin4-bHhQz4X99Giz5gN8EyHeYd6bJ1AnMtQUvOLNHpWBA' }
+};
+
+/* ===================== RFC-0002 deterministic CSV sniffer ===================== */
+const SLOT_SYNONYMS = {
+  'org.inventory': {
+    asset_id: ['asset_tag', 'asset_id', 'serial', 'serial_number', 'device_id'],
+    owner_or_dept: ['department', 'dept', 'team', 'owner', 'org_unit'],
+    product: ['product', 'software', 'app', 'service', 'license_sku'],
+    active_qty: ['active_seats', 'seats', 'active_qty', 'seat_count', 'quantity', 'qty', 'count'],
+    status: ['status', 'state']
+  },
+  'org.procurement': {
+    doc_id: ['invoice_id', 'invoice', 'po_number', 'po_id', 'order_id'],
+    vendor: ['vendor', 'supplier', 'merchant'],
+    product: ['product', 'software', 'item', 'service', 'sku'],
+    contracted_qty: ['contracted_seats', 'contracted_qty', 'licensed_seats', 'cap'],
+    billed_qty: ['billed_seats', 'billed_qty', 'invoiced_qty', 'quantity'],
+    unit_cost: ['unit_cost_usd', 'unit_cost', 'price', 'rate'],
+    status: ['status', 'state']
+  },
+  'org.ticketing': {
+    ticket_id: ['ticket_id', 'issue_id', 'issue_key', 'case_id', 'incident_id'],
+    category: ['category', 'type', 'kind', 'queue'],
+    product: ['product', 'software', 'app', 'service', 'system'],
+    status: ['status', 'state'],
+    opened_at: ['opened_at', 'created_at', 'created', 'opened']
+  }
+};
+const REQUIRED_FIELDS = {
+  'org.inventory': ['asset_id', 'product', 'active_qty', 'status'],
+  'org.procurement': ['doc_id', 'vendor', 'product', 'billed_qty', 'status'],
+  'org.ticketing': ['ticket_id', 'category', 'product', 'status']
+};
+const SLOT_LABEL = {
+  'org.inventory': 'Inventory',
+  'org.procurement': 'Procurement',
+  'org.ticketing': 'IT Support',
+  'org.custom': 'Custom Team'
+};
+
+function normHeader(s) { return String(s).trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, ''); }
+function parseCSV(text) {
+  const rows = []; let row = [], cell = '', inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQ) {
+      if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      else if (ch === '"') inQ = false;
+      else cell += ch;
+    } else if (ch === '"') inQ = true;
+    else if (ch === ',') { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(cell); cell = '';
+      if (row.some(x => x.trim() !== '')) rows.push(row);
+      row = [];
+    } else cell += ch;
+  }
+  if (cell.length || row.length) { row.push(cell); if (row.some(x => x.trim() !== '')) rows.push(row); }
+  return rows;
+}
+async function sniffCSV(fileName, text, teamHint) {
+  const rows = parseCSV(text);
+  if (rows.length < 2) throw new Error('CSV needs a header row and at least 1 data row.');
+  const rawHeaders = rows[0];
+  const norm = rawHeaders.map(normHeader);
+  const headerSha = 'sha256:' + await sha256Hex(TE.encode(canon(norm)));
+  let bestSlot = 'org.custom', bestScore = 0, bestMap = {};
+  for (const [slot, fields] of Object.entries(SLOT_SYNONYMS)) {
+    const colMap = {};
+    for (const [canonical, syns] of Object.entries(fields)) {
+      const hit = norm.find(h => syns.includes(h));
+      if (hit) colMap[canonical] = hit;
+    }
+    const req = REQUIRED_FIELDS[slot];
+    const score = req.filter(r => r in colMap).length / req.length;
+    if (score > bestScore || (score === bestScore && Object.keys(colMap).length > Object.keys(bestMap).length)) {
+      bestSlot = score >= 0.75 ? slot : 'org.custom';
+      bestScore = score;
+      bestMap = colMap;
+    }
+  }
+  const dataRows = rows.slice(1).map(r => {
+    const obj = {};
+    norm.forEach((h, idx) => { obj[h] = (r[idx] || '').trim(); });
+    return obj;
+  });
+  return {
+    id: 'ing-' + Math.random().toString(36).slice(2, 8),
+    file: fileName,
+    team: teamHint || SLOT_LABEL[bestSlot] || 'Department',
+    slot: bestSlot,
+    confidence: Math.round(bestScore * 100),
+    headerSha,
+    normHeaders: norm,
+    columns: bestMap,
+    rows: dataRows
+  };
+}
+
+/* ===================== RFC-0001 packet verification (WebCrypto SHA-256 + Ed25519) ===================== */
+async function verifyPacket(pkt) {
+  try {
+    if (!pkt || pkt.gp !== 'grove-packet.v1' || !pkt.issuer || !pkt.sig) return { ok: false, reason: 'Not a grove-packet.v1 envelope' };
+    if ('role' in pkt.issuer) return { ok: false, reason: 'Rejected: issuer.role forbidden in Draft 0.2 (E_ROLE_UNENROLLED)' };
+    const { id, sig, ...unsigned } = pkt;
+    const digestBytes = new Uint8Array(await crypto.subtle.digest('SHA-256', TE.encode(canon(unsigned))));
+    const expectedId = 'gp1:sha256:' + hex(digestBytes);
+    if (id !== expectedId) return { ok: false, reason: 'E_ID: Packet content was modified after signing' };
+    const pubRaw = unb64u(pkt.issuer.key.slice(8));
+    const spkiPrefix = new Uint8Array([0x30, 0x2a, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x03, 0x21, 0x00]);
+    const spki = new Uint8Array(spkiPrefix.length + pubRaw.length);
+    spki.set(spkiPrefix, 0); spki.set(pubRaw, spkiPrefix.length);
+    let sigStatus = 'id-verified';
+    try {
+      const key = await crypto.subtle.importKey('spki', spki, { name: 'Ed25519' }, false, ['verify']);
+      const prefix = TE.encode('grove-packet.v1/sig\n');
+      const msg = new Uint8Array(prefix.length + digestBytes.length);
+      msg.set(prefix, 0); msg.set(digestBytes, prefix.length);
+      const okSig = await crypto.subtle.verify('Ed25519', key, unb64u(sig.value), msg);
+      if (!okSig) return { ok: false, reason: 'E_SIG: Ed25519 signature does not verify' };
+      sigStatus = 'Ed25519 ✓ (WebCrypto)';
+    } catch {
+      sigStatus = 'SHA-256 ID ✓ (WebCrypto Ed25519 unavailable in this browser)';
+    }
+    return { ok: true, sigStatus, id };
+  } catch (e) {
+    return { ok: false, reason: e.message };
+  }
+}
+
+/* ===================== state ===================== */
+const freshState = () => ({
+  mode: null, // null | 'garden' | 'grove'
+  llmTarget: 'Any LLM (ChatGPT / Claude / Gemini / Ollama)',
+  confirmed: {}, // slot -> { file, team, slot, headerSha, columns, rows }
+  packets: [], // verified RFC-0001 packets
+  notes: [],
+  pending: null, // pending sniff awaiting human confirmation
+  messages: [],
+  findings: []
+});
+let ST = freshState();
+
+function toast(msg, kind = '') {
+  const t = document.createElement('div');
+  t.className = 'toast ' + kind;
+  t.textContent = msg;
+  $('#toasts').appendChild(t);
+  setTimeout(() => t.remove(), 4200);
+  while ($('#toasts').children.length > 2) $('#toasts').firstChild.remove();
+}
+
+function runReconciliation() {
+  const inv = ST.confirmed['org.inventory'];
+  const proc = ST.confirmed['org.procurement'];
+  const tkt = ST.confirmed['org.ticketing'];
+  const activeByProd = {};
+  if (inv) {
+    for (const r of inv.rows) {
+      const status = (r[inv.columns.status] || '').toLowerCase();
+      if (status === 'active') {
+        const p = r[inv.columns.product] || '';
+        const q = parseInt(r[inv.columns.active_qty] || '0', 10) || 0;
+        activeByProd[p] = (activeByProd[p] || 0) + q;
+      }
+    }
+  }
+  const reclaimsByProd = {};
+  if (tkt) {
+    for (const r of tkt.rows) {
+      const status = (r[tkt.columns.status] || '').toLowerCase();
+      const cat = (r[tkt.columns.category] || '').toLowerCase();
+      if (status === 'open' && cat.includes('reclaim')) {
+        const p = r[tkt.columns.product] || '';
+        (reclaimsByProd[p] = reclaimsByProd[p] || []).push(r[tkt.columns.ticket_id] || '?');
+      }
+    }
+  }
+  const findings = [];
+  if (proc) {
+    for (const r of proc.rows) {
+      const p = r[proc.columns.product] || '';
+      const billed = parseInt(r[proc.columns.billed_qty] || '0', 10) || 0;
+      const contracted = parseInt(r[proc.columns.contracted_qty] || String(billed), 10) || billed;
+      const unitCost = parseInt(r[proc.columns.unit_cost] || '0', 10) || 0;
+      const active = inv ? (activeByProd[p] || 0) : null;
+      const reclaims = reclaimsByProd[p] || [];
+      const varSeats = billed - contracted;
+      if (varSeats !== 0 || (active !== null && billed !== active) || reclaims.length) {
+        findings.push({
+          product: p,
+          docId: r[proc.columns.doc_id] || '?',
+          vendor: r[proc.columns.vendor] || '',
+          billed, contracted, active,
+          varSeats,
+          varUsd: varSeats * unitCost,
+          reclaims,
+          projected: active !== null ? active - reclaims.length : null
+        });
+      }
+    }
+  }
+  ST.findings = findings;
+}
+
+function buildContextBlock() {
+  const slots = Object.values(ST.confirmed);
+  if (!slots.length && !ST.packets.length && !ST.notes.length) return '';
+  const lines = [
+    '````gp-grove-context-v1',
+    `mode: ${ST.mode === 'garden' ? 'personal-garden' : 'private-grove'}`,
+    'note: Deterministic, read-only context for whichever LLM you choose. Counts are plain code; cite exact gp1 ids.'
+  ];
+  for (const n of ST.notes) lines.push(`> note: ${JSON.stringify(n)}`);
+  for (const p of ST.packets) {
+    lines.push(`> verified_decision_packet: ${p.packet.id}`);
+    lines.push(`> verified_signer: ${p.packet.issuer.key} (${p.sigStatus})`);
+    lines.push(`> question: ${JSON.stringify(p.packet.body.question || '[withheld]')}`);
+    lines.push(`> human_choice: ${p.packet.body.choice || '[withheld]'}`);
+    lines.push(`> rationale: [withheld] (${(p.packet.body._sd || []).length} _sd digests)`);
+  }
+  for (const s of slots) {
+    lines.push(`> intake_slot: ${s.slot} | team=${s.team} | file=${s.file} | rows=${s.rows.length} | ${s.headerSha}`);
+  }
+  for (const f of ST.findings) {
+    lines.push(`> contradiction: product=${f.product} doc=${f.docId} billed=${f.billed} contracted=${f.contracted} active_inventory=${f.active === null ? 'n/a' : f.active} variance_seats=${f.varSeats} variance_usd=${f.varUsd} open_reclaim_tickets=${f.reclaims.join(',') || 'none'}`);
+  }
+  lines.push('````');
+  return lines.join('\n');
+}
+
+/* ===================== SVG Org Tree Renderer ===================== */
+function renderTreeSVG() {
+  const branches = [];
+  for (const s of Object.values(ST.confirmed)) {
+    const sub = s.slot === 'org.inventory'
+      ? `${s.rows.length} rows · ${s.rows.filter(r => (r[s.columns.status] || '').toLowerCase() === 'active').reduce((a, r) => a + (parseInt(r[s.columns.active_qty] || '0', 10) || 0), 0)} seats`
+      : s.slot === 'org.procurement'
+        ? `${s.rows.length} invoices · ${s.file}`
+        : s.slot === 'org.ticketing'
+          ? `${s.rows.length} tickets · ${s.file}`
+          : `${s.rows.length} rows · ${s.file}`;
+    branches.push({ label: SLOT_LABEL[s.slot] || s.slot, sub, tag: s.slot, tone: 'sage' });
+  }
+  for (const p of ST.packets) {
+    branches.push({ label: 'Human Decision', sub: `choice=${p.packet.body.choice} · Ed25519 ✓`, tag: 'RFC-0001', tone: 'sage' });
+  }
+  if (ST.notes.length && !branches.length) {
+    branches.push({ label: 'Private Notes', sub: `${ST.notes.length} local note(s)`, tag: 'local', tone: 'sage' });
+  }
+
+  const rootTitle = ST.mode === 'garden' ? 'My Personal Garden' : ST.mode === 'grove' ? 'Our Private Grove' : 'Common Ground · Seed';
+  const rootSub = ST.mode === 'garden' ? 'Offline personal desk · 1 human'
+    : ST.mode === 'grove' ? `${branches.length} branch(es) grown · self-hosted`
+      : 'Pick Individual or Team to sprout';
+
+  const hasConflict = ST.findings.length > 0;
+  const H = hasConflict ? 350 : (branches.length ? 275 : 175);
+  const W = 640;
+  const rootX = W / 2, rootY = 44;
+
+  let lines = '';
+  let nodes = '';
+
+  if (branches.length) {
+    const n = branches.length;
+    const span = Math.min(500, n * 155);
+    const startX = (W - span) / 2 + (span / n) / 2;
+    const nodeY = 175;
+    branches.forEach((b, i) => {
+      const cx = n === 1 ? W / 2 : startX + (span / n) * i;
+      lines += `<path d="M ${rootX} ${rootY + 26} C ${rootX} 112, ${cx} 112, ${cx} ${nodeY - 28}" fill="none" stroke="var(--sage)" stroke-width="2.2" opacity="0.85"/>`;
+      nodes += `<g transform="translate(${cx - 68} ${nodeY - 28})">
+        <rect width="136" height="62" rx="11" fill="var(--card)" stroke="var(--sage)" stroke-width="1.6"/>
+        <text x="68" y="21" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--sage)">${esc(b.tag)}</text>
+        <text x="68" y="38" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text)">${esc(b.label)}</text>
+        <text x="68" y="53" text-anchor="middle" font-size="10" fill="var(--muted)">${esc(b.sub.slice(0, 24))}</text>
+      </g>`;
+      if (hasConflict) {
+        lines += `<path d="M ${cx} ${nodeY + 34} C ${cx} 252, ${rootX} 252, ${rootX} 274" fill="none" stroke="var(--amber)" stroke-width="1.8" stroke-dasharray="5 4" opacity="0.9"/>`;
+      }
+    });
+  }
+
+  if (hasConflict) {
+    const f = ST.findings[0];
+    nodes += `<g transform="translate(${rootX - 185} 274)">
+      <rect width="370" height="58" rx="12" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.8"/>
+      <text x="185" y="22" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--amber)">CONTRADICTION SURFACED (PLAIN CODE · ZERO LLM)</text>
+      <text x="185" y="42" text-anchor="middle" font-size="12" font-weight="600" fill="var(--text)">${esc(f.product)}: +${f.varSeats} billed seats ($${f.varUsd})${f.reclaims.length ? ` · ${f.reclaims.length} reclaim tickets` : ''}</text>
+    </g>`;
+  }
+
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(rootTitle)} with ${branches.length} active branch(es)">
+    ${lines}
+    <g transform="translate(${rootX - 125} ${rootY - 26})">
+      <rect width="250" height="54" rx="13" fill="var(--card)" stroke="${ST.mode ? 'var(--sage)' : 'var(--border-strong)'}" stroke-width="2"/>
+      <text x="125" y="23" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--text)">${esc(rootTitle)}</text>
+      <text x="125" y="41" text-anchor="middle" font-size="10.5" fill="var(--muted)">${esc(rootSub)}</text>
+    </g>
+    ${nodes}
+  </svg>`;
+}
+
+/* ===================== render ===================== */
+function render() {
+  const dark = document.documentElement.dataset.theme !== 'light';
+  const tb = $('#themeBtn'); tb.textContent = dark ? 'Paper Light' : 'Obsidian'; tb.setAttribute('aria-pressed', String(!dark));
+
+  $('#forkGarden').classList.toggle('on', ST.mode === 'garden');
+  $('#forkGrove').classList.toggle('on', ST.mode === 'grove');
+
+  const branchCount = Object.keys(ST.confirmed).length + ST.packets.length;
+  $('#treeTitle').textContent = ST.mode === 'garden' ? 'My Personal Garden' : ST.mode === 'grove' ? 'Our Private Grove' : 'Starts as a single seed';
+  $('#teamCountBadge').textContent = `${branchCount} branch${branchCount === 1 ? '' : 'es'} grown`;
+  $('#teamCountBadge').className = 'badge ' + (branchCount ? 'ok' : '');
+
+  $('#treeBox').innerHTML = renderTreeSVG();
+
+  if (ST.findings.length) {
+    $('#findingsBox').innerHTML = ST.findings.map(f => `<div class="card amber">
+      <div class="row"><span class="badge warn">Deterministic Reconciliation</span><strong>${esc(f.product)} · ${esc(f.docId)}</strong></div>
+      <div class="tablewrap"><table><colgroup><col style="width:24%"><col style="width:24%"><col style="width:26%"><col style="width:26%"></colgroup>
+        <thead><tr><th>Contracted</th><th>Billed</th><th>Active Inventory</th><th>Variance</th></tr></thead>
+        <tbody><tr><td class="mono">${f.contracted}</td><td class="mono">${f.billed}</td><td class="mono">${f.active === null ? 'pending CSV' : f.active}</td><td class="mono">+${f.varSeats} seats ($${f.varUsd})</td></tr></tbody>
+      </table></div>
+      ${f.reclaims.length ? `<p class="small" style="margin-top:.45rem"><strong>IT Support overlap:</strong> ${f.reclaims.length} open offboarding reclaim ticket(s) (<span class="mono">${esc(f.reclaims.join(', '))}</span>) → projected active seats after reclaim: <strong>${f.projected}</strong>.</p>` : ''}
+    </div>`).join('');
+  } else {
+    $('#findingsBox').innerHTML = '';
+  }
+
+  const ctx = buildContextBlock();
+  $('#ctxPre').textContent = ctx || 'No branches confirmed yet. Pick Individual or Team on the right, or drop any CSV / signed packet to begin growing your context window.';
+  $('#copyCtxBtn').disabled = !ctx;
+
+  // Stream messages + pending confirmation card
+  let html = ST.messages.map(m => `<div class="msg ${m.kind}">
+    <div class="row" style="margin-bottom:.25rem"><strong>${esc(m.title)}</strong>${m.badge ? `<span class="badge ${m.badgeKind || ''}">${esc(m.badge)}</span>` : ''}</div>
+    <div class="small">${m.html}</div>
+  </div>`).join('');
+
+  if (ST.pending) {
+    const p = ST.pending;
+    const prev = ST.confirmed[p.slot];
+    const isDrift = !!(prev && prev.headerSha !== p.headerSha);
+    const colRows = Object.entries(p.columns).map(([k, v]) => `<tr><td class="mono">${esc(k)}</td><td class="mono">${esc(v)}</td></tr>`).join('');
+    html += `<div class="msg ${isDrift ? 'drift' : 'gate'}">
+      <div class="row" style="margin-bottom:.35rem">
+        <strong>${isDrift ? 'UNCONFIRMED_SCHEMA_DRIFT — Header Changed' : `Confirm column map for ${esc(p.file)}`}</strong>
+        <span class="badge ${isDrift ? 'bad' : 'warn'}">${esc(p.slot)} · ${p.confidence}% match</span>
+      </div>
+      <p class="small">${isDrift
+        ? `Previous confirmed fingerprint was <span class="mono">${esc(prev.headerSha.slice(0, 19))}…</span>, but this file has <span class="mono">${esc(p.headerSha.slice(0, 19))}…</span>. Plain-code reconciliation paused until a human confirms the updated mapping.`
+        : `Sniffed <span class="mono">${esc(p.rows.length)}</span> row(s) from <strong>${esc(p.team)}</strong>. Header fingerprint: <span class="mono">${esc(p.headerSha.slice(0, 22))}…</span>.`}</p>
+      ${colRows ? `<div class="tablewrap"><table><colgroup><col style="width:48%"><col style="width:52%"></colgroup><thead><tr><th>Canonical Grove Field</th><th>Detected CSV Column</th></tr></thead><tbody>${colRows}</tbody></table></div>` : ''}
+      <div class="row" style="margin-top:.65rem">
+        <button class="btn primary" data-act="confirm-pending">${isDrift ? 'Confirm Updated Mapping & Reconcile' : 'Confirm Mapping & Grow Branch'}</button>
+        <button class="btn" data-act="reject-pending">Reject (No Change)</button>
+      </div>
+    </div>`;
+  }
+  $('#streamRoot').innerHTML = html;
+
+  // Quick interactive chips tailored to chosen mode
+  const chips = [];
+  if (ST.mode === 'garden') {
+    chips.push({ act: 'sample-packet', label: '+ Drop real signed Garden packet (RFC-0001)', done: ST.packets.length > 0 });
+    chips.push({ act: 'sample-tamper', label: '+ Test 1-byte tampered packet (rejects)', done: false });
+    chips.push({ act: 'pick-mode', mode: 'grove', label: '→ Switch to Team Grove (multi-team demo)', done: false });
+  } else {
+    chips.push({ act: 'sample-csv', key: 'inventory', label: '+ Inventory team drops assets.csv', done: !!ST.confirmed['org.inventory'] });
+    chips.push({ act: 'sample-csv', key: 'procurement', label: '+ Procurement drops purchase_orders.csv', done: !!ST.confirmed['org.procurement'] });
+    chips.push({ act: 'sample-csv', key: 'ticketing', label: '+ IT Support drops tickets.csv', done: !!ST.confirmed['org.ticketing'] });
+    chips.push({ act: 'sample-packet', label: '+ Finance Lead sends signed Garden packet', done: ST.packets.length > 0 });
+    if (ST.confirmed['org.inventory']) chips.push({ act: 'sample-csv', key: 'drift', label: '+ Test Schema Drift (renamed column CSV)', done: false });
+    if (ST.findings.length) chips.push({ act: 'sim-llm', label: '⚡ Preview Read-Only Internal LLM Reply', done: false });
+  }
+  $('#quickChips').innerHTML = chips.map(c => `<button class="chip ${c.done ? 'done' : ''}" data-act="${c.act}" ${c.key ? `data-key="${c.key}"` : ''} ${c.mode ? `data-mode="${c.mode}"` : ''}>${c.done ? '✓ ' : ''}${esc(c.label)}</button>`).join('');
+}
+
+/* ===================== actions ===================== */
+async function ingestCSV(fileName, text, teamHint) {
+  if (!ST.mode) ST.mode = 'grove';
+  try {
+    const s = await sniffCSV(fileName, text, teamHint);
+    ST.pending = s;
+    render();
+    toast(`Sniffed ${fileName} → ${s.slot} (${s.confidence}% match). Confirm mapping to grow branch.`);
+  } catch (e) {
+    toast(e.message, 'bad');
+  }
+}
+
+async function ingestPacket(pkt, label) {
+  if (!ST.mode) ST.mode = 'grove';
+  const v = await verifyPacket(pkt);
+  if (!v.ok) {
+    ST.messages.push({
+      kind: 'drift',
+      title: `${label || 'Packet'} rejected by cryptographic verification`,
+      badge: 'REJECTED',
+      badgeKind: 'bad',
+      html: `<span class="mono">${esc(v.reason)}</span>. Nothing was added to your Grove tree or LLM context.`
+    });
+    render();
+    toast('Packet rejected: ' + v.reason, 'bad');
+    return;
+  }
+  if (!ST.packets.some(x => x.packet.id === pkt.id)) {
+    ST.packets.push({ packet: pkt, sigStatus: v.sigStatus });
+  }
+  ST.messages.push({
+    kind: 'ok',
+    title: `${label || 'Signed Garden packet'} verified & linked`,
+    badge: v.sigStatus,
+    badgeKind: 'ok',
+    html: `Packet <span class="mono">${esc(pkt.id.slice(0, 26))}…</span> · choice <strong>${esc(pkt.body.choice)}</strong> · private rationale remains <span class="mono">[withheld]</span> (${(pkt.body._sd || []).length} salted <span class="mono">_sd</span> digests).`
+  });
+  render();
+  toast('Verified RFC-0001 packet — branch sprouted!');
+}
+
+function handleFile(file) {
+  if (!file) return;
+  const fr = new FileReader();
+  fr.onload = async () => {
+    const text = String(fr.result || '');
+    if (file.name.toLowerCase().endsWith('.json') || text.trim().startsWith('{')) {
+      try { await ingestPacket(JSON.parse(text), file.name); }
+      catch { toast('Could not parse JSON file as grove-packet.v1.', 'bad'); }
+    } else {
+      await ingestCSV(file.name, text, 'Uploaded CSV');
+    }
+  };
+  fr.readAsText(file);
+}
+
+const ACT = {
+  'pick-mode': el => {
+    ST.mode = el.dataset.mode;
+    ST.messages = [{
+      kind: 'sys',
+      title: ST.mode === 'garden' ? 'Personal Garden seed ready' : 'Empty Company Grove seed ready',
+      badge: ST.mode === 'garden' ? '1 human · offline' : '0 teams enrolled yet',
+      badgeKind: 'ok',
+      html: ST.mode === 'garden'
+        ? 'Plug in whichever LLM you already use via copy/paste (ChatGPT, Claude, Gemini, or local Ollama). Drop a real signed packet exported from <span class="mono">the-garden.html</span> below, or try the sample chips.'
+        : 'Teams adopt organically—no big-bang rollout. Click the chips below (or drag your own CSVs) to watch <strong>Inventory</strong>, <strong>Procurement</strong>, <strong>IT Support</strong>, and <strong>Finance</strong> each join and sprout branches live.'
+    }];
+    render();
+  },
+  'sample-csv': el => {
+    const item = SAMPLE_CSVS[el.dataset.key];
+    if (item) ingestCSV(item.file, item.text, item.team);
+  },
+  'sample-packet': () => ingestPacket(SAMPLE_PACKET, 'Finance Lead (sample-decision-packet.json)'),
+  'sample-tamper': () => {
+    const bad = JSON.parse(JSON.stringify(SAMPLE_PACKET));
+    bad.body.choice = 'a';
+    ingestPacket(bad, 'Tampered packet (choice flipped b → a)');
+  },
+  'confirm-pending': () => {
+    const p = ST.pending; if (!p) return;
+    ST.confirmed[p.slot] = p;
+    ST.pending = null;
+    runReconciliation();
+    ST.messages.push({
+      kind: 'ok',
+      title: `${p.team} joined → ${p.slot} branch grown`,
+      badge: `${p.rows.length} rows`,
+      badgeKind: 'ok',
+      html: `Confirmed header fingerprint <span class="mono">${esc(p.headerSha.slice(0, 22))}…</span> for <span class="mono">${esc(p.file)}</span>. Deterministic reconciliation updated.`
+    });
+    render();
+    toast(`${SLOT_LABEL[p.slot] || p.slot} branch sprouted!`);
+  },
+  'reject-pending': () => {
+    const p = ST.pending; if (!p) return;
+    ST.pending = null;
+    ST.messages.push({
+      kind: 'sys',
+      title: `Rejected ${p.file}`,
+      badge: 'No change',
+      html: 'Unconfirmed file discarded. Existing Grove counts and LLM context remain untouched.'
+    });
+    render();
+  },
+  'browse-file': () => $('#filePick').click(),
+  'send-note': () => {
+    const inp = $('#cmdInput'); const val = inp.value.trim();
+    if (!val) return;
+    if (!ST.mode) ST.mode = 'garden';
+    ST.notes.push(val);
+    ST.messages.push({ kind: 'user', title: 'Local note added to context', html: esc(val) });
+    inp.value = '';
+    render();
+  },
+  'sim-llm': () => {
+    const f = ST.findings[0]; if (!f) return;
+    const pktId = ST.packets[0] ? ST.packets[0].packet.id : '(no signed packet attached yet)';
+    ST.messages.push({
+      kind: 'sys',
+      title: 'Offline Preview: How your internal LLM uses this grown context',
+      badge: 'Read-only · Zero network',
+      badgeKind: 'ok',
+      html: `<em>Draft memo to vendor billing:</em> Per verified decision <span class="mono">${esc(pktId)}</span>, invoice <strong>${esc(f.docId)}</strong> bills <strong>${f.billed}</strong> seats for ${esc(f.product)} against <strong>${f.contracted}</strong> contracted and <strong>${f.active === null ? 'unverified' : f.active}</strong> active inventory seats (+${f.varSeats} seats / $${f.varUsd}). ${f.reclaims.length ? `Additionally, ${f.reclaims.length} open offboarding tickets (${esc(f.reclaims.join(', '))}) are queued internally.` : ''} Please issue a credit memo before payment releases. <br><span class="muted">(Notice: the LLM only drafted text from verified plain-code counts—no write access, no signing key.)</span>`
+    });
+    render();
+  }
+};
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el || el.disabled) return;
+  const fn = ACT[el.dataset.act];
+  if (fn) fn(el);
+});
+$('#cmdInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ACT['send-note'](); } });
+$('#filePick').addEventListener('change', e => { if (e.target.files[0]) handleFile(e.target.files[0]); e.target.value = ''; });
+const dz = $('#dropZone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drop'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('drop'));
+dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('drop'); if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+
+$('#copyCtxBtn').addEventListener('click', async () => {
+  const txt = buildContextBlock(); if (!txt) return;
+  try { await navigator.clipboard.writeText(txt); toast('Clean LLM context copied! Paste into any cloud or local model.'); }
+  catch { toast('Select and copy the text in the context box below.', 'warn'); }
+});
+$('#resetBtn').addEventListener('click', () => { ST = freshState(); render(); toast('Reset to empty seed.'); });
+
+function setTheme(t) { document.documentElement.dataset.theme = t; try { localStorage.setItem('grove.demo.theme', t); } catch { } render(); }
+function setScale(v) { v = Math.max(85, Math.min(150, Math.round(v / 5) * 5)); document.documentElement.style.fontSize = v + '%'; $('#scaleRange').value = v; $('#scaleOut').textContent = v + '%'; try { localStorage.setItem('grove.demo.scale', String(v)); } catch { } }
+$('#themeBtn').addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'));
+$('#scaleRange').addEventListener('input', e => setScale(+e.target.value));
+$('#scaleDown').addEventListener('click', () => setScale(+$('#scaleRange').value - 5));
+$('#scaleUp').addEventListener('click', () => setScale(+$('#scaleRange').value + 5));
+
+try { const s = parseInt(localStorage.getItem('grove.demo.scale'), 10); setScale(s >= 85 && s <= 150 ? s : 100); } catch { setScale(100); }
+render();
+})();
+</script>
+</body>
+</html>

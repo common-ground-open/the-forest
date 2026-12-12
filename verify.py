@@ -8,6 +8,7 @@ every shipped conformance suite using only Python 3.9+ stdlib and Node 18+.
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import re
@@ -76,8 +77,8 @@ def verify_examples(py: str, node: str) -> None:
         print(f"OK: {label} -> valid={p_ok.stdout.decode('utf-8').strip()} | tampered={p_bad.stdout.decode('utf-8').strip()}")
 
 
-def verify_mini_grove(py: str) -> None:
-    print("\n=== Verify examples/mini-grove (RFC-0002 intake & reconciliation) ===")
+def verify_mini_grove(py: str, node: str) -> None:
+    print("\n=== Verify examples/mini-grove (RFC-0002 intake, reconciliation & HTML CSP) ===")
     mg = ROOT / "examples" / "mini-grove" / "mini_grove.py"
     p = subprocess.run([py, str(mg), "reconcile"], capture_output=True, text=True)
     if p.returncode != 0:
@@ -98,7 +99,36 @@ def verify_mini_grove(py: str) -> None:
         p_drift = subprocess.run([py, str(mg), "reconcile", "--inputs", str(tmp_in)], capture_output=True, text=True)
         if p_drift.returncode == 0 or "UNCONFIRMED_SCHEMA_DRIFT" not in (p_drift.stdout + p_drift.stderr):
             raise SystemExit(f"FAILED: mini_grove did not reject renamed CSV header: {p_drift.stdout} {p_drift.stderr}")
-    print("OK: mini_grove verified Garden packet, mapped 3 org slots, flagged +5 seats & 4 reclaim tickets, and blocked schema drift")
+
+        # Verify mini-grove.html strict CSP + sha256 script lock + node --check + 0 external URLs
+        html_path = ROOT / "examples" / "mini-grove" / "mini-grove.html"
+        text = html_path.read_text(encoding="utf-8")
+        csp_m = re.search(r'<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]+)"', text, flags=re.I)
+        if not csp_m:
+            raise SystemExit("FAILED: mini-grove.html missing Content-Security-Policy meta tag")
+        csp = csp_m.group(1)
+        for req in ("default-src 'none'", "connect-src 'none'", "form-action 'none'", "base-uri 'none'"):
+            if req not in csp:
+                raise SystemExit(f"FAILED: mini-grove.html CSP missing {req}")
+        sm = re.search(r"script-src\s+([^;]+)", csp)
+        if not sm or "'unsafe-inline'" in sm.group(1) or "'unsafe-eval'" in sm.group(1):
+            raise SystemExit("FAILED: mini-grove.html CSP script-src unsafe or missing")
+        scripts = re.findall(r"<script(?:\s[^>]*)?>(.*?)</script>", text, flags=re.DOTALL | re.I)
+        expected_hashes = []
+        for idx, body in enumerate(scripts, start=1):
+            tok = "'sha256-" + base64.b64encode(hashlib.sha256(body.encode("utf-8")).digest()).decode("ascii") + "'"
+            expected_hashes.append(tok)
+            js_f = Path(tmp) / f"mg_{idx}.js"
+            js_f.write_text(body, encoding="utf-8")
+            chk = subprocess.run([node, "--check", str(js_f)])
+            if chk.returncode != 0:
+                raise SystemExit(f"FAILED: mini-grove.html inline script #{idx} failed node --check")
+        if sorted(re.findall(r"'sha256-[A-Za-z0-9+/=]+'", sm.group(1))) != sorted(expected_hashes):
+            raise SystemExit("FAILED: mini-grove.html CSP script-src hashes do not match inline scripts")
+        urls = re.findall(r"https?://[^\s\"'<>`)]+", text, flags=re.I)
+        if urls:
+            raise SystemExit(f"FAILED: mini-grove.html contains external URLs: {urls[:5]}")
+    print("OK: mini_grove CLI + mini-grove.html (CSP sha256-locked, node --check, 0 external URLs, schema drift blocked)")
 
 
 def main() -> int:
@@ -114,7 +144,7 @@ def main() -> int:
     # 0. Verify canonical vector-set SHA-256 hashes + Garden->Forest & Mini-Grove examples
     verify_conformance_hashes()
     verify_examples(py, node)
-    verify_mini_grove(py)
+    verify_mini_grove(py, node)
 
     # 1. Conformance v1.0 (Python + Node + cross-check)
     v10_dir = ROOT / "conformance" / "v1.0"
