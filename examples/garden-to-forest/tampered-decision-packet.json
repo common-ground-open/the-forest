@@ -1,0 +1,46 @@
+{
+  "gp": "grove-packet.v1",
+  "kind": "decision",
+  "issuer": {
+    "key": "ed25519:I6wHcKEGAkFgSo5gpHFm4-W0A01O4yHb4Zs0LoWyFUQ"
+  },
+  "audience": {
+    "grove": "local-garden",
+    "ring": 0,
+    "epoch": "e0"
+  },
+  "issued_at": "2026-12-12T18:00:00Z",
+  "chain": {
+    "seq": 0,
+    "prev": null
+  },
+  "body": {
+    "question": "How should we resolve the 5-seat invoice mismatch on renewal #4082?",
+    "options": {
+      "a": "Approve full 14-seat renewal as billed",
+      "b": "Hold payment and request corrected 9-seat invoice with audit trail",
+      "c": "Cancel renewal immediately without vendor notice"
+    },
+    "choice": "a",
+    "pins": [],
+    "_sd": [
+      "25C6TxtpEHJI_FxqnxERyRfo6m7nalAfPOQz7qyJds0",
+      "B1UDJ1nUEcVn1RwRbWgzmSSYN9JsjVW8JjhgmMMECt4",
+      "McxIvixo1hnCclOCsOT1BiPmQ7HpN2oWVtgmFhTLhTY",
+      "cNjf6Invta9LhCRtkUqAqdxsyBXg1MP4DM6TtSHRq2s"
+    ]
+  },
+  "provenance": {
+    "authored_by": "human",
+    "ai_assist": false,
+    "gate": "export"
+  },
+  "sd": {
+    "alg": "sha-256"
+  },
+  "id": "gp1:sha256:91592faac3862392207fbf30e1a925ddbf343e9858ccc393802ad9cc4014e7e1",
+  "sig": {
+    "alg": "Ed25519",
+    "value": "myMv4P-q3NEq2FanVdKx5xrgUPZ6oqETh-Cu0rslbin4-bHhQz4X99Giz5gN8EyHeYd6bJ1AnMtQUvOLNHpWBA"
+  }
+}
