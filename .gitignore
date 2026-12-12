@@ -6,3 +6,4 @@ Thumbs.db
 *.key
 *.pem
 *.priv
+examples/forest-seed/seed_data/
