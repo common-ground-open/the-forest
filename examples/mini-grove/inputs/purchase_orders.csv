@@ -1,0 +1,3 @@
+Invoice ID,PO Number,Vendor,Product,Contracted Seats,Billed Seats,Unit Cost USD,Status
+INV-2026-4082,PO-2026-0118,Acme Software (Synthetic),Tool Alpha,100,105,200,disputed
+INV-2026-4099,PO-2026-0122,Beta Labs (Synthetic),Tool Beta,15,15,120,approved

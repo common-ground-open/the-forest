@@ -89,22 +89,42 @@ py -3 verify.py            # Windows
 
 ## Architecture at a Glance
 
-```text
-  PERSONAL (Garden)                 TEAM (Private Grove)                EXISTING TOOLS (Hands)
-  [shipped in the-garden]           [specified, not shipped]            [your current systems]
-  ┌─────────────────────┐           ┌─────────────────────┐             ┌─────────────────────┐
-  │     THE GARDEN      │  Export   │    A PRIVATE GROVE  │   Human     │  Systems of record  │
-  │  Local notes &      │──Gate───▶ │  Plain-code checks  │──consent──▶ │  (never silently    │
-  │  burn-in redaction  │ (signed)  │  Audit log & lenses │             │   overwritten)      │
-  └─────────────────────┘           └─────────────────────┘             └─────────────────────┘
-                                               │
-                                        read-only input
-                                               ▼
-                                    ┌─────────────────────┐
-                                    │   AI (OPTIONAL)     │
-                                    │  No keys, no writes │
-                                    └─────────────────────┘
+```mermaid
+flowchart TD
+    Forest["THE FOREST (Public Standard)\nRFC-0001 Signed Packets · RFC-0002 Intake Profiles"]
+
+    subgraph Personal ["PERSONAL DESKS (The Garden · Offline)"]
+        G1["Inventory Lead's Garden\nRedact & sign locally"]
+        G2["Finance Lead's Garden\nRedact & sign locally"]
+    end
+
+    subgraph Hands ["EXISTING TOOLS (The Hands · Read-Only Exports)"]
+        H1["assets.csv\norg.inventory"]
+        H2["purchase_orders.csv\norg.procurement"]
+        H3["tickets.csv\norg.ticketing"]
+    end
+
+    subgraph Grove ["A PRIVATE GROVE (Self-Hosted Inside Org Walls · Reference Demo Only)"]
+        V["1. Verify Ed25519 Signatures\n& Chain (RFC-0001)"]
+        S["2. Sniff Headers & Enforce\nHuman-Confirmed Maps (RFC-0002)"]
+        R["3. Deterministic Reconciliation\nSurface Contradictions (Zero LLM)"]
+    end
+
+    AI["ORG'S OWN COMPUTE (Optional · Read-Only)\nOllama / Azure OpenAI / Bedrock / Any LLM\nNo signing keys · No write access"]
+
+    Forest -. "open wire spec & profiles" .-> Grove
+    G1 -- "signed grove-packet.v1" --> V
+    G2 -- "signed grove-packet.v1" --> V
+    H1 --> S
+    H2 --> S
+    H3 --> S
+    V --> R
+    S --> R
+    R -- "fenced clean context" --> AI
+    AI -. "drafts + cited packet IDs\nback to human approval" .-> G2
 ```
+
+> **Status check:** `the-garden.html` is the runnable personal app today. There is **no turnkey Grove server yet**—[`examples/mini-grove/`](examples/mini-grove/) ships a minimal, zero-dependency reference CLI demonstrating how an organization verifies a Garden packet, sniffs `assets.csv` / `purchase_orders.csv` / `tickets.csv` against human-confirmed mappings (`RFC-0002`), reconciles contradictions in plain code, and emits a clean context block for its own internal LLM.
 
 ---
 
@@ -117,9 +137,11 @@ py -3 verify.py            # Windows
 | [`PATENTS.md`](PATENTS.md) | Irrevocable patent non-assert covering implementations of `RFC-0001` | CC0-1.0 |
 | [`CONFORMANCE-HASHES.md`](CONFORMANCE-HASHES.md) | Canonical SHA-256 hashes of every vector file and vector set | CC0-1.0 |
 | [`spec/RFC-0001-grove-packet-v1.md`](spec/RFC-0001-grove-packet-v1.md) | `RFC-0001: grove-packet.v1` Draft 0.2 (Pre-Freeze Candidate) | CC0-1.0 |
+| [`spec/RFC-0002-grove-intake-profiles.md`](spec/RFC-0002-grove-intake-profiles.md) | `RFC-0002: grove-intake.v1` Draft 0.1 (Generalized Org CSV/JSON Intake Profiles) | CC0-1.0 |
 | [`conformance/v1.1/`](conformance/v1.1/) & [`v1.2/`](conformance/v1.2/) | **Draft 0.2 target** test vectors (`CC0-1.0`) + Python & Node runners (`Apache-2.0`) | CC0-1.0 / Apache-2.0 |
 | [`conformance/v1.0/`](conformance/v1.0/) | Legacy Draft 0.1 archive vectors (`CC0-1.0`) + runners (`Apache-2.0`) | CC0-1.0 / Apache-2.0 |
 | [`examples/garden-to-forest/`](examples/garden-to-forest/) | Real packet exported from `the-garden.html` + 1-byte tamper verification demo | CC0-1.0 |
+| [`examples/mini-grove/`](examples/mini-grove/) | Zero-dep `RFC-0002` reference demo: CSV header sniffing, schema-drift guard, reconciliation & internal LLM context | Apache-2.0 / CC0-1.0 |
 | [`SECURITY.md`](SECURITY.md) & [`CONTRIBUTING.md`](CONTRIBUTING.md) | Threat boundaries, Ed25519 policy, DCO, and how to contribute | CC0-1.0 |
 | [`verify.py`](verify.py) | Cross-platform verification script | Apache-2.0 |
 

@@ -1,0 +1,7 @@
+Ticket ID,Category,Product,Department,Status,Opened At
+TKT-8801,offboarding-reclaim,Tool Alpha,Engineering,open,2026-12-02T14:00:00Z
+TKT-8802,offboarding-reclaim,Tool Alpha,Engineering,open,2026-12-04T09:30:00Z
+TKT-8803,offboarding-reclaim,Tool Alpha,Operations,open,2026-12-06T16:15:00Z
+TKT-8804,offboarding-reclaim,Tool Alpha,Design,open,2026-12-09T11:20:00Z
+TKT-8810,billing-dispute,Tool Alpha,Finance,open,2026-12-11T15:00:00Z
+TKT-8815,access-request,Tool Beta,Engineering,closed,2026-12-10T10:00:00Z
