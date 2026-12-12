@@ -124,7 +124,7 @@ flowchart TD
     AI -. "drafts + cited packet IDs\nback to human approval" .-> G2
 ```
 
-> **Status check:** `the-garden.html` is the runnable personal app today. There is **no turnkey Grove server yet**—[`examples/mini-grove/`](examples/mini-grove/) ships a minimal, zero-dependency reference CLI demonstrating how an organization verifies a Garden packet, sniffs `assets.csv` / `purchase_orders.csv` / `tickets.csv` against human-confirmed mappings (`RFC-0002`), reconciles contradictions in plain code, and emits a clean context block for its own internal LLM.
+> **Status check:** `the-garden.html` is the runnable personal app today. There is **no turnkey Grove server yet**—[`examples/mini-grove/`](examples/mini-grove/) ships both a zero-dependency reference CLI (`mini_grove.py`) and an offline single-file browser demo ([`mini-grove.html`](examples/mini-grove/mini-grove.html)) showing how a workspace starts from a single seed and grows branch-by-branch as individuals or teams drop CSVs and signed packets.
 
 ---
 
@@ -141,7 +141,7 @@ flowchart TD
 | [`conformance/v1.1/`](conformance/v1.1/) & [`v1.2/`](conformance/v1.2/) | **Draft 0.2 target** test vectors (`CC0-1.0`) + Python & Node runners (`Apache-2.0`) | CC0-1.0 / Apache-2.0 |
 | [`conformance/v1.0/`](conformance/v1.0/) | Legacy Draft 0.1 archive vectors (`CC0-1.0`) + runners (`Apache-2.0`) | CC0-1.0 / Apache-2.0 |
 | [`examples/garden-to-forest/`](examples/garden-to-forest/) | Real packet exported from `the-garden.html` + 1-byte tamper verification demo | CC0-1.0 |
-| [`examples/mini-grove/`](examples/mini-grove/) | Zero-dep `RFC-0002` reference demo: CSV header sniffing, schema-drift guard, reconciliation & internal LLM context | Apache-2.0 / CC0-1.0 |
+| [`examples/mini-grove/`](examples/mini-grove/) | Zero-dep `RFC-0002` reference demo (`mini_grove.py` CLI + `mini-grove.html` growing org-tree browser demo) | Apache-2.0 / CC0-1.0 |
 | [`SECURITY.md`](SECURITY.md) & [`CONTRIBUTING.md`](CONTRIBUTING.md) | Threat boundaries, Ed25519 policy, DCO, and how to contribute | CC0-1.0 |
 | [`verify.py`](verify.py) | Cross-platform verification script | Apache-2.0 |
 
