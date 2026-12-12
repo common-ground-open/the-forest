@@ -1,0 +1,504 @@
+{
+ "suite": "04-packet-sign",
+ "protocol": "grove-packet.v1",
+ "license": "CC0-1.0",
+ "cases": [
+  {
+   "name": "sign-decision",
+   "op": "packet_sign",
+   "input": {
+    "unsigned": {
+     "gp": "grove-packet.v1",
+     "kind": "decision",
+     "issuer": {
+      "key": "ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g",
+      "role": "steward"
+     },
+     "audience": {
+      "grove": "example-grove",
+      "ring": 0
+     },
+     "issued_at": "2026-03-01T12:00:00Z",
+     "chain": {
+      "seq": 0,
+      "prev": null
+     },
+     "body": {
+      "title": "Adopt weekly review",
+      "statement": "The grove reviews open pins every Monday.",
+      "status": "adopted"
+     },
+     "provenance": {
+      "authored_by": "human",
+      "ai_assist": false,
+      "gate": "none"
+     }
+    },
+    "seed": "42525363c28993e006878d7bd6381456ecb2b7d7d18e6edf612e9def75632387"
+   },
+   "expect": {
+    "canonical_body": "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"statement\":\"The grove reviews open pins every Monday.\",\"status\":\"adopted\",\"title\":\"Adopt weekly review\"},\"chain\":{\"prev\":null,\"seq\":0},\"gp\":\"grove-packet.v1\",\"issued_at\":\"2026-03-01T12:00:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"}}",
+    "digest": "46c3af55354c21c57583680a1bf2668ed7dbdec580b388957074f8c88af75332",
+    "msg": "67726f76652d7061636b65742e76312f7369670a46c3af55354c21c57583680a1bf2668ed7dbdec580b388957074f8c88af75332",
+    "id": "gp1:sha256:46c3af55354c21c57583680a1bf2668ed7dbdec580b388957074f8c88af75332",
+    "sig": "2xLsbdKa-zPfkK3vn9_TEIRTfYAzWTBxCbJga6SZDRsASzfzqn9aTAJUj-3Yc4wdUtHIuPFghvgdxIj9Y_VuBA",
+    "packet_jcs": "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"statement\":\"The grove reviews open pins every Monday.\",\"status\":\"adopted\",\"title\":\"Adopt weekly review\"},\"chain\":{\"prev\":null,\"seq\":0},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:46c3af55354c21c57583680a1bf2668ed7dbdec580b388957074f8c88af75332\",\"issued_at\":\"2026-03-01T12:00:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"2xLsbdKa-zPfkK3vn9_TEIRTfYAzWTBxCbJga6SZDRsASzfzqn9aTAJUj-3Yc4wdUtHIuPFghvgdxIj9Y_VuBA\"}}"
+   }
+  },
+  {
+   "name": "sign-pin",
+   "op": "packet_sign",
+   "input": {
+    "unsigned": {
+     "gp": "grove-packet.v1",
+     "kind": "pin",
+     "issuer": {
+      "key": "ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g",
+      "role": "steward"
+     },
+     "audience": {
+      "grove": "example-grove",
+      "ring": 0
+     },
+     "issued_at": "2026-03-01T12:01:00Z",
+     "chain": {
+      "seq": 1,
+      "prev": "gp1:sha256:46c3af55354c21c57583680a1bf2668ed7dbdec580b388957074f8c88af75332"
+     },
+     "body": {
+      "title": "Field note 7",
+      "capture": "Sensor 4 at example.invalid read 21.5 C.",
+      "captured_at": "2026-03-01T11:00:00Z"
+     },
+     "provenance": {
+      "authored_by": "human",
+      "ai_assist": false,
+      "gate": "none"
+     }
+    },
+    "seed": "42525363c28993e006878d7bd6381456ecb2b7d7d18e6edf612e9def75632387"
+   },
+   "expect": {
+    "canonical_body": "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"capture\":\"Sensor 4 at example.invalid read 21.5 C.\",\"captured_at\":\"2026-03-01T11:00:00Z\",\"title\":\"Field note 7\"},\"chain\":{\"prev\":\"gp1:sha256:46c3af55354c21c57583680a1bf2668ed7dbdec580b388957074f8c88af75332\",\"seq\":1},\"gp\":\"grove-packet.v1\",\"issued_at\":\"2026-03-01T12:01:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"pin\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"}}",
+    "digest": "4e3ee84d1f103563297794e8ff6b00fb60bec439b9e1f53c8395abec1aaf6b34",
+    "msg": "67726f76652d7061636b65742e76312f7369670a4e3ee84d1f103563297794e8ff6b00fb60bec439b9e1f53c8395abec1aaf6b34",
+    "id": "gp1:sha256:4e3ee84d1f103563297794e8ff6b00fb60bec439b9e1f53c8395abec1aaf6b34",
+    "sig": "IlKEc-SE8gNH3pkAIE3B3NpDh4de1p7_mqXEtGmXbP97Y50rhaUAIbB3TpXFwGxResHMeA2JmyAdBtAJRNx1Ag",
+    "packet_jcs": "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"capture\":\"Sensor 4 at example.invalid read 21.5 C.\",\"captured_at\":\"2026-03-01T11:00:00Z\",\"title\":\"Field note 7\"},\"chain\":{\"prev\":\"gp1:sha256:46c3af55354c21c57583680a1bf2668ed7dbdec580b388957074f8c88af75332\",\"seq\":1},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:4e3ee84d1f103563297794e8ff6b00fb60bec439b9e1f53c8395abec1aaf6b34\",\"issued_at\":\"2026-03-01T12:01:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"pin\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"IlKEc-SE8gNH3pkAIE3B3NpDh4de1p7_mqXEtGmXbP97Y50rhaUAIbB3TpXFwGxResHMeA2JmyAdBtAJRNx1Ag\"}}"
+   }
+  },
+  {
+   "name": "sign-evidence",
+   "op": "packet_sign",
+   "input": {
+    "unsigned": {
+     "gp": "grove-packet.v1",
+     "kind": "evidence",
+     "issuer": {
+      "key": "ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g",
+      "role": "steward"
+     },
+     "audience": {
+      "grove": "example-grove",
+      "ring": 0
+     },
+     "issued_at": "2026-03-01T12:02:00Z",
+     "chain": {
+      "seq": 2,
+      "prev": "gp1:sha256:4e3ee84d1f103563297794e8ff6b00fb60bec439b9e1f53c8395abec1aaf6b34"
+     },
+     "body": {
+      "tier": "contract",
+      "claim": "Export never includes local paths.",
+      "predicate": "forall p in export: guard(no-local-uris, p) == pass"
+     },
+     "provenance": {
+      "authored_by": "human",
+      "ai_assist": false,
+      "gate": "none"
+     }
+    },
+    "seed": "42525363c28993e006878d7bd6381456ecb2b7d7d18e6edf612e9def75632387"
+   },
+   "expect": {
+    "canonical_body": "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"claim\":\"Export never includes local paths.\",\"predicate\":\"forall p in export: guard(no-local-uris, p) == pass\",\"tier\":\"contract\"},\"chain\":{\"prev\":\"gp1:sha256:4e3ee84d1f103563297794e8ff6b00fb60bec439b9e1f53c8395abec1aaf6b34\",\"seq\":2},\"gp\":\"grove-packet.v1\",\"issued_at\":\"2026-03-01T12:02:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"evidence\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"}}",
+    "digest": "e1e4e303bebe907406ce9ec11aabfd19b3e39277b4f95ec43c8d89f6ac70e429",
+    "msg": "67726f76652d7061636b65742e76312f7369670ae1e4e303bebe907406ce9ec11aabfd19b3e39277b4f95ec43c8d89f6ac70e429",
+    "id": "gp1:sha256:e1e4e303bebe907406ce9ec11aabfd19b3e39277b4f95ec43c8d89f6ac70e429",
+    "sig": "JowqJrX0JyuvWeGHKIZz3bwJLKjckteNaZo7KZUoLZkcoeXJJYLVhPJvzKHLTgGqyPuVhKgilFiFD_BeAR7mDQ",
+    "packet_jcs": "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"claim\":\"Export never includes local paths.\",\"predicate\":\"forall p in export: guard(no-local-uris, p) == pass\",\"tier\":\"contract\"},\"chain\":{\"prev\":\"gp1:sha256:4e3ee84d1f103563297794e8ff6b00fb60bec439b9e1f53c8395abec1aaf6b34\",\"seq\":2},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:e1e4e303bebe907406ce9ec11aabfd19b3e39277b4f95ec43c8d89f6ac70e429\",\"issued_at\":\"2026-03-01T12:02:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"evidence\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"JowqJrX0JyuvWeGHKIZz3bwJLKjckteNaZo7KZUoLZkcoeXJJYLVhPJvzKHLTgGqyPuVhKgilFiFD_BeAR7mDQ\"}}"
+   }
+  },
+  {
+   "name": "sign-intent",
+   "op": "packet_sign",
+   "input": {
+    "unsigned": {
+     "gp": "grove-packet.v1",
+     "kind": "intent",
+     "issuer": {
+      "key": "ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g",
+      "role": "steward"
+     },
+     "audience": {
+      "grove": "example-grove",
+      "ring": 0
+     },
+     "issued_at": "2026-03-01T12:03:00Z",
+     "chain": {
+      "seq": 3,
+      "prev": "gp1:sha256:e1e4e303bebe907406ce9ec11aabfd19b3e39277b4f95ec43c8d89f6ac70e429"
+     },
+     "body": {
+      "action": "publish",
+      "summary": "Publish the weekly digest to ring 0."
+     },
+     "provenance": {
+      "authored_by": "human",
+      "ai_assist": false,
+      "gate": "none"
+     }
+    },
+    "seed": "42525363c28993e006878d7bd6381456ecb2b7d7d18e6edf612e9def75632387"
+   },
+   "expect": {
+    "canonical_body": "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"action\":\"publish\",\"summary\":\"Publish the weekly digest to ring 0.\"},\"chain\":{\"prev\":\"gp1:sha256:e1e4e303bebe907406ce9ec11aabfd19b3e39277b4f95ec43c8d89f6ac70e429\",\"seq\":3},\"gp\":\"grove-packet.v1\",\"issued_at\":\"2026-03-01T12:03:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"intent\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"}}",
+    "digest": "b55315047ae5dfb19e0d969fe3fcaacf8b98999a7da7ea59c346ebc5975384c7",
+    "msg": "67726f76652d7061636b65742e76312f7369670ab55315047ae5dfb19e0d969fe3fcaacf8b98999a7da7ea59c346ebc5975384c7",
+    "id": "gp1:sha256:b55315047ae5dfb19e0d969fe3fcaacf8b98999a7da7ea59c346ebc5975384c7",
+    "sig": "cciV8yvb3A4AlgQYwhR8cJmW-GJZ8rbrDecYv50pfNaYgw82DWSadiowYdcb6MpJPa_7yRENCe2fC7HuOv-ABg",
+    "packet_jcs": "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"action\":\"publish\",\"summary\":\"Publish the weekly digest to ring 0.\"},\"chain\":{\"prev\":\"gp1:sha256:e1e4e303bebe907406ce9ec11aabfd19b3e39277b4f95ec43c8d89f6ac70e429\",\"seq\":3},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:b55315047ae5dfb19e0d969fe3fcaacf8b98999a7da7ea59c346ebc5975384c7\",\"issued_at\":\"2026-03-01T12:03:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"intent\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"cciV8yvb3A4AlgQYwhR8cJmW-GJZ8rbrDecYv50pfNaYgw82DWSadiowYdcb6MpJPa_7yRENCe2fC7HuOv-ABg\"}}"
+   }
+  },
+  {
+   "name": "sign-key",
+   "op": "packet_sign",
+   "input": {
+    "unsigned": {
+     "gp": "grove-packet.v1",
+     "kind": "key",
+     "issuer": {
+      "key": "ed25519:S0fNSelue-Mz78GU4yiyddYQimBwnyiDRrPT2ACp06s",
+      "role": "keeper"
+     },
+     "audience": {
+      "grove": "example-grove",
+      "ring": 0
+     },
+     "issued_at": "2026-03-01T12:04:00Z",
+     "chain": {
+      "seq": 0,
+      "prev": null
+     },
+     "body": {
+      "op": "enroll",
+      "key": "ed25519:ifFa_jCvmuci8vIm17FY9KYtufBpWaHzz9kPLAH3Wrs",
+      "role": "verifier"
+     },
+     "provenance": {
+      "authored_by": "human",
+      "ai_assist": false,
+      "gate": "none"
+     }
+    },
+    "seed": "5d21e191177b1d375597683c9037570e2b0c8e5fbeed73d59c16281398be9761"
+   },
+   "expect": {
+    "canonical_body": "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"key\":\"ed25519:ifFa_jCvmuci8vIm17FY9KYtufBpWaHzz9kPLAH3Wrs\",\"op\":\"enroll\",\"role\":\"verifier\"},\"chain\":{\"prev\":null,\"seq\":0},\"gp\":\"grove-packet.v1\",\"issued_at\":\"2026-03-01T12:04:00Z\",\"issuer\":{\"key\":\"ed25519:S0fNSelue-Mz78GU4yiyddYQimBwnyiDRrPT2ACp06s\",\"role\":\"keeper\"},\"kind\":\"key\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"}}",
+    "digest": "c051a2dc64167a4254bae453e59e12d81c12c1bc848fd56f2f4dfb5422518c05",
+    "msg": "67726f76652d7061636b65742e76312f7369670ac051a2dc64167a4254bae453e59e12d81c12c1bc848fd56f2f4dfb5422518c05",
+    "id": "gp1:sha256:c051a2dc64167a4254bae453e59e12d81c12c1bc848fd56f2f4dfb5422518c05",
+    "sig": "yAcgBqaGkfTwskUZpDr-tkermdFaGNdOF86dbOTeH35wqdgsIE2Boe7g6QmnctY2E2_aM4N6bwFlUMgP1_e0Cg",
+    "packet_jcs": "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"key\":\"ed25519:ifFa_jCvmuci8vIm17FY9KYtufBpWaHzz9kPLAH3Wrs\",\"op\":\"enroll\",\"role\":\"verifier\"},\"chain\":{\"prev\":null,\"seq\":0},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:c051a2dc64167a4254bae453e59e12d81c12c1bc848fd56f2f4dfb5422518c05\",\"issued_at\":\"2026-03-01T12:04:00Z\",\"issuer\":{\"key\":\"ed25519:S0fNSelue-Mz78GU4yiyddYQimBwnyiDRrPT2ACp06s\",\"role\":\"keeper\"},\"kind\":\"key\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"yAcgBqaGkfTwskUZpDr-tkermdFaGNdOF86dbOTeH35wqdgsIE2Boe7g6QmnctY2E2_aM4N6bwFlUMgP1_e0Cg\"}}"
+   }
+  },
+  {
+   "name": "sign-receipt",
+   "op": "packet_sign",
+   "input": {
+    "unsigned": {
+     "gp": "grove-packet.v1",
+     "kind": "receipt",
+     "issuer": {
+      "key": "ed25519:ifFa_jCvmuci8vIm17FY9KYtufBpWaHzz9kPLAH3Wrs",
+      "role": "verifier"
+     },
+     "audience": {
+      "grove": "example-grove",
+      "ring": 0
+     },
+     "issued_at": "2026-03-01T12:06:00Z",
+     "chain": {
+      "seq": 0,
+      "prev": null
+     },
+     "body": {
+      "verdict": "survived_validation",
+      "summary": "Held for 30 days."
+     },
+     "provenance": {
+      "authored_by": "human",
+      "ai_assist": false,
+      "gate": "none"
+     },
+     "refs": [
+      {
+       "rel": "verifies",
+       "id": "gp1:sha256:31d540d6d23d75b8c4e104c46134dfd1f73d2fa45acd9a160d567ef577d9b67b"
+      }
+     ]
+    },
+    "seed": "8db1a5fb97b93c38411de15fdc1d36ff5ca56fd55711ba2e48df496d88767bec"
+   },
+   "expect": {
+    "canonical_body": "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"summary\":\"Held for 30 days.\",\"verdict\":\"survived_validation\"},\"chain\":{\"prev\":null,\"seq\":0},\"gp\":\"grove-packet.v1\",\"issued_at\":\"2026-03-01T12:06:00Z\",\"issuer\":{\"key\":\"ed25519:ifFa_jCvmuci8vIm17FY9KYtufBpWaHzz9kPLAH3Wrs\",\"role\":\"verifier\"},\"kind\":\"receipt\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"refs\":[{\"id\":\"gp1:sha256:31d540d6d23d75b8c4e104c46134dfd1f73d2fa45acd9a160d567ef577d9b67b\",\"rel\":\"verifies\"}]}",
+    "digest": "dc686a237cc654dad1727238c02812a4bb34adcc5fd3f1e5f73c2a3060611c7a",
+    "msg": "67726f76652d7061636b65742e76312f7369670adc686a237cc654dad1727238c02812a4bb34adcc5fd3f1e5f73c2a3060611c7a",
+    "id": "gp1:sha256:dc686a237cc654dad1727238c02812a4bb34adcc5fd3f1e5f73c2a3060611c7a",
+    "sig": "_wFfjbYjGFCR783qjbmDGSmuJ4sF92ifG8BCXBy8eGG1UcqtHYvBSQ1ANaRSDbRTVyDrKLa3Gj69Pvu5mMmHAw",
+    "packet_jcs": "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"summary\":\"Held for 30 days.\",\"verdict\":\"survived_validation\"},\"chain\":{\"prev\":null,\"seq\":0},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:dc686a237cc654dad1727238c02812a4bb34adcc5fd3f1e5f73c2a3060611c7a\",\"issued_at\":\"2026-03-01T12:06:00Z\",\"issuer\":{\"key\":\"ed25519:ifFa_jCvmuci8vIm17FY9KYtufBpWaHzz9kPLAH3Wrs\",\"role\":\"verifier\"},\"kind\":\"receipt\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"refs\":[{\"id\":\"gp1:sha256:31d540d6d23d75b8c4e104c46134dfd1f73d2fa45acd9a160d567ef577d9b67b\",\"rel\":\"verifies\"}],\"sig\":{\"alg\":\"Ed25519\",\"value\":\"_wFfjbYjGFCR783qjbmDGSmuJ4sF92ifG8BCXBy8eGG1UcqtHYvBSQ1ANaRSDbRTVyDrKLa3Gj69Pvu5mMmHAw\"}}"
+   }
+  },
+  {
+   "name": "sign-approval",
+   "op": "packet_sign",
+   "input": {
+    "unsigned": {
+     "gp": "grove-packet.v1",
+     "kind": "approval",
+     "issuer": {
+      "key": "ed25519:TDeW8wGtc-BJX3b4HIGdlEmIA3kOyM9zyGjoOd-sP9I",
+      "role": "approver"
+     },
+     "audience": {
+      "grove": "example-grove",
+      "ring": 0
+     },
+     "issued_at": "2026-03-01T12:07:00Z",
+     "chain": {
+      "seq": 0,
+      "prev": null
+     },
+     "body": {
+      "decision": "approve"
+     },
+     "provenance": {
+      "authored_by": "human",
+      "ai_assist": false,
+      "gate": "none"
+     },
+     "refs": [
+      {
+       "rel": "approves",
+       "id": "gp1:sha256:a9b6ec64aad3617d78f395552d7b04b15e6d80063d651078b0369c695bc2bf2a"
+      }
+     ]
+    },
+    "seed": "a570a954ca9003d545d16bd618df6df16993d8647b1af49780bbb761a477a462"
+   },
+   "expect": {
+    "canonical_body": "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"decision\":\"approve\"},\"chain\":{\"prev\":null,\"seq\":0},\"gp\":\"grove-packet.v1\",\"issued_at\":\"2026-03-01T12:07:00Z\",\"issuer\":{\"key\":\"ed25519:TDeW8wGtc-BJX3b4HIGdlEmIA3kOyM9zyGjoOd-sP9I\",\"role\":\"approver\"},\"kind\":\"approval\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"refs\":[{\"id\":\"gp1:sha256:a9b6ec64aad3617d78f395552d7b04b15e6d80063d651078b0369c695bc2bf2a\",\"rel\":\"approves\"}]}",
+    "digest": "334eb16b8fa5877215c630cd875d32e6a5b3a382a68f48d277a8fe0eb4242bbe",
+    "msg": "67726f76652d7061636b65742e76312f7369670a334eb16b8fa5877215c630cd875d32e6a5b3a382a68f48d277a8fe0eb4242bbe",
+    "id": "gp1:sha256:334eb16b8fa5877215c630cd875d32e6a5b3a382a68f48d277a8fe0eb4242bbe",
+    "sig": "6ia4d9oFJl0bTPXCvZloOyk4rtrRWMypIcUbt8LxDyp1fZY5f8UfECwzO-Y5rqExEzIB8PthFhZHNZfHX58UCw",
+    "packet_jcs": "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"decision\":\"approve\"},\"chain\":{\"prev\":null,\"seq\":0},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:334eb16b8fa5877215c630cd875d32e6a5b3a382a68f48d277a8fe0eb4242bbe\",\"issued_at\":\"2026-03-01T12:07:00Z\",\"issuer\":{\"key\":\"ed25519:TDeW8wGtc-BJX3b4HIGdlEmIA3kOyM9zyGjoOd-sP9I\",\"role\":\"approver\"},\"kind\":\"approval\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"refs\":[{\"id\":\"gp1:sha256:a9b6ec64aad3617d78f395552d7b04b15e6d80063d651078b0369c695bc2bf2a\",\"rel\":\"approves\"}],\"sig\":{\"alg\":\"Ed25519\",\"value\":\"6ia4d9oFJl0bTPXCvZloOyk4rtrRWMypIcUbt8LxDyp1fZY5f8UfECwzO-Y5rqExEzIB8PthFhZHNZfHX58UCw\"}}"
+   }
+  },
+  {
+   "name": "sign-revoke",
+   "op": "packet_sign",
+   "input": {
+    "unsigned": {
+     "gp": "grove-packet.v1",
+     "kind": "revoke",
+     "issuer": {
+      "key": "ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g",
+      "role": "steward"
+     },
+     "audience": {
+      "grove": "example-grove",
+      "ring": 0
+     },
+     "issued_at": "2026-03-01T12:07:00Z",
+     "chain": {
+      "seq": 5,
+      "prev": "gp1:sha256:a9b6ec64aad3617d78f395552d7b04b15e6d80063d651078b0369c695bc2bf2a"
+     },
+     "body": {
+      "reason": "superseded",
+      "note": "Replaced by a newer pin."
+     },
+     "provenance": {
+      "authored_by": "human",
+      "ai_assist": false,
+      "gate": "none"
+     },
+     "refs": [
+      {
+       "rel": "revokes",
+       "id": "gp1:sha256:a9b6ec64aad3617d78f395552d7b04b15e6d80063d651078b0369c695bc2bf2a"
+      },
+      {
+       "rel": "cites",
+       "id": "gp1:sha256:31d540d6d23d75b8c4e104c46134dfd1f73d2fa45acd9a160d567ef577d9b67b"
+      }
+     ]
+    },
+    "seed": "42525363c28993e006878d7bd6381456ecb2b7d7d18e6edf612e9def75632387"
+   },
+   "expect": {
+    "canonical_body": "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"note\":\"Replaced by a newer pin.\",\"reason\":\"superseded\"},\"chain\":{\"prev\":\"gp1:sha256:a9b6ec64aad3617d78f395552d7b04b15e6d80063d651078b0369c695bc2bf2a\",\"seq\":5},\"gp\":\"grove-packet.v1\",\"issued_at\":\"2026-03-01T12:07:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"revoke\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"refs\":[{\"id\":\"gp1:sha256:a9b6ec64aad3617d78f395552d7b04b15e6d80063d651078b0369c695bc2bf2a\",\"rel\":\"revokes\"},{\"id\":\"gp1:sha256:31d540d6d23d75b8c4e104c46134dfd1f73d2fa45acd9a160d567ef577d9b67b\",\"rel\":\"cites\"}]}",
+    "digest": "45a4540a40f6e0867e5eb705562820f79e1a65ac6b381ad7f23ef7b1acef6d84",
+    "msg": "67726f76652d7061636b65742e76312f7369670a45a4540a40f6e0867e5eb705562820f79e1a65ac6b381ad7f23ef7b1acef6d84",
+    "id": "gp1:sha256:45a4540a40f6e0867e5eb705562820f79e1a65ac6b381ad7f23ef7b1acef6d84",
+    "sig": "JI5gGXQR8twdCV-aAcZ-ui_mQoSfBMd--cCCzGX20ZcxlTDBGgzeFOqfYhTNubSqPZ-xFjTaGkoWqoqNlU-tDg",
+    "packet_jcs": "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"note\":\"Replaced by a newer pin.\",\"reason\":\"superseded\"},\"chain\":{\"prev\":\"gp1:sha256:a9b6ec64aad3617d78f395552d7b04b15e6d80063d651078b0369c695bc2bf2a\",\"seq\":5},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:45a4540a40f6e0867e5eb705562820f79e1a65ac6b381ad7f23ef7b1acef6d84\",\"issued_at\":\"2026-03-01T12:07:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"revoke\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"refs\":[{\"id\":\"gp1:sha256:a9b6ec64aad3617d78f395552d7b04b15e6d80063d651078b0369c695bc2bf2a\",\"rel\":\"revokes\"},{\"id\":\"gp1:sha256:31d540d6d23d75b8c4e104c46134dfd1f73d2fa45acd9a160d567ef577d9b67b\",\"rel\":\"cites\"}],\"sig\":{\"alg\":\"Ed25519\",\"value\":\"JI5gGXQR8twdCV-aAcZ-ui_mQoSfBMd--cCCzGX20ZcxlTDBGgzeFOqfYhTNubSqPZ-xFjTaGkoWqoqNlU-tDg\"}}"
+   }
+  },
+  {
+   "name": "sign-extension-kind-numbers",
+   "op": "packet_sign",
+   "input": {
+    "unsigned": {
+     "gp": "grove-packet.v1",
+     "kind": "x-invalid.example/soil-sample",
+     "issuer": {
+      "key": "ed25519:roL7QCRKc7MeUwvmVJjdQThMF6kTLU3VqdM9pRUzq_E",
+      "role": "steward"
+     },
+     "audience": {
+      "grove": "example-grove",
+      "ring": 0
+     },
+     "issued_at": "2026-03-01T12:07:00Z",
+     "chain": {
+      "seq": 0,
+      "prev": null
+     },
+     "body": {
+      "plot": "B-12",
+      "ph": 6.25,
+      "readings": [
+       1e-07,
+       1e+21,
+       -0.0,
+       0.5
+      ],
+      "ok": true,
+      "none": null
+     },
+     "provenance": {
+      "authored_by": "human",
+      "ai_assist": false,
+      "gate": "none"
+     },
+     "ext": {
+      "x-invalid.example/batch": "2026-q1"
+     }
+    },
+    "seed": "a8a8371afb586e197dfb4b236aecb52420c8d93e1590f9a8dce7c68be14390a9"
+   },
+   "expect": {
+    "canonical_body": "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"none\":null,\"ok\":true,\"ph\":6.25,\"plot\":\"B-12\",\"readings\":[1e-7,1e+21,0,0.5]},\"chain\":{\"prev\":null,\"seq\":0},\"ext\":{\"x-invalid.example/batch\":\"2026-q1\"},\"gp\":\"grove-packet.v1\",\"issued_at\":\"2026-03-01T12:07:00Z\",\"issuer\":{\"key\":\"ed25519:roL7QCRKc7MeUwvmVJjdQThMF6kTLU3VqdM9pRUzq_E\",\"role\":\"steward\"},\"kind\":\"x-invalid.example/soil-sample\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"}}",
+    "digest": "a3852f54a74a35c3f86d04a324c851238095341e613b3828ac12a288ad3fe7f7",
+    "msg": "67726f76652d7061636b65742e76312f7369670aa3852f54a74a35c3f86d04a324c851238095341e613b3828ac12a288ad3fe7f7",
+    "id": "gp1:sha256:a3852f54a74a35c3f86d04a324c851238095341e613b3828ac12a288ad3fe7f7",
+    "sig": "iVvjefWaGnVnIevY0iinXslLknXTYyG3polyXq9tfTpCceWDZuvb1E2MQzBbIc9lp7aOd0d0EUsn0rTgeB9-AA",
+    "packet_jcs": "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"none\":null,\"ok\":true,\"ph\":6.25,\"plot\":\"B-12\",\"readings\":[1e-7,1e+21,0,0.5]},\"chain\":{\"prev\":null,\"seq\":0},\"ext\":{\"x-invalid.example/batch\":\"2026-q1\"},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:a3852f54a74a35c3f86d04a324c851238095341e613b3828ac12a288ad3fe7f7\",\"issued_at\":\"2026-03-01T12:07:00Z\",\"issuer\":{\"key\":\"ed25519:roL7QCRKc7MeUwvmVJjdQThMF6kTLU3VqdM9pRUzq_E\",\"role\":\"steward\"},\"kind\":\"x-invalid.example/soil-sample\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"iVvjefWaGnVnIevY0iinXslLknXTYyG3polyXq9tfTpCceWDZuvb1E2MQzBbIc9lp7aOd0d0EUsn0rTgeB9-AA\"}}"
+   }
+  },
+  {
+   "name": "sign-unicode-utf16-order",
+   "op": "packet_sign",
+   "input": {
+    "unsigned": {
+     "gp": "grove-packet.v1",
+     "kind": "decision",
+     "issuer": {
+      "key": "ed25519:roL7QCRKc7MeUwvmVJjdQThMF6kTLU3VqdM9pRUzq_E",
+      "role": "steward"
+     },
+     "audience": {
+      "grove": "example-grove",
+      "ring": 0
+     },
+     "issued_at": "2026-03-01T12:07:00Z",
+     "chain": {
+      "seq": 0,
+      "prev": null
+     },
+     "body": {
+      "title": "Caf\u00e9 r\u00e9sum\u00e9 \u2014 \ud83c\udf33 grove \u20ac",
+      "statement": "Line1\nLine2\t\"q\" \\ /",
+      "rationale": "\uff21 \ud83d\ude00 \u0080 order"
+     },
+     "provenance": {
+      "authored_by": "human",
+      "ai_assist": false,
+      "gate": "none"
+     },
+     "ext": {
+      "x-unicode": {
+       "\uff21": 1,
+       "\ud83d\ude00": 2,
+       "\u20ac": 3,
+       "\u00f6": 4
+      }
+     }
+    },
+    "seed": "a8a8371afb586e197dfb4b236aecb52420c8d93e1590f9a8dce7c68be14390a9"
+   },
+   "expect": {
+    "canonical_body": "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"rationale\":\"\uff21 \ud83d\ude00 \u0080 order\",\"statement\":\"Line1\\nLine2\\t\\\"q\\\" \\\\ /\",\"title\":\"Caf\u00e9 r\u00e9sum\u00e9 \u2014 \ud83c\udf33 grove \u20ac\"},\"chain\":{\"prev\":null,\"seq\":0},\"ext\":{\"x-unicode\":{\"\u00f6\":4,\"\u20ac\":3,\"\ud83d\ude00\":2,\"\uff21\":1}},\"gp\":\"grove-packet.v1\",\"issued_at\":\"2026-03-01T12:07:00Z\",\"issuer\":{\"key\":\"ed25519:roL7QCRKc7MeUwvmVJjdQThMF6kTLU3VqdM9pRUzq_E\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"}}",
+    "digest": "7bde5b701bcfdca67fe5de024c33e58608812620b1e14e936220d3fa86002323",
+    "msg": "67726f76652d7061636b65742e76312f7369670a7bde5b701bcfdca67fe5de024c33e58608812620b1e14e936220d3fa86002323",
+    "id": "gp1:sha256:7bde5b701bcfdca67fe5de024c33e58608812620b1e14e936220d3fa86002323",
+    "sig": "k4ECCoDODO7Hjmt542gdOfjXUMkzk6ams-pPxykeByohCl_fO40EDqnGokHPeAxE3CKBDHnEXKwma9arir3NBg",
+    "packet_jcs": "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"rationale\":\"\uff21 \ud83d\ude00 \u0080 order\",\"statement\":\"Line1\\nLine2\\t\\\"q\\\" \\\\ /\",\"title\":\"Caf\u00e9 r\u00e9sum\u00e9 \u2014 \ud83c\udf33 grove \u20ac\"},\"chain\":{\"prev\":null,\"seq\":0},\"ext\":{\"x-unicode\":{\"\u00f6\":4,\"\u20ac\":3,\"\ud83d\ude00\":2,\"\uff21\":1}},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:7bde5b701bcfdca67fe5de024c33e58608812620b1e14e936220d3fa86002323\",\"issued_at\":\"2026-03-01T12:07:00Z\",\"issuer\":{\"key\":\"ed25519:roL7QCRKc7MeUwvmVJjdQThMF6kTLU3VqdM9pRUzq_E\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"k4ECCoDODO7Hjmt542gdOfjXUMkzk6ams-pPxykeByohCl_fO40EDqnGokHPeAxE3CKBDHnEXKwma9arir3NBg\"}}"
+   }
+  },
+  {
+   "name": "sign-provenance-mixed",
+   "op": "packet_sign",
+   "input": {
+    "unsigned": {
+     "gp": "grove-packet.v1",
+     "kind": "decision",
+     "issuer": {
+      "key": "ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g",
+      "role": "steward"
+     },
+     "audience": {
+      "grove": "example-grove",
+      "ring": 2
+     },
+     "issued_at": "2026-03-01T12:07:00Z",
+     "chain": {
+      "seq": 5,
+      "prev": "gp1:sha256:a9b6ec64aad3617d78f395552d7b04b15e6d80063d651078b0369c695bc2bf2a"
+     },
+     "body": {
+      "title": "Adopt weekly review",
+      "statement": "The grove reviews open pins every Monday.",
+      "status": "adopted"
+     },
+     "provenance": {
+      "authored_by": "mixed",
+      "ai_assist": true,
+      "gate": "two_person"
+     }
+    },
+    "seed": "42525363c28993e006878d7bd6381456ecb2b7d7d18e6edf612e9def75632387"
+   },
+   "expect": {
+    "canonical_body": "{\"audience\":{\"grove\":\"example-grove\",\"ring\":2},\"body\":{\"statement\":\"The grove reviews open pins every Monday.\",\"status\":\"adopted\",\"title\":\"Adopt weekly review\"},\"chain\":{\"prev\":\"gp1:sha256:a9b6ec64aad3617d78f395552d7b04b15e6d80063d651078b0369c695bc2bf2a\",\"seq\":5},\"gp\":\"grove-packet.v1\",\"issued_at\":\"2026-03-01T12:07:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":true,\"authored_by\":\"mixed\",\"gate\":\"two_person\"}}",
+    "digest": "b0821a6a72225109913839df30edc53bb7d45995b499cd38671be2e7b62fe3c2",
+    "msg": "67726f76652d7061636b65742e76312f7369670ab0821a6a72225109913839df30edc53bb7d45995b499cd38671be2e7b62fe3c2",
+    "id": "gp1:sha256:b0821a6a72225109913839df30edc53bb7d45995b499cd38671be2e7b62fe3c2",
+    "sig": "MC2B1R0b-8I-OzgC1MylkNMOX_S8CXw60u8A_zAswR8cdmQ3qFRzHvkID57QPoUZ5iw_ANBC5oTrejxl3cNgCA",
+    "packet_jcs": "{\"audience\":{\"grove\":\"example-grove\",\"ring\":2},\"body\":{\"statement\":\"The grove reviews open pins every Monday.\",\"status\":\"adopted\",\"title\":\"Adopt weekly review\"},\"chain\":{\"prev\":\"gp1:sha256:a9b6ec64aad3617d78f395552d7b04b15e6d80063d651078b0369c695bc2bf2a\",\"seq\":5},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:b0821a6a72225109913839df30edc53bb7d45995b499cd38671be2e7b62fe3c2\",\"issued_at\":\"2026-03-01T12:07:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":true,\"authored_by\":\"mixed\",\"gate\":\"two_person\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"MC2B1R0b-8I-OzgC1MylkNMOX_S8CXw60u8A_zAswR8cdmQ3qFRzHvkID57QPoUZ5iw_ANBC5oTrejxl3cNgCA\"}}"
+   }
+  }
+ ]
+}

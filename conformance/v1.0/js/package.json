@@ -1,0 +1,9 @@
+{
+  "name": "grove-packet-v1",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node run_vectors.mjs" }
+}

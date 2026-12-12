@@ -1,0 +1,857 @@
+{
+ "suite": "01-jcs",
+ "protocol": "grove-packet.v1",
+ "license": "CC0-1.0",
+ "cases": [
+  {
+   "name": "rfc8785-number-0000000000000000",
+   "op": "number",
+   "input": {
+    "bits": "0000000000000000"
+   },
+   "expect": {
+    "out": "0"
+   }
+  },
+  {
+   "name": "rfc8785-number-8000000000000000",
+   "op": "number",
+   "input": {
+    "bits": "8000000000000000"
+   },
+   "expect": {
+    "out": "0"
+   }
+  },
+  {
+   "name": "rfc8785-number-0000000000000001",
+   "op": "number",
+   "input": {
+    "bits": "0000000000000001"
+   },
+   "expect": {
+    "out": "5e-324"
+   }
+  },
+  {
+   "name": "rfc8785-number-8000000000000001",
+   "op": "number",
+   "input": {
+    "bits": "8000000000000001"
+   },
+   "expect": {
+    "out": "-5e-324"
+   }
+  },
+  {
+   "name": "rfc8785-number-7fefffffffffffff",
+   "op": "number",
+   "input": {
+    "bits": "7fefffffffffffff"
+   },
+   "expect": {
+    "out": "1.7976931348623157e+308"
+   }
+  },
+  {
+   "name": "rfc8785-number-ffefffffffffffff",
+   "op": "number",
+   "input": {
+    "bits": "ffefffffffffffff"
+   },
+   "expect": {
+    "out": "-1.7976931348623157e+308"
+   }
+  },
+  {
+   "name": "rfc8785-number-4340000000000000",
+   "op": "number",
+   "input": {
+    "bits": "4340000000000000"
+   },
+   "expect": {
+    "out": "9007199254740992"
+   }
+  },
+  {
+   "name": "rfc8785-number-c340000000000000",
+   "op": "number",
+   "input": {
+    "bits": "c340000000000000"
+   },
+   "expect": {
+    "out": "-9007199254740992"
+   }
+  },
+  {
+   "name": "rfc8785-number-4430000000000000",
+   "op": "number",
+   "input": {
+    "bits": "4430000000000000"
+   },
+   "expect": {
+    "out": "295147905179352830000"
+   }
+  },
+  {
+   "name": "rfc8785-number-44b52d02c7e14af5",
+   "op": "number",
+   "input": {
+    "bits": "44b52d02c7e14af5"
+   },
+   "expect": {
+    "out": "9.999999999999997e+22"
+   }
+  },
+  {
+   "name": "rfc8785-number-44b52d02c7e14af6",
+   "op": "number",
+   "input": {
+    "bits": "44b52d02c7e14af6"
+   },
+   "expect": {
+    "out": "1e+23"
+   }
+  },
+  {
+   "name": "rfc8785-number-44b52d02c7e14af7",
+   "op": "number",
+   "input": {
+    "bits": "44b52d02c7e14af7"
+   },
+   "expect": {
+    "out": "1.0000000000000001e+23"
+   }
+  },
+  {
+   "name": "rfc8785-number-444b1ae4d6e2ef4e",
+   "op": "number",
+   "input": {
+    "bits": "444b1ae4d6e2ef4e"
+   },
+   "expect": {
+    "out": "999999999999999700000"
+   }
+  },
+  {
+   "name": "rfc8785-number-444b1ae4d6e2ef4f",
+   "op": "number",
+   "input": {
+    "bits": "444b1ae4d6e2ef4f"
+   },
+   "expect": {
+    "out": "999999999999999900000"
+   }
+  },
+  {
+   "name": "rfc8785-number-444b1ae4d6e2ef50",
+   "op": "number",
+   "input": {
+    "bits": "444b1ae4d6e2ef50"
+   },
+   "expect": {
+    "out": "1e+21"
+   }
+  },
+  {
+   "name": "rfc8785-number-3eb0c6f7a0b5ed8c",
+   "op": "number",
+   "input": {
+    "bits": "3eb0c6f7a0b5ed8c"
+   },
+   "expect": {
+    "out": "9.999999999999997e-7"
+   }
+  },
+  {
+   "name": "rfc8785-number-3eb0c6f7a0b5ed8d",
+   "op": "number",
+   "input": {
+    "bits": "3eb0c6f7a0b5ed8d"
+   },
+   "expect": {
+    "out": "0.000001"
+   }
+  },
+  {
+   "name": "rfc8785-number-41b3de4355555553",
+   "op": "number",
+   "input": {
+    "bits": "41b3de4355555553"
+   },
+   "expect": {
+    "out": "333333333.3333332"
+   }
+  },
+  {
+   "name": "rfc8785-number-41b3de4355555554",
+   "op": "number",
+   "input": {
+    "bits": "41b3de4355555554"
+   },
+   "expect": {
+    "out": "333333333.33333325"
+   }
+  },
+  {
+   "name": "rfc8785-number-41b3de4355555555",
+   "op": "number",
+   "input": {
+    "bits": "41b3de4355555555"
+   },
+   "expect": {
+    "out": "333333333.3333333"
+   }
+  },
+  {
+   "name": "rfc8785-number-41b3de4355555556",
+   "op": "number",
+   "input": {
+    "bits": "41b3de4355555556"
+   },
+   "expect": {
+    "out": "333333333.3333334"
+   }
+  },
+  {
+   "name": "rfc8785-number-41b3de4355555557",
+   "op": "number",
+   "input": {
+    "bits": "41b3de4355555557"
+   },
+   "expect": {
+    "out": "333333333.33333343"
+   }
+  },
+  {
+   "name": "rfc8785-number-becbf647612f3696",
+   "op": "number",
+   "input": {
+    "bits": "becbf647612f3696"
+   },
+   "expect": {
+    "out": "-0.0000033333333333333333"
+   }
+  },
+  {
+   "name": "rfc8785-number-43143ff3c1cb0959",
+   "op": "number",
+   "input": {
+    "bits": "43143ff3c1cb0959"
+   },
+   "expect": {
+    "out": "1424953923781206.2"
+   }
+  },
+  {
+   "name": "number-nan",
+   "op": "number",
+   "input": {
+    "bits": "7fffffffffffffff"
+   },
+   "expect": {
+    "error": "E_JCS_NUMBER"
+   }
+  },
+  {
+   "name": "number-inf",
+   "op": "number",
+   "input": {
+    "bits": "7ff0000000000000"
+   },
+   "expect": {
+    "error": "E_JCS_NUMBER"
+   }
+  },
+  {
+   "name": "number-neg-inf",
+   "op": "number",
+   "input": {
+    "bits": "fff0000000000000"
+   },
+   "expect": {
+    "error": "E_JCS_NUMBER"
+   }
+  },
+  {
+   "name": "number-1e-7",
+   "op": "number",
+   "input": {
+    "bits": "3e7ad7f29abcaf48"
+   },
+   "expect": {
+    "out": "1e-7"
+   }
+  },
+  {
+   "name": "number-1e21",
+   "op": "number",
+   "input": {
+    "bits": "444b1ae4d6e2ef50"
+   },
+   "expect": {
+    "out": "1e+21"
+   }
+  },
+  {
+   "name": "number-1e20",
+   "op": "number",
+   "input": {
+    "bits": "4415af1d78b58c40"
+   },
+   "expect": {
+    "out": "100000000000000000000"
+   }
+  },
+  {
+   "name": "number-0.1+0.2",
+   "op": "number",
+   "input": {
+    "bits": "3fd3333333333334"
+   },
+   "expect": {
+    "out": "0.30000000000000004"
+   }
+  },
+  {
+   "name": "number-big",
+   "op": "number",
+   "input": {
+    "bits": "441ac53a7e04bcda"
+   },
+   "expect": {
+    "out": "123456789012345680000"
+   }
+  },
+  {
+   "name": "number-subnormal3",
+   "op": "number",
+   "input": {
+    "bits": "0000000000000003"
+   },
+   "expect": {
+    "out": "1.5e-323"
+   }
+  },
+  {
+   "name": "number-1.5e300",
+   "op": "number",
+   "input": {
+    "bits": "7e41eb2d66005835"
+   },
+   "expect": {
+    "out": "1.5e+300"
+   }
+  },
+  {
+   "name": "rfc8785-sample-object",
+   "op": "jcs",
+   "input": {
+    "text": "{\n  \"numbers\": [333333333.33333329, 1E30, 4.50,\n              2e-3, 0.000000000000000000000000001],\n  \"string\": \"\\u20ac$\\u000F\\u000aA'\\u0042\\u0022\\u005c\\\\\\\"\\/\",\n  \"literals\": [null, true, false]\n}"
+   },
+   "expect": {
+    "out": "{\"literals\":[null,true,false],\"numbers\":[333333333.3333333,1e+30,4.5,0.002,1e-27],\"string\":\"\u20ac$\\u000f\\nA'B\\\"\\\\\\\\\\\"/\"}"
+   }
+  },
+  {
+   "name": "rfc8785-utf16-key-order",
+   "op": "jcs",
+   "input": {
+    "text": "{\"\\u20ac\":\"Euro Sign\",\"\\r\":\"Carriage Return\",\"\\ufb33\":\"Hebrew Letter Dalet With Dagesh\",\"1\":\"One\",\"\\ud83d\\ude00\":\"Emoji: Grinning Face\",\"\\u0080\":\"Control\",\"\\u00f6\":\"Latin Small Letter O With Diaeresis\"}"
+   },
+   "expect": {
+    "out": "{\"\\r\":\"Carriage Return\",\"1\":\"One\",\"\u0080\":\"Control\",\"\u00f6\":\"Latin Small Letter O With Diaeresis\",\"\u20ac\":\"Euro Sign\",\"\ud83d\ude00\":\"Emoji: Grinning Face\",\"\ufb33\":\"Hebrew Letter Dalet With Dagesh\"}"
+   }
+  },
+  {
+   "name": "negative-zero",
+   "op": "jcs",
+   "input": {
+    "text": "[-0, -0.0, 0e5]"
+   },
+   "expect": {
+    "out": "[0,0,0]"
+   }
+  },
+  {
+   "name": "integral-floats",
+   "op": "jcs",
+   "input": {
+    "text": "[1.0, 1e0, 10e-1, 100E-2]"
+   },
+   "expect": {
+    "out": "[1,1,1,1]"
+   }
+  },
+  {
+   "name": "max-safe-int",
+   "op": "jcs",
+   "input": {
+    "text": "9007199254740991"
+   },
+   "expect": {
+    "out": "9007199254740991"
+   }
+  },
+  {
+   "name": "min-safe-int",
+   "op": "jcs",
+   "input": {
+    "text": "-9007199254740991"
+   },
+   "expect": {
+    "out": "-9007199254740991"
+   }
+  },
+  {
+   "name": "float-literal-above-safe",
+   "op": "jcs",
+   "input": {
+    "text": "9007199254740993.0"
+   },
+   "expect": {
+    "out": "9007199254740992"
+   }
+  },
+  {
+   "name": "exp-literal-1e22",
+   "op": "jcs",
+   "input": {
+    "text": "1e22"
+   },
+   "expect": {
+    "out": "1e+22"
+   }
+  },
+  {
+   "name": "underflow-to-zero",
+   "op": "jcs",
+   "input": {
+    "text": "1e-400"
+   },
+   "expect": {
+    "out": "0"
+   }
+  },
+  {
+   "name": "escaped-solidus",
+   "op": "jcs",
+   "input": {
+    "text": "\"a\\/b\""
+   },
+   "expect": {
+    "out": "\"a/b\""
+   }
+  },
+  {
+   "name": "uppercase-escape",
+   "op": "jcs",
+   "input": {
+    "text": "\"\\u00C9t\\u00e9\""
+   },
+   "expect": {
+    "out": "\"\u00c9t\u00e9\""
+   }
+  },
+  {
+   "name": "control-chars",
+   "op": "jcs",
+   "input": {
+    "text": "\"\\u0000\\u0001\\u001f\\b\\f\\n\\r\\t\""
+   },
+   "expect": {
+    "out": "\"\\u0000\\u0001\\u001f\\b\\f\\n\\r\\t\""
+   }
+  },
+  {
+   "name": "del-and-c1-literal",
+   "op": "jcs",
+   "input": {
+    "text": "\"\\u007f\\u0085\\u2028\\u2029\""
+   },
+   "expect": {
+    "out": "\"\u007f\u0085\u2028\u2029\""
+   }
+  },
+  {
+   "name": "surrogate-pair",
+   "op": "jcs",
+   "input": {
+    "text": "\"\\ud834\\udd1e\""
+   },
+   "expect": {
+    "out": "\"\ud834\udd1e\""
+   }
+  },
+  {
+   "name": "nested-sort",
+   "op": "jcs",
+   "input": {
+    "text": "{\"b\":{\"z\":1,\"a\":[{\"y\":2,\"x\":1}]},\"a\":null}"
+   },
+   "expect": {
+    "out": "{\"a\":null,\"b\":{\"a\":[{\"x\":1,\"y\":2}],\"z\":1}}"
+   }
+  },
+  {
+   "name": "whitespace",
+   "op": "jcs",
+   "input": {
+    "text": " \t\r\n{ \"a\" : [ 1 , 2 ] } \n"
+   },
+   "expect": {
+    "out": "{\"a\":[1,2]}"
+   }
+  },
+  {
+   "name": "empty-containers",
+   "op": "jcs",
+   "input": {
+    "text": "{\"a\":{},\"b\":[]}"
+   },
+   "expect": {
+    "out": "{\"a\":{},\"b\":[]}"
+   }
+  },
+  {
+   "name": "depth-64",
+   "op": "jcs",
+   "input": {
+    "text": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]"
+   },
+   "expect": {
+    "out": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]"
+   }
+  },
+  {
+   "name": "prototype-named-members",
+   "op": "jcs",
+   "input": {
+    "text": "{\"__proto__\":{\"a\":1},\"b\":2,\"constructor\":3,\"toString\":\"x\",\"hasOwnProperty\":null}"
+   },
+   "expect": {
+    "out": "{\"__proto__\":{\"a\":1},\"b\":2,\"constructor\":3,\"hasOwnProperty\":null,\"toString\":\"x\"}"
+   }
+  },
+  {
+   "name": "duplicate-key",
+   "op": "jcs",
+   "input": {
+    "text": "{\"a\":1,\"a\":2}"
+   },
+   "expect": {
+    "error": "E_JSON_DUPLICATE_KEY"
+   }
+  },
+  {
+   "name": "duplicate-key-after-unescape",
+   "op": "jcs",
+   "input": {
+    "text": "{\"a\":1,\"\\u0061\":2}"
+   },
+   "expect": {
+    "error": "E_JSON_DUPLICATE_KEY"
+   }
+  },
+  {
+   "name": "duplicate-key-nested",
+   "op": "jcs",
+   "input": {
+    "text": "{\"x\":{\"k\":1,\"k\":1}}"
+   },
+   "expect": {
+    "error": "E_JSON_DUPLICATE_KEY"
+   }
+  },
+  {
+   "name": "duplicate-key-__proto__",
+   "op": "jcs",
+   "input": {
+    "text": "{\"__proto__\":1,\"__proto__\":2}"
+   },
+   "expect": {
+    "error": "E_JSON_DUPLICATE_KEY"
+   }
+  },
+  {
+   "name": "lone-high-surrogate",
+   "op": "jcs",
+   "input": {
+    "text": "\"\\ud800\""
+   },
+   "expect": {
+    "error": "E_JSON_LONE_SURROGATE"
+   }
+  },
+  {
+   "name": "lone-low-surrogate",
+   "op": "jcs",
+   "input": {
+    "text": "\"\\udc00\""
+   },
+   "expect": {
+    "error": "E_JSON_LONE_SURROGATE"
+   }
+  },
+  {
+   "name": "reversed-surrogates",
+   "op": "jcs",
+   "input": {
+    "text": "\"\\udc00\\ud800\""
+   },
+   "expect": {
+    "error": "E_JSON_LONE_SURROGATE"
+   }
+  },
+  {
+   "name": "high-then-bmp",
+   "op": "jcs",
+   "input": {
+    "text": "\"\\ud800\\u0041\""
+   },
+   "expect": {
+    "error": "E_JSON_LONE_SURROGATE"
+   }
+  },
+  {
+   "name": "int-above-safe",
+   "op": "jcs",
+   "input": {
+    "text": "9007199254740992"
+   },
+   "expect": {
+    "error": "E_JSON_NUMBER_RANGE"
+   }
+  },
+  {
+   "name": "int-below-safe",
+   "op": "jcs",
+   "input": {
+    "text": "-9007199254740992"
+   },
+   "expect": {
+    "error": "E_JSON_NUMBER_RANGE"
+   }
+  },
+  {
+   "name": "overflow-double",
+   "op": "jcs",
+   "input": {
+    "text": "1e400"
+   },
+   "expect": {
+    "error": "E_JSON_NUMBER_RANGE"
+   }
+  },
+  {
+   "name": "nan",
+   "op": "jcs",
+   "input": {
+    "text": "NaN"
+   },
+   "expect": {
+    "error": "E_JSON_SYNTAX"
+   }
+  },
+  {
+   "name": "infinity",
+   "op": "jcs",
+   "input": {
+    "text": "[Infinity]"
+   },
+   "expect": {
+    "error": "E_JSON_SYNTAX"
+   }
+  },
+  {
+   "name": "trailing-comma",
+   "op": "jcs",
+   "input": {
+    "text": "[1,]"
+   },
+   "expect": {
+    "error": "E_JSON_SYNTAX"
+   }
+  },
+  {
+   "name": "leading-zero",
+   "op": "jcs",
+   "input": {
+    "text": "01"
+   },
+   "expect": {
+    "error": "E_JSON_SYNTAX"
+   }
+  },
+  {
+   "name": "bare-fraction",
+   "op": "jcs",
+   "input": {
+    "text": ".5"
+   },
+   "expect": {
+    "error": "E_JSON_SYNTAX"
+   }
+  },
+  {
+   "name": "plus-sign",
+   "op": "jcs",
+   "input": {
+    "text": "+1"
+   },
+   "expect": {
+    "error": "E_JSON_SYNTAX"
+   }
+  },
+  {
+   "name": "raw-control-in-string",
+   "op": "jcs",
+   "input": {
+    "text": "\"a\tb\""
+   },
+   "expect": {
+    "error": "E_JSON_SYNTAX"
+   }
+  },
+  {
+   "name": "single-quotes",
+   "op": "jcs",
+   "input": {
+    "text": "{'a':1}"
+   },
+   "expect": {
+    "error": "E_JSON_SYNTAX"
+   }
+  },
+  {
+   "name": "bad-escape",
+   "op": "jcs",
+   "input": {
+    "text": "\"\\x41\""
+   },
+   "expect": {
+    "error": "E_JSON_SYNTAX"
+   }
+  },
+  {
+   "name": "short-unicode-escape",
+   "op": "jcs",
+   "input": {
+    "text": "\"\\u12\""
+   },
+   "expect": {
+    "error": "E_JSON_SYNTAX"
+   }
+  },
+  {
+   "name": "trailing-garbage",
+   "op": "jcs",
+   "input": {
+    "text": "{} {}"
+   },
+   "expect": {
+    "error": "E_JSON_SYNTAX"
+   }
+  },
+  {
+   "name": "empty-input",
+   "op": "jcs",
+   "input": {
+    "text": ""
+   },
+   "expect": {
+    "error": "E_JSON_SYNTAX"
+   }
+  },
+  {
+   "name": "comment",
+   "op": "jcs",
+   "input": {
+    "text": "{\"a\":1 /* c */}"
+   },
+   "expect": {
+    "error": "E_JSON_SYNTAX"
+   }
+  },
+  {
+   "name": "vertical-tab-ws",
+   "op": "jcs",
+   "input": {
+    "text": "\u000b{}"
+   },
+   "expect": {
+    "error": "E_JSON_SYNTAX"
+   }
+  },
+  {
+   "name": "nbsp-ws",
+   "op": "jcs",
+   "input": {
+    "text": "\u00a0{}"
+   },
+   "expect": {
+    "error": "E_JSON_SYNTAX"
+   }
+  },
+  {
+   "name": "depth-65",
+   "op": "jcs",
+   "input": {
+    "text": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]"
+   },
+   "expect": {
+    "error": "E_JSON_DEPTH"
+   }
+  },
+  {
+   "name": "bom",
+   "op": "jcs",
+   "input": {
+    "hex": "efbbbf7b7d"
+   },
+   "expect": {
+    "error": "E_JSON_SYNTAX"
+   }
+  },
+  {
+   "name": "invalid-utf8",
+   "op": "jcs",
+   "input": {
+    "hex": "22ff22"
+   },
+   "expect": {
+    "error": "E_JSON_UTF8"
+   }
+  },
+  {
+   "name": "overlong-utf8",
+   "op": "jcs",
+   "input": {
+    "hex": "22c0af22"
+   },
+   "expect": {
+    "error": "E_JSON_UTF8"
+   }
+  },
+  {
+   "name": "utf8-encoded-surrogate",
+   "op": "jcs",
+   "input": {
+    "hex": "22eda08022"
+   },
+   "expect": {
+    "error": "E_JSON_UTF8"
+   }
+  },
+  {
+   "name": "raw-utf8-4byte",
+   "op": "jcs",
+   "input": {
+    "hex": "22f09f8cb322"
+   },
+   "expect": {
+    "out": "\"\ud83c\udf33\""
+   }
+  }
+ ]
+}

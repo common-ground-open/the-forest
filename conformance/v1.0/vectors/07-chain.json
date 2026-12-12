@@ -1,0 +1,295 @@
+{
+ "suite": "07-chain",
+ "protocol": "grove-packet.v1",
+ "license": "CC0-1.0",
+ "cases": [
+  {
+   "name": "normal-in-order",
+   "op": "chain",
+   "input": {
+    "packets": [
+     "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"statement\":\"Step 0.\",\"title\":\"D0\"},\"chain\":{\"prev\":null,\"seq\":0},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:766b471d790a8c9a5fb9b538de1c36e6395b51be40a7668386878146186f6cdc\",\"issued_at\":\"2026-03-01T12:00:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"r4XBVlxVEEmts6J33w__hV_3rxWsZYymJ5mgWHilVhO8tpGULCtiOUWnjaHkA6TyA-vCVmpgzAk3ODm0XNWZCg\"}}",
+     "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"statement\":\"Step 1.\",\"title\":\"D1\"},\"chain\":{\"prev\":\"gp1:sha256:766b471d790a8c9a5fb9b538de1c36e6395b51be40a7668386878146186f6cdc\",\"seq\":1},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:42821e4f3a6ed1a0a7b459f12effd7167911e1a443be86efdddef0317e8134e3\",\"issued_at\":\"2026-03-01T12:01:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"sqyxhgCnB70qpjSPoYIkWFyT4Vd6KYYTNN9E5qRtzNv-BClteRB1_DubKbwI7lYIc_o7RY14W278KNq2A0XyDA\"}}",
+     "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"statement\":\"Step 2.\",\"title\":\"D2\"},\"chain\":{\"prev\":\"gp1:sha256:42821e4f3a6ed1a0a7b459f12effd7167911e1a443be86efdddef0317e8134e3\",\"seq\":2},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:0cbb2f0240a5786b6c86bf1073f0e043ba62742246efc043293bbed67d1a9c78\",\"issued_at\":\"2026-03-01T12:02:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"I3CoLR0aUiz1QaHNYwwm_acABotRA3gdfSk5Cdrty1jPX4FsxvTnDjZnKeQ3gqKZnBtagXBJvbk6y4-0-WWSDQ\"}}",
+     "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"statement\":\"Step 3.\",\"title\":\"D3\"},\"chain\":{\"prev\":\"gp1:sha256:0cbb2f0240a5786b6c86bf1073f0e043ba62742246efc043293bbed67d1a9c78\",\"seq\":3},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:c0e87d4f90a3f16ede85b402ebd9dee48fc6fde2b1afc6b4610ecb18b85e7f75\",\"issued_at\":\"2026-03-01T12:03:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"x6HNyQ_J_3L9UK3OwcE3l_D2F07QJeQ6Wa_Lwe8betwXtOvtm9OG7imgmV8lVhR9uvT0HNYSxV1RXxtIc-USCQ\"}}"
+    ]
+   },
+   "expect": {
+    "applied": [
+     "gp1:sha256:0cbb2f0240a5786b6c86bf1073f0e043ba62742246efc043293bbed67d1a9c78",
+     "gp1:sha256:42821e4f3a6ed1a0a7b459f12effd7167911e1a443be86efdddef0317e8134e3",
+     "gp1:sha256:766b471d790a8c9a5fb9b538de1c36e6395b51be40a7668386878146186f6cdc",
+     "gp1:sha256:c0e87d4f90a3f16ede85b402ebd9dee48fc6fde2b1afc6b4610ecb18b85e7f75"
+    ],
+    "held": [],
+    "quarantined_keys": [],
+    "resends": 0,
+    "events": []
+   }
+  },
+  {
+   "name": "normal-shuffled",
+   "op": "chain",
+   "input": {
+    "packets": [
+     "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"statement\":\"Step 2.\",\"title\":\"D2\"},\"chain\":{\"prev\":\"gp1:sha256:42821e4f3a6ed1a0a7b459f12effd7167911e1a443be86efdddef0317e8134e3\",\"seq\":2},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:0cbb2f0240a5786b6c86bf1073f0e043ba62742246efc043293bbed67d1a9c78\",\"issued_at\":\"2026-03-01T12:02:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"I3CoLR0aUiz1QaHNYwwm_acABotRA3gdfSk5Cdrty1jPX4FsxvTnDjZnKeQ3gqKZnBtagXBJvbk6y4-0-WWSDQ\"}}",
+     "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"statement\":\"Step 0.\",\"title\":\"D0\"},\"chain\":{\"prev\":null,\"seq\":0},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:766b471d790a8c9a5fb9b538de1c36e6395b51be40a7668386878146186f6cdc\",\"issued_at\":\"2026-03-01T12:00:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"r4XBVlxVEEmts6J33w__hV_3rxWsZYymJ5mgWHilVhO8tpGULCtiOUWnjaHkA6TyA-vCVmpgzAk3ODm0XNWZCg\"}}",
+     "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"statement\":\"Step 3.\",\"title\":\"D3\"},\"chain\":{\"prev\":\"gp1:sha256:0cbb2f0240a5786b6c86bf1073f0e043ba62742246efc043293bbed67d1a9c78\",\"seq\":3},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:c0e87d4f90a3f16ede85b402ebd9dee48fc6fde2b1afc6b4610ecb18b85e7f75\",\"issued_at\":\"2026-03-01T12:03:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"x6HNyQ_J_3L9UK3OwcE3l_D2F07QJeQ6Wa_Lwe8betwXtOvtm9OG7imgmV8lVhR9uvT0HNYSxV1RXxtIc-USCQ\"}}",
+     "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"statement\":\"Step 1.\",\"title\":\"D1\"},\"chain\":{\"prev\":\"gp1:sha256:766b471d790a8c9a5fb9b538de1c36e6395b51be40a7668386878146186f6cdc\",\"seq\":1},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:42821e4f3a6ed1a0a7b459f12effd7167911e1a443be86efdddef0317e8134e3\",\"issued_at\":\"2026-03-01T12:01:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"sqyxhgCnB70qpjSPoYIkWFyT4Vd6KYYTNN9E5qRtzNv-BClteRB1_DubKbwI7lYIc_o7RY14W278KNq2A0XyDA\"}}"
+    ]
+   },
+   "expect": {
+    "applied": [
+     "gp1:sha256:0cbb2f0240a5786b6c86bf1073f0e043ba62742246efc043293bbed67d1a9c78",
+     "gp1:sha256:42821e4f3a6ed1a0a7b459f12effd7167911e1a443be86efdddef0317e8134e3",
+     "gp1:sha256:766b471d790a8c9a5fb9b538de1c36e6395b51be40a7668386878146186f6cdc",
+     "gp1:sha256:c0e87d4f90a3f16ede85b402ebd9dee48fc6fde2b1afc6b4610ecb18b85e7f75"
+    ],
+    "held": [],
+    "quarantined_keys": [],
+    "resends": 0,
+    "events": []
+   }
+  },
+  {
+   "name": "gap",
+   "op": "chain",
+   "input": {
+    "packets": [
+     "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"statement\":\"Step 0.\",\"title\":\"D0\"},\"chain\":{\"prev\":null,\"seq\":0},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:766b471d790a8c9a5fb9b538de1c36e6395b51be40a7668386878146186f6cdc\",\"issued_at\":\"2026-03-01T12:00:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"r4XBVlxVEEmts6J33w__hV_3rxWsZYymJ5mgWHilVhO8tpGULCtiOUWnjaHkA6TyA-vCVmpgzAk3ODm0XNWZCg\"}}",
+     "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"statement\":\"Step 1.\",\"title\":\"D1\"},\"chain\":{\"prev\":\"gp1:sha256:766b471d790a8c9a5fb9b538de1c36e6395b51be40a7668386878146186f6cdc\",\"seq\":1},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:42821e4f3a6ed1a0a7b459f12effd7167911e1a443be86efdddef0317e8134e3\",\"issued_at\":\"2026-03-01T12:01:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"sqyxhgCnB70qpjSPoYIkWFyT4Vd6KYYTNN9E5qRtzNv-BClteRB1_DubKbwI7lYIc_o7RY14W278KNq2A0XyDA\"}}",
+     "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"statement\":\"Step 3.\",\"title\":\"D3\"},\"chain\":{\"prev\":\"gp1:sha256:0cbb2f0240a5786b6c86bf1073f0e043ba62742246efc043293bbed67d1a9c78\",\"seq\":3},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:c0e87d4f90a3f16ede85b402ebd9dee48fc6fde2b1afc6b4610ecb18b85e7f75\",\"issued_at\":\"2026-03-01T12:03:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"x6HNyQ_J_3L9UK3OwcE3l_D2F07QJeQ6Wa_Lwe8betwXtOvtm9OG7imgmV8lVhR9uvT0HNYSxV1RXxtIc-USCQ\"}}"
+    ]
+   },
+   "expect": {
+    "applied": [
+     "gp1:sha256:42821e4f3a6ed1a0a7b459f12effd7167911e1a443be86efdddef0317e8134e3",
+     "gp1:sha256:766b471d790a8c9a5fb9b538de1c36e6395b51be40a7668386878146186f6cdc"
+    ],
+    "held": [
+     "gp1:sha256:c0e87d4f90a3f16ede85b402ebd9dee48fc6fde2b1afc6b4610ecb18b85e7f75"
+    ],
+    "quarantined_keys": [],
+    "resends": 0,
+    "events": [
+     {
+      "code": "E_CHAIN_GAP",
+      "key": "ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g",
+      "grove": "example-grove",
+      "seq": 2
+     }
+    ]
+   }
+  },
+  {
+   "name": "missing-genesis",
+   "op": "chain",
+   "input": {
+    "packets": [
+     "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"statement\":\"Step 1.\",\"title\":\"D1\"},\"chain\":{\"prev\":\"gp1:sha256:766b471d790a8c9a5fb9b538de1c36e6395b51be40a7668386878146186f6cdc\",\"seq\":1},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:42821e4f3a6ed1a0a7b459f12effd7167911e1a443be86efdddef0317e8134e3\",\"issued_at\":\"2026-03-01T12:01:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"sqyxhgCnB70qpjSPoYIkWFyT4Vd6KYYTNN9E5qRtzNv-BClteRB1_DubKbwI7lYIc_o7RY14W278KNq2A0XyDA\"}}",
+     "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"statement\":\"Step 2.\",\"title\":\"D2\"},\"chain\":{\"prev\":\"gp1:sha256:42821e4f3a6ed1a0a7b459f12effd7167911e1a443be86efdddef0317e8134e3\",\"seq\":2},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:0cbb2f0240a5786b6c86bf1073f0e043ba62742246efc043293bbed67d1a9c78\",\"issued_at\":\"2026-03-01T12:02:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"I3CoLR0aUiz1QaHNYwwm_acABotRA3gdfSk5Cdrty1jPX4FsxvTnDjZnKeQ3gqKZnBtagXBJvbk6y4-0-WWSDQ\"}}"
+    ]
+   },
+   "expect": {
+    "applied": [],
+    "held": [
+     "gp1:sha256:0cbb2f0240a5786b6c86bf1073f0e043ba62742246efc043293bbed67d1a9c78",
+     "gp1:sha256:42821e4f3a6ed1a0a7b459f12effd7167911e1a443be86efdddef0317e8134e3"
+    ],
+    "quarantined_keys": [],
+    "resends": 0,
+    "events": [
+     {
+      "code": "E_CHAIN_GAP",
+      "key": "ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g",
+      "grove": "example-grove",
+      "seq": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "fork-quarantines-key",
+   "op": "chain",
+   "input": {
+    "packets": [
+     "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"statement\":\"Step 0.\",\"title\":\"D0\"},\"chain\":{\"prev\":null,\"seq\":0},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:766b471d790a8c9a5fb9b538de1c36e6395b51be40a7668386878146186f6cdc\",\"issued_at\":\"2026-03-01T12:00:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"r4XBVlxVEEmts6J33w__hV_3rxWsZYymJ5mgWHilVhO8tpGULCtiOUWnjaHkA6TyA-vCVmpgzAk3ODm0XNWZCg\"}}",
+     "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"statement\":\"Step 1.\",\"title\":\"D1\"},\"chain\":{\"prev\":\"gp1:sha256:766b471d790a8c9a5fb9b538de1c36e6395b51be40a7668386878146186f6cdc\",\"seq\":1},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:42821e4f3a6ed1a0a7b459f12effd7167911e1a443be86efdddef0317e8134e3\",\"issued_at\":\"2026-03-01T12:01:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"sqyxhgCnB70qpjSPoYIkWFyT4Vd6KYYTNN9E5qRtzNv-BClteRB1_DubKbwI7lYIc_o7RY14W278KNq2A0XyDA\"}}",
+     "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"statement\":\"Divergent history.\",\"title\":\"D1-fork\"},\"chain\":{\"prev\":\"gp1:sha256:766b471d790a8c9a5fb9b538de1c36e6395b51be40a7668386878146186f6cdc\",\"seq\":1},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:ebbd9482ee2b89a5ce635b27703d1ac5612aadebe2b13cde90c3dd260c2bf6a6\",\"issued_at\":\"2026-03-01T12:08:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"qUXdeDhSFkdkkyrvWv0KHvdq7bIZ0OwPOMtKiqO5frVVR4KWmy0_U_Tdrw4E-VGgscEXTysdI-yuTQXfEVEVBQ\"}}",
+     "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"statement\":\"Step 2.\",\"title\":\"D2\"},\"chain\":{\"prev\":\"gp1:sha256:42821e4f3a6ed1a0a7b459f12effd7167911e1a443be86efdddef0317e8134e3\",\"seq\":2},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:0cbb2f0240a5786b6c86bf1073f0e043ba62742246efc043293bbed67d1a9c78\",\"issued_at\":\"2026-03-01T12:02:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"I3CoLR0aUiz1QaHNYwwm_acABotRA3gdfSk5Cdrty1jPX4FsxvTnDjZnKeQ3gqKZnBtagXBJvbk6y4-0-WWSDQ\"}}"
+    ]
+   },
+   "expect": {
+    "applied": [],
+    "held": [],
+    "quarantined_keys": [
+     "ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g"
+    ],
+    "resends": 0,
+    "events": [
+     {
+      "code": "E_CHAIN_FORK",
+      "key": "ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g",
+      "grove": "example-grove",
+      "seq": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "fork-does-not-affect-other-keys",
+   "op": "chain",
+   "input": {
+    "packets": [
+     "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"statement\":\"Step 0.\",\"title\":\"D0\"},\"chain\":{\"prev\":null,\"seq\":0},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:766b471d790a8c9a5fb9b538de1c36e6395b51be40a7668386878146186f6cdc\",\"issued_at\":\"2026-03-01T12:00:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"r4XBVlxVEEmts6J33w__hV_3rxWsZYymJ5mgWHilVhO8tpGULCtiOUWnjaHkA6TyA-vCVmpgzAk3ODm0XNWZCg\"}}",
+     "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"statement\":\"Step 1.\",\"title\":\"D1\"},\"chain\":{\"prev\":\"gp1:sha256:766b471d790a8c9a5fb9b538de1c36e6395b51be40a7668386878146186f6cdc\",\"seq\":1},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:42821e4f3a6ed1a0a7b459f12effd7167911e1a443be86efdddef0317e8134e3\",\"issued_at\":\"2026-03-01T12:01:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"sqyxhgCnB70qpjSPoYIkWFyT4Vd6KYYTNN9E5qRtzNv-BClteRB1_DubKbwI7lYIc_o7RY14W278KNq2A0XyDA\"}}",
+     "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"statement\":\"Divergent history.\",\"title\":\"D1-fork\"},\"chain\":{\"prev\":\"gp1:sha256:766b471d790a8c9a5fb9b538de1c36e6395b51be40a7668386878146186f6cdc\",\"seq\":1},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:ebbd9482ee2b89a5ce635b27703d1ac5612aadebe2b13cde90c3dd260c2bf6a6\",\"issued_at\":\"2026-03-01T12:08:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"qUXdeDhSFkdkkyrvWv0KHvdq7bIZ0OwPOMtKiqO5frVVR4KWmy0_U_Tdrw4E-VGgscEXTysdI-yuTQXfEVEVBQ\"}}",
+     "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"statement\":\"Birch 0.\",\"title\":\"B0\"},\"chain\":{\"prev\":null,\"seq\":0},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:95d5fe60a121cce2a977fb537f89181677592d3ea30983994ce5ca3936124f93\",\"issued_at\":\"2026-03-01T12:06:00Z\",\"issuer\":{\"key\":\"ed25519:roL7QCRKc7MeUwvmVJjdQThMF6kTLU3VqdM9pRUzq_E\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"Ln9tcaGV4LjA5AbVU7AVc1NCqL3ilC5I735-AoGGgYKoNFX8rFRqZ563EtllMChgNecL29TwFzJRIFf_w9GrBg\"}}",
+     "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"statement\":\"Birch 1.\",\"title\":\"B1\"},\"chain\":{\"prev\":\"gp1:sha256:95d5fe60a121cce2a977fb537f89181677592d3ea30983994ce5ca3936124f93\",\"seq\":1},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:94823269b57d6e8745815da16700211d72579a3e3c4ce753a4df2bda8e7339cd\",\"issued_at\":\"2026-03-01T12:07:00Z\",\"issuer\":{\"key\":\"ed25519:roL7QCRKc7MeUwvmVJjdQThMF6kTLU3VqdM9pRUzq_E\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"R__4dZ-zxTh465Y2SwRzW6UyX8mwKyu1iY7wLXynMDm2zq5ISbtpMkUduaRNgExys-K0vzpxGD4WjjSQf8KpCg\"}}"
+    ]
+   },
+   "expect": {
+    "applied": [
+     "gp1:sha256:94823269b57d6e8745815da16700211d72579a3e3c4ce753a4df2bda8e7339cd",
+     "gp1:sha256:95d5fe60a121cce2a977fb537f89181677592d3ea30983994ce5ca3936124f93"
+    ],
+    "held": [],
+    "quarantined_keys": [
+     "ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g"
+    ],
+    "resends": 0,
+    "events": [
+     {
+      "code": "E_CHAIN_FORK",
+      "key": "ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g",
+      "grove": "example-grove",
+      "seq": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "identical-resend-accepted",
+   "op": "chain",
+   "input": {
+    "packets": [
+     "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"statement\":\"Step 0.\",\"title\":\"D0\"},\"chain\":{\"prev\":null,\"seq\":0},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:766b471d790a8c9a5fb9b538de1c36e6395b51be40a7668386878146186f6cdc\",\"issued_at\":\"2026-03-01T12:00:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"r4XBVlxVEEmts6J33w__hV_3rxWsZYymJ5mgWHilVhO8tpGULCtiOUWnjaHkA6TyA-vCVmpgzAk3ODm0XNWZCg\"}}",
+     "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"statement\":\"Step 1.\",\"title\":\"D1\"},\"chain\":{\"prev\":\"gp1:sha256:766b471d790a8c9a5fb9b538de1c36e6395b51be40a7668386878146186f6cdc\",\"seq\":1},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:42821e4f3a6ed1a0a7b459f12effd7167911e1a443be86efdddef0317e8134e3\",\"issued_at\":\"2026-03-01T12:01:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"sqyxhgCnB70qpjSPoYIkWFyT4Vd6KYYTNN9E5qRtzNv-BClteRB1_DubKbwI7lYIc_o7RY14W278KNq2A0XyDA\"}}",
+     "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"statement\":\"Step 1.\",\"title\":\"D1\"},\"chain\":{\"prev\":\"gp1:sha256:766b471d790a8c9a5fb9b538de1c36e6395b51be40a7668386878146186f6cdc\",\"seq\":1},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:42821e4f3a6ed1a0a7b459f12effd7167911e1a443be86efdddef0317e8134e3\",\"issued_at\":\"2026-03-01T12:01:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"sqyxhgCnB70qpjSPoYIkWFyT4Vd6KYYTNN9E5qRtzNv-BClteRB1_DubKbwI7lYIc_o7RY14W278KNq2A0XyDA\"}}",
+     "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"statement\":\"Step 2.\",\"title\":\"D2\"},\"chain\":{\"prev\":\"gp1:sha256:42821e4f3a6ed1a0a7b459f12effd7167911e1a443be86efdddef0317e8134e3\",\"seq\":2},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:0cbb2f0240a5786b6c86bf1073f0e043ba62742246efc043293bbed67d1a9c78\",\"issued_at\":\"2026-03-01T12:02:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"I3CoLR0aUiz1QaHNYwwm_acABotRA3gdfSk5Cdrty1jPX4FsxvTnDjZnKeQ3gqKZnBtagXBJvbk6y4-0-WWSDQ\"}}",
+     "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"statement\":\"Step 0.\",\"title\":\"D0\"},\"chain\":{\"prev\":null,\"seq\":0},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:766b471d790a8c9a5fb9b538de1c36e6395b51be40a7668386878146186f6cdc\",\"issued_at\":\"2026-03-01T12:00:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"r4XBVlxVEEmts6J33w__hV_3rxWsZYymJ5mgWHilVhO8tpGULCtiOUWnjaHkA6TyA-vCVmpgzAk3ODm0XNWZCg\"}}"
+    ]
+   },
+   "expect": {
+    "applied": [
+     "gp1:sha256:0cbb2f0240a5786b6c86bf1073f0e043ba62742246efc043293bbed67d1a9c78",
+     "gp1:sha256:42821e4f3a6ed1a0a7b459f12effd7167911e1a443be86efdddef0317e8134e3",
+     "gp1:sha256:766b471d790a8c9a5fb9b538de1c36e6395b51be40a7668386878146186f6cdc"
+    ],
+    "held": [],
+    "quarantined_keys": [],
+    "resends": 2,
+    "events": []
+   }
+  },
+  {
+   "name": "prev-mismatch",
+   "op": "chain",
+   "input": {
+    "packets": [
+     "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"statement\":\"Step 0.\",\"title\":\"D0\"},\"chain\":{\"prev\":null,\"seq\":0},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:766b471d790a8c9a5fb9b538de1c36e6395b51be40a7668386878146186f6cdc\",\"issued_at\":\"2026-03-01T12:00:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"r4XBVlxVEEmts6J33w__hV_3rxWsZYymJ5mgWHilVhO8tpGULCtiOUWnjaHkA6TyA-vCVmpgzAk3ODm0XNWZCg\"}}",
+     "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"statement\":\"Step 1.\",\"title\":\"D1\"},\"chain\":{\"prev\":\"gp1:sha256:766b471d790a8c9a5fb9b538de1c36e6395b51be40a7668386878146186f6cdc\",\"seq\":1},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:42821e4f3a6ed1a0a7b459f12effd7167911e1a443be86efdddef0317e8134e3\",\"issued_at\":\"2026-03-01T12:01:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"sqyxhgCnB70qpjSPoYIkWFyT4Vd6KYYTNN9E5qRtzNv-BClteRB1_DubKbwI7lYIc_o7RY14W278KNq2A0XyDA\"}}",
+     "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"statement\":\"Points at genesis.\",\"title\":\"D2-bad\"},\"chain\":{\"prev\":\"gp1:sha256:766b471d790a8c9a5fb9b538de1c36e6395b51be40a7668386878146186f6cdc\",\"seq\":2},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:c6511bbdd19c04167c8531ef09140e95d0c97503e2abea1be28c4b15ef4004d0\",\"issued_at\":\"2026-03-01T12:08:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"1iqDvKuAHlf5f6qFgowoUAjqjlTprlCr0_47N7xPflYBCfAgUIuZVPORHmbeUvcSH6CfQCHtM3B-GpC7JDoxDA\"}}",
+     "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"statement\":\"Step 3.\",\"title\":\"D3\"},\"chain\":{\"prev\":\"gp1:sha256:0cbb2f0240a5786b6c86bf1073f0e043ba62742246efc043293bbed67d1a9c78\",\"seq\":3},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:c0e87d4f90a3f16ede85b402ebd9dee48fc6fde2b1afc6b4610ecb18b85e7f75\",\"issued_at\":\"2026-03-01T12:03:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"x6HNyQ_J_3L9UK3OwcE3l_D2F07QJeQ6Wa_Lwe8betwXtOvtm9OG7imgmV8lVhR9uvT0HNYSxV1RXxtIc-USCQ\"}}"
+    ]
+   },
+   "expect": {
+    "applied": [
+     "gp1:sha256:42821e4f3a6ed1a0a7b459f12effd7167911e1a443be86efdddef0317e8134e3",
+     "gp1:sha256:766b471d790a8c9a5fb9b538de1c36e6395b51be40a7668386878146186f6cdc"
+    ],
+    "held": [
+     "gp1:sha256:c0e87d4f90a3f16ede85b402ebd9dee48fc6fde2b1afc6b4610ecb18b85e7f75",
+     "gp1:sha256:c6511bbdd19c04167c8531ef09140e95d0c97503e2abea1be28c4b15ef4004d0"
+    ],
+    "quarantined_keys": [],
+    "resends": 0,
+    "events": [
+     {
+      "code": "E_CHAIN_PREV_MISMATCH",
+      "key": "ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g",
+      "grove": "example-grove",
+      "seq": 2
+     }
+    ]
+   }
+  },
+  {
+   "name": "independent-chain-per-grove",
+   "op": "chain",
+   "input": {
+    "packets": [
+     "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"statement\":\"Step 0.\",\"title\":\"D0\"},\"chain\":{\"prev\":null,\"seq\":0},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:766b471d790a8c9a5fb9b538de1c36e6395b51be40a7668386878146186f6cdc\",\"issued_at\":\"2026-03-01T12:00:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"r4XBVlxVEEmts6J33w__hV_3rxWsZYymJ5mgWHilVhO8tpGULCtiOUWnjaHkA6TyA-vCVmpgzAk3ODm0XNWZCg\"}}",
+     "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"statement\":\"Step 1.\",\"title\":\"D1\"},\"chain\":{\"prev\":\"gp1:sha256:766b471d790a8c9a5fb9b538de1c36e6395b51be40a7668386878146186f6cdc\",\"seq\":1},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:42821e4f3a6ed1a0a7b459f12effd7167911e1a443be86efdddef0317e8134e3\",\"issued_at\":\"2026-03-01T12:01:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"sqyxhgCnB70qpjSPoYIkWFyT4Vd6KYYTNN9E5qRtzNv-BClteRB1_DubKbwI7lYIc_o7RY14W278KNq2A0XyDA\"}}",
+     "{\"audience\":{\"grove\":\"other-grove\",\"ring\":0},\"body\":{\"statement\":\"Other grove 0.\",\"title\":\"O0\"},\"chain\":{\"prev\":null,\"seq\":0},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:44182ec74f1e7ae7c31ec805216843d21876201104d082c134c01f4eed0534ca\",\"issued_at\":\"2026-03-01T12:04:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"qfh7I5IwZ0_Oz9tjV__fyqz0WR4j91VUOuvwBKhOtG0MtCIcDZhtX2heFUJnOTjOREptgzla2umDEfnVnCGVDw\"}}",
+     "{\"audience\":{\"grove\":\"other-grove\",\"ring\":0},\"body\":{\"statement\":\"Other grove 1.\",\"title\":\"O1\"},\"chain\":{\"prev\":\"gp1:sha256:44182ec74f1e7ae7c31ec805216843d21876201104d082c134c01f4eed0534ca\",\"seq\":1},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:5ad0e1efe1ed91a1449680bd38b92f446dc758917a88516ccb2c52609a7994de\",\"issued_at\":\"2026-03-01T12:05:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"zl9COML4zsTndh9ScndjkBC3O4eK3vMUPAcwE5tyUEHNATl6FVJGmttV3ioOIyOaX3ZXW7X0u0iTpstpRr2sDA\"}}"
+    ]
+   },
+   "expect": {
+    "applied": [
+     "gp1:sha256:42821e4f3a6ed1a0a7b459f12effd7167911e1a443be86efdddef0317e8134e3",
+     "gp1:sha256:44182ec74f1e7ae7c31ec805216843d21876201104d082c134c01f4eed0534ca",
+     "gp1:sha256:5ad0e1efe1ed91a1449680bd38b92f446dc758917a88516ccb2c52609a7994de",
+     "gp1:sha256:766b471d790a8c9a5fb9b538de1c36e6395b51be40a7668386878146186f6cdc"
+    ],
+    "held": [],
+    "quarantined_keys": [],
+    "resends": 0,
+    "events": []
+   }
+  },
+  {
+   "name": "fork-in-one-grove-quarantines-key-everywhere",
+   "op": "chain",
+   "input": {
+    "packets": [
+     "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"statement\":\"Step 0.\",\"title\":\"D0\"},\"chain\":{\"prev\":null,\"seq\":0},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:766b471d790a8c9a5fb9b538de1c36e6395b51be40a7668386878146186f6cdc\",\"issued_at\":\"2026-03-01T12:00:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"r4XBVlxVEEmts6J33w__hV_3rxWsZYymJ5mgWHilVhO8tpGULCtiOUWnjaHkA6TyA-vCVmpgzAk3ODm0XNWZCg\"}}",
+     "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"statement\":\"Step 1.\",\"title\":\"D1\"},\"chain\":{\"prev\":\"gp1:sha256:766b471d790a8c9a5fb9b538de1c36e6395b51be40a7668386878146186f6cdc\",\"seq\":1},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:42821e4f3a6ed1a0a7b459f12effd7167911e1a443be86efdddef0317e8134e3\",\"issued_at\":\"2026-03-01T12:01:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"sqyxhgCnB70qpjSPoYIkWFyT4Vd6KYYTNN9E5qRtzNv-BClteRB1_DubKbwI7lYIc_o7RY14W278KNq2A0XyDA\"}}",
+     "{\"audience\":{\"grove\":\"example-grove\",\"ring\":0},\"body\":{\"statement\":\"Divergent history.\",\"title\":\"D1-fork\"},\"chain\":{\"prev\":\"gp1:sha256:766b471d790a8c9a5fb9b538de1c36e6395b51be40a7668386878146186f6cdc\",\"seq\":1},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:ebbd9482ee2b89a5ce635b27703d1ac5612aadebe2b13cde90c3dd260c2bf6a6\",\"issued_at\":\"2026-03-01T12:08:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"qUXdeDhSFkdkkyrvWv0KHvdq7bIZ0OwPOMtKiqO5frVVR4KWmy0_U_Tdrw4E-VGgscEXTysdI-yuTQXfEVEVBQ\"}}",
+     "{\"audience\":{\"grove\":\"other-grove\",\"ring\":0},\"body\":{\"statement\":\"Other grove 0.\",\"title\":\"O0\"},\"chain\":{\"prev\":null,\"seq\":0},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:44182ec74f1e7ae7c31ec805216843d21876201104d082c134c01f4eed0534ca\",\"issued_at\":\"2026-03-01T12:04:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"qfh7I5IwZ0_Oz9tjV__fyqz0WR4j91VUOuvwBKhOtG0MtCIcDZhtX2heFUJnOTjOREptgzla2umDEfnVnCGVDw\"}}",
+     "{\"audience\":{\"grove\":\"other-grove\",\"ring\":0},\"body\":{\"statement\":\"Other grove 1.\",\"title\":\"O1\"},\"chain\":{\"prev\":\"gp1:sha256:44182ec74f1e7ae7c31ec805216843d21876201104d082c134c01f4eed0534ca\",\"seq\":1},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:5ad0e1efe1ed91a1449680bd38b92f446dc758917a88516ccb2c52609a7994de\",\"issued_at\":\"2026-03-01T12:05:00Z\",\"issuer\":{\"key\":\"ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g\",\"role\":\"steward\"},\"kind\":\"decision\",\"provenance\":{\"ai_assist\":false,\"authored_by\":\"human\",\"gate\":\"none\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"zl9COML4zsTndh9ScndjkBC3O4eK3vMUPAcwE5tyUEHNATl6FVJGmttV3ioOIyOaX3ZXW7X0u0iTpstpRr2sDA\"}}"
+    ]
+   },
+   "expect": {
+    "applied": [],
+    "held": [],
+    "quarantined_keys": [
+     "ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g"
+    ],
+    "resends": 0,
+    "events": [
+     {
+      "code": "E_CHAIN_FORK",
+      "key": "ed25519:muat9Cf82iqjsduyPQ-fv98h5-lJYQmTkSA4oz3Tp7g",
+      "grove": "example-grove",
+      "seq": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "empty",
+   "op": "chain",
+   "input": {
+    "packets": []
+   },
+   "expect": {
+    "applied": [],
+    "held": [],
+    "quarantined_keys": [],
+    "resends": 0,
+    "events": []
+   }
+  }
+ ]
+}

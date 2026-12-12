@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""Cross-platform, zero-dependency verification runner for The Forest.
+
+Verifies vector-set SHA-256 hashes against CONFORMANCE-HASHES.md and runs
+every shipped conformance suite using only Python 3.9+ stdlib and Node 18+.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+
+
+def run_step(label: str, cmd: list[str], cwd: Path) -> None:
+    print(f"\n=== {label} ===")
+    print(f"cwd: {cwd.relative_to(ROOT) if cwd != ROOT else '.'}")
+    print(f"cmd: {' '.join(cmd)}")
+    proc = subprocess.run(cmd, cwd=str(cwd))
+    if proc.returncode != 0:
+        raise SystemExit(f"FAILED ({proc.returncode}): {label}")
+
+
+def verify_conformance_hashes() -> None:
+    print("\n=== Verify CONFORMANCE-HASHES.md ===")
+    hashes_doc = (ROOT / "CONFORMANCE-HASHES.md").read_text(encoding="utf-8")
+    expected_sets = dict(
+        re.findall(r"\|\s*`(v[0-9a-zA-Z._-]+)`\s*\|[^|]+\|\s*\d+\s*\|\s*`sha256:([0-9a-f]{64})`\s*\|", hashes_doc)
+    )
+    if not expected_sets:
+        raise SystemExit("FAILED: no vector-set hashes parsed from CONFORMANCE-HASHES.md")
+
+    for ver, expected_set_digest in sorted(expected_sets.items()):
+        vec_dir = ROOT / "conformance" / ver / "vectors"
+        if not vec_dir.is_dir():
+            raise SystemExit(f"FAILED: missing vector directory for {ver}: {vec_dir}")
+        entries = []
+        for p in sorted(vec_dir.glob("*.json")):
+            entries.append((p.name, hashlib.sha256(p.read_bytes()).hexdigest()))
+        manifest = "".join(f"{d}  {n}\n" for n, d in entries).encode("utf-8")
+        actual_set_digest = hashlib.sha256(manifest).hexdigest()
+        if actual_set_digest != expected_set_digest:
+            raise SystemExit(
+                f"FAILED: {ver} vector-set hash mismatch!\n"
+                f"  expected: sha256:{expected_set_digest}\n"
+                f"  actual:   sha256:{actual_set_digest}"
+            )
+        print(f"OK: {ver} ({len(entries)} files) sha256:{actual_set_digest}")
+
+
+def main() -> int:
+    py = sys.executable
+    node = shutil.which("node")
+    if not node:
+        raise SystemExit("ERROR: `node` (18+) not found on PATH. Required for JS conformance checks.")
+
+    print(f"Python: {sys.version.split()[0]} ({py})")
+    node_ver = subprocess.check_output([node, "--version"], text=True).strip()
+    print(f"Node:   {node_ver} ({node})")
+
+    # 0. Verify canonical vector-set SHA-256 hashes
+    verify_conformance_hashes()
+
+    # 1. Conformance v1.0 (Python + Node + cross-check)
+    v10_dir = ROOT / "conformance" / "v1.0"
+    run_step("conformance v1.0 (Python)", [py, "python/run_vectors.py"], v10_dir)
+    run_step("conformance v1.0 (Node)", [node, "js/run_vectors.mjs"], v10_dir)
+    run_step("conformance v1.0 (cross-check)", [py, "cross_check.py"], v10_dir)
+
+    # 2. Conformance v1.1 delta (Python + Node + cross-check)
+    v11_dir = ROOT / "conformance" / "v1.1"
+    run_step("conformance v1.1 delta (Python)", [py, "python/run_delta.py"], v11_dir)
+    run_step("conformance v1.1 delta (Node)", [node, "js/run_delta.mjs"], v11_dir)
+    run_step("conformance v1.1 delta (cross-check)", [py, "cross_check_delta.py"], v11_dir)
+
+    # 3. Optional v1.2 slot (auto-runs once added)
+    v12_dir = ROOT / "conformance" / "v1.2"
+    if v12_dir.is_dir() and (v12_dir / "cross_check_v12.py").is_file():
+        run_step("conformance v1.2 (cross-check)", [py, "cross_check_v12.py"], v12_dir)
+
+    print("\n======================================")
+    print("ALL THE FOREST CONFORMANCE CHECKS OK")
+    print("======================================")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

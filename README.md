@@ -1,0 +1,112 @@
+# The Forest
+
+**The Forest is an open wire specification and test suite, not a runnable team app.** It defines a signed, selectively redactable JSON packet format (`RFC-0001: grove-packet.v1`) for moving notes and claims from one person's device into a team's records, with a human reviewing each crossing.
+
+*Nurture your garden (personal). Tend your grove (team). Steward the forest (public) — on Common Ground.*
+
+**Common Ground** is the umbrella project:
+* **The Garden (personal)** — The runnable offline personal app, in the companion [`the-garden`](https://github.com/common-ground-open/the-garden) repository (`the-garden.html`). **If you want to try something in your browser right now, start there.**
+* **A Grove (team)** — Any private team system that accepts and verifies `grove-packet.v1` packets inside an organization's own walls, leaving existing tools (**the Hands**) in charge of real records. **There is no turnkey Grove app yet**—a team that wants one today builds or adapts its own system against `RFC-0001`.
+* **The Forest (public)** — This repository. The public-domain wire spec (`CC0-1.0`), patent non-assert (`PATENTS.md`), test vectors (`CC0-1.0`), and zero-dependency Python/Node conformance runners (`Apache-2.0`).
+
+Three plain rules guide conforming implementations:
+
+1. **Private context stays local.** A Garden does not silently sync raw notes or drafts to a team.
+2. **Counts and checks are plain code.** Same input, same output, zero model calls; external systems of record are never silently overwritten.
+3. **Accountability lands on a person.** Every packet is signed by an enrolled member's device key; AI is optional and read-only.
+
+### What This Does Not Do
+
+* **It cannot prove a human pressed Approve.** A signature proves which enrolled key signed, nothing more. If someone wires an AI agent to click Approve in their Garden, the packet bytes look identical. What the protocol guarantees is that every signature traces back to one enrolled person—so *"the AI did it"* is never an excuse. *"Humans sign, AI drafts"* is an app-level commitment verified by inspecting code, not something the wire format can detect.
+* **There is no Grove app yet.** This repo is the packet spec and its conformance suite. `the-garden` is the only runnable app today.
+* **It is not frozen yet.** `RFC-0001` is Draft 0.2 until two independent implementations pass the full vector suite and one private Grove pilot replays cleanly.
+* **Image redaction is manual.** Export guards check text fields only. Text inside screenshots is protected only if you paint over it in your Garden.
+
+Read [`MANIFESTO.md`](MANIFESTO.md) for the short rationale and [`GOVERNANCE.md`](GOVERNANCE.md) for the anti-capture charter.
+
+---
+
+## Versions & What to Target
+
+| Label | Meaning |
+|---|---|
+| `Draft 0.2` | Current specification document ([`spec/RFC-0001-grove-packet-v1.md`](spec/RFC-0001-grove-packet-v1.md)), defining one wire format: `grove-packet.v1`. |
+| `conformance/v1.0` | Core `grove-packet.v1` test vectors (`406` cases) + Python/Node runners (`165` cross-checks). |
+| `conformance/v1.1` | Draft 0.2 delta pack (`344` cases, `127` cross-checks) **extending** `v1.0` with Keeper-enrolled roles, NUL-framed match-key epochs, and cross-OS CLI byte parity. |
+
+New implementations should pass **both** `v1.0` and `v1.1`. Exact SHA-256 hashes for both vector sets live in [`CONFORMANCE-HASHES.md`](CONFORMANCE-HASHES.md).
+
+---
+
+## How One Person Can Help
+
+You do not need to be a cryptographer to help—open standards improve when real people test them against real work.
+
+1. **Try the personal app (5 minutes, no coding):**
+   Open `the-garden.html` in the companion [`the-garden`](https://github.com/common-ground-open/the-garden) repository and walk through the sample board. Open an Issue or [Discussion](https://github.com/common-ground-open/the-forest/discussions) for anything confusing or clunky.
+2. **Pressure-test the docs (15 minutes):**
+   Read [`MANIFESTO.md`](MANIFESTO.md) or [`spec/RFC-0001-grove-packet-v1.md`](spec/RFC-0001-grove-packet-v1.md). Flag jargon, missing edge cases, or real-world questions about how this fits your team or community.
+3. **Run the suite or build a verifier (developers & security reviewers):**
+   Run `verify.py` below, try to break a rule, or write an independent implementation in Rust, Go, Zig, Swift, or C# toward the permanent `v1.0` freeze (see [`CONTRIBUTING.md`](CONTRIBUTING.md)).
+
+---
+
+## Run the Test Suite
+
+No packages to install. Requires Python 3.9+ and Node 18+ (CI tests on Python 3.12 and Node 22 across Linux, macOS, and Windows).
+
+```sh
+python3 verify.py          # Linux / macOS
+py -3 verify.py            # Windows
+```
+
+`verify.py` checks vector-set SHA-256 hashes against [`CONFORMANCE-HASHES.md`](CONFORMANCE-HASHES.md), runs all `406` (`v1.0`) and `344` (`v1.1`) test vectors through both the Python and Node runners, and runs `165` + `127` cross-checks proving the two runtimes emit identical bytes. *(Note: the Python and Node runners were written together—they prove cross-runtime parity, not independent authorship.)*
+
+---
+
+## Architecture at a Glance
+
+```text
+  PERSONAL (Garden)                 TEAM (Private Grove)                EXISTING TOOLS (Hands)
+  [shipped in the-garden]           [specified, not shipped]            [your current systems]
+  ┌─────────────────────┐           ┌─────────────────────┐             ┌─────────────────────┐
+  │     THE GARDEN      │  Export   │    A PRIVATE GROVE  │   Human     │  Systems of record  │
+  │  Local notes &      │──Gate───▶ │  Plain-code checks  │──consent──▶ │  (never silently    │
+  │  burn-in redaction  │ (signed)  │  Audit log & lenses │             │   overwritten)      │
+  └─────────────────────┘           └─────────────────────┘             └─────────────────────┘
+                                               │
+                                        read-only input
+                                               ▼
+                                    ┌─────────────────────┐
+                                    │   AI (OPTIONAL)     │
+                                    │  No keys, no writes │
+                                    └─────────────────────┘
+```
+
+---
+
+## Repository Map
+
+| Path | What it is | License |
+|---|---|---|
+| [`MANIFESTO.md`](MANIFESTO.md) | Plain-English rationale for Garden, Grove, Forest, and Hands | CC0-1.0 |
+| [`GOVERNANCE.md`](GOVERNANCE.md) | Anti-capture charter: role-based conformance, No-CLA, freeze rule, continuity | CC0-1.0 |
+| [`PATENTS.md`](PATENTS.md) | Irrevocable patent non-assert covering implementations of `RFC-0001` | CC0-1.0 |
+| [`CONFORMANCE-HASHES.md`](CONFORMANCE-HASHES.md) | Canonical SHA-256 hashes of every vector file and vector set | CC0-1.0 |
+| [`spec/RFC-0001-grove-packet-v1.md`](spec/RFC-0001-grove-packet-v1.md) | `RFC-0001: grove-packet.v1` Draft 0.2 (Pre-Freeze Candidate) | CC0-1.0 |
+| [`conformance/v1.0/`](conformance/v1.0/) & [`v1.1/`](conformance/v1.1/) | Test vectors (`CC0-1.0`) and Python/Node runners (`Apache-2.0`) | CC0-1.0 / Apache-2.0 |
+| [`SECURITY.md`](SECURITY.md) & [`CONTRIBUTING.md`](CONTRIBUTING.md) | Threat boundaries, Ed25519 policy, DCO, and how to contribute | CC0-1.0 |
+| [`verify.py`](verify.py) | Cross-platform verification script | Apache-2.0 |
+
+---
+
+## FAQ
+
+* **Is this an Active Directory forest?** No. **The Forest** has no central root, no shared tenant, and no central directory. It is an open wire format connecting independent Gardens and independent Groves.
+
+## Licensing
+
+* **Specs, test vectors, and docs:** [`CC0-1.0`](LICENSE-SPEC) (no copyright restrictions) plus the patent non-assertion promise in [`PATENTS.md`](PATENTS.md).
+* **Reference runners and scripts:** [`Apache-2.0`](LICENSE-CODE).
+
+All sample names, domains (`example.invalid`), IPs (`TEST-NET`), and test keys are synthetic. Never reuse test keys in production.

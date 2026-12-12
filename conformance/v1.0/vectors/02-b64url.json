@@ -1,0 +1,147 @@
+{
+ "suite": "02-b64url",
+ "protocol": "grove-packet.v1",
+ "license": "CC0-1.0",
+ "cases": [
+  {
+   "name": "empty",
+   "op": "b64",
+   "input": {
+    "text": ""
+   },
+   "expect": {
+    "hex": ""
+   }
+  },
+  {
+   "name": "one-byte",
+   "op": "b64",
+   "input": {
+    "text": "AQ"
+   },
+   "expect": {
+    "hex": "01"
+   }
+  },
+  {
+   "name": "two-bytes",
+   "op": "b64",
+   "input": {
+    "text": "AQI"
+   },
+   "expect": {
+    "hex": "0102"
+   }
+  },
+  {
+   "name": "three-bytes",
+   "op": "b64",
+   "input": {
+    "text": "AQID"
+   },
+   "expect": {
+    "hex": "010203"
+   }
+  },
+  {
+   "name": "url-alphabet",
+   "op": "b64",
+   "input": {
+    "text": "-_-_"
+   },
+   "expect": {
+    "hex": "fbffbf"
+   }
+  },
+  {
+   "name": "zero-bits-ok",
+   "op": "b64",
+   "input": {
+    "text": "AA"
+   },
+   "expect": {
+    "hex": "00"
+   }
+  },
+  {
+   "name": "padding",
+   "op": "b64",
+   "input": {
+    "text": "AQ=="
+   },
+   "expect": {
+    "error": "E_B64"
+   }
+  },
+  {
+   "name": "trailing-bits-1",
+   "op": "b64",
+   "input": {
+    "text": "AR"
+   },
+   "expect": {
+    "error": "E_B64"
+   }
+  },
+  {
+   "name": "trailing-bits-2",
+   "op": "b64",
+   "input": {
+    "text": "AQJ"
+   },
+   "expect": {
+    "error": "E_B64"
+   }
+  },
+  {
+   "name": "len-mod-4-is-1",
+   "op": "b64",
+   "input": {
+    "text": "AQIDB"
+   },
+   "expect": {
+    "error": "E_B64"
+   }
+  },
+  {
+   "name": "std-alphabet-plus",
+   "op": "b64",
+   "input": {
+    "text": "AQ+/"
+   },
+   "expect": {
+    "error": "E_B64"
+   }
+  },
+  {
+   "name": "whitespace",
+   "op": "b64",
+   "input": {
+    "text": " AQ"
+   },
+   "expect": {
+    "error": "E_B64"
+   }
+  },
+  {
+   "name": "newline",
+   "op": "b64",
+   "input": {
+    "text": "AQ\n"
+   },
+   "expect": {
+    "error": "E_B64"
+   }
+  },
+  {
+   "name": "non-ascii",
+   "op": "b64",
+   "input": {
+    "text": "AQ\u00e9"
+   },
+   "expect": {
+    "error": "E_B64"
+   }
+  }
+ ]
+}

@@ -1,0 +1,1037 @@
+{
+ "suite": "grove-packet.v1.1 conformance delta",
+ "file": "14-cli-portability",
+ "spec": "RFC-0001 Draft 0.2 sections 4, 5, 9.3",
+ "dash_match_key": "-BM30Ww0ZrJxZSiduwW67MB7Hse3T6amf3EHldpzEIo",
+ "dash_seed_b64url": "-OyYiBBkgkdwE2dpVvzG3JwOhmcdNqDZRrCTRQjqx3U",
+ "dash_pub_b64url": "-Q7eoYS9qNWdMCyRh4KH63Yul3YfL1HvwR15cVUIrCM",
+ "argv_rule": "Implementations MUST accept --flag=value. The two-token form '--flag -VALUE' is not required to work and MUST NOT be used by tooling for base64url values.",
+ "cli_cases": [
+  {
+   "name": "tag-dash-key",
+   "note": "match key starts with -BM30; must be passed as --key=VALUE",
+   "argv": [
+    "tag",
+    "--key=-BM30Ww0ZrJxZSiduwW67MB7Hse3T6amf3EHldpzEIo",
+    "--path=/body/value"
+   ],
+   "stdin_hex": "22752d3031393322",
+   "expect_exit": 0,
+   "expect_stdout_hex": "6f4a324a55726a6c424932306d325a6743747a4454776a7675684e735f4e695637565539706d6d735352450a",
+   "expect_stdout_utf8": "oJ2JUrjlBI20m2ZgCtzDTwjvuhNs_NiV7VU9pmmsSRE\n"
+  },
+  {
+   "name": "tag-unicode-path",
+   "note": "",
+   "argv": [
+    "tag",
+    "--key=-BM30Ww0ZrJxZSiduwW67MB7Hse3T6amf3EHldpzEIo",
+    "--path=/body/caf\u00e9/\ud83c\udf33"
+   ],
+   "stdin_hex": "7b226e223a2278c28579227d",
+   "expect_exit": 0,
+   "expect_stdout_hex": "6f4454304d645642595f6e4c77684d723653336541734b305379574b6a466a577162796475493963306c590a",
+   "expect_stdout_utf8": "oDT0MdVBY_nLwhMr6S3eAsK0SyWKjFjWqbyduI9c0lY\n"
+  },
+  {
+   "name": "tag-nul-path-escape",
+   "note": "",
+   "argv": [
+    "tag",
+    "--key=-BM30Ww0ZrJxZSiduwW67MB7Hse3T6amf3EHldpzEIo",
+    "--path=/body/a~1b"
+   ],
+   "stdin_hex": "3132",
+   "expect_exit": 0,
+   "expect_stdout_hex": "637331476371522d74725f39617969444b6435425f5a4d654b71736478726c4e4b4e4f56694f57515270510a",
+   "expect_stdout_utf8": "cs1GcqR-tr_9ayiDKd5B_ZMeKqsdxrlNKNOViOWQRpQ\n"
+  },
+  {
+   "name": "sign-dash-seed",
+   "note": "seed starts with '-'",
+   "argv": [
+    "sign",
+    "--seed=-OyYiBBkgkdwE2dpVvzG3JwOhmcdNqDZRrCTRQjqx3U"
+   ],
+   "stdin_hex": "7b2261756469656e6365223a7b2265706f6368223a2265702d30303031222c2267726f7665223a2267726f76653a7368613235363a32623133343039386531346138613437666531613937343836333330643938353766376138643362366663366438356664303934326564313937643736663930222c2272696e67223a317d2c22626f6479223a7b2263686f73656e223a2261222c22646563696465645f6174223a22323032362d31322d31325431353a30313a30305a222c226e6f7465223a22636166c3a920c2b720e697a5e69cac20c2b7207461625c7468657265222c226f7074696f6e73223a7b2261223a22796573e280a8286c696e652073657029222c2262223a226e6fc285284e454c29222c2263223a226465666572e280ae28726c6f29227d2c227175657374696f6e223a2252656e616d65206c6162656c20e2809c4173736574e2809d20e2869220e2809c446576696365e2809d3f20f09f8cb3227d2c22636861696e223a7b2270726576223a6e756c6c2c22736571223a307d2c226770223a2267726f76652d7061636b65742e7631222c226973737565645f6174223a22323032362d31322d31325431353a30313a30305a222c22697373756572223a7b7d2c226b696e64223a226465636973696f6e222c2270726f76656e616e6365223a7b22617574686f7265645f6279223a2268756d616e227d7d",
+   "expect_exit": 0,
+   "expect_stdout_hex": "7b2261756469656e6365223a7b2265706f6368223a2265702d30303031222c2267726f7665223a2267726f76653a7368613235363a32623133343039386531346138613437666531613937343836333330643938353766376138643362366663366438356664303934326564313937643736663930222c2272696e67223a317d2c22626f6479223a7b2263686f73656e223a2261222c22646563696465645f6174223a22323032362d31322d31325431353a30313a30305a222c226e6f7465223a22636166c3a920c2b720e697a5e69cac20c2b7207461625c7468657265222c226f7074696f6e73223a7b2261223a22796573e280a8286c696e652073657029222c2262223a226e6fc285284e454c29222c2263223a226465666572e280ae28726c6f29227d2c227175657374696f6e223a2252656e616d65206c6162656c20e2809c4173736574e2809d20e2869220e2809c446576696365e2809d3f20f09f8cb3227d2c22636861696e223a7b2270726576223a6e756c6c2c22736571223a307d2c226770223a2267726f76652d7061636b65742e7631222c226964223a226770313a7368613235363a35306532623762313762336631373431633565363930313162306434613064666531383666663837366666653738666333303630653364366236363232343163222c226973737565645f6174223a22323032362d31322d31325431353a30313a30305a222c22697373756572223a7b226b6579223a22656432353531393a2d5137656f595339714e57644d43795268344b48363359756c3359664c314876775231356356554972434d227d2c226b696e64223a226465636973696f6e222c2270726f76656e616e6365223a7b22617574686f7265645f6279223a2268756d616e227d2c22736967223a7b22616c67223a2245643235353139222c2276616c7565223a222d3442736b695a36423635414b6e39765a43676d6a4e77416c4a4c78314d6443724675427550677158504b7a37303674394f57373532356e4148496936634f5239434d7233477a336d494b5478717562466149394451227d7d0a",
+   "expect_stdout_utf8": "{\"audience\":{\"epoch\":\"ep-0001\",\"grove\":\"grove:sha256:2b134098e14a8a47fe1a97486330d9857f7a8d3b6fc6d85fd0942ed197d76f90\",\"ring\":1},\"body\":{\"chosen\":\"a\",\"decided_at\":\"2026-12-12T15:01:00Z\",\"note\":\"caf\u00e9 \u00b7 \u65e5\u672c \u00b7 tab\\there\",\"options\":{\"a\":\"yes\u2028(line sep)\",\"b\":\"no\u0085(NEL)\",\"c\":\"defer\u202e(rlo)\"},\"question\":\"Rename label \u201cAsset\u201d \u2192 \u201cDevice\u201d? \ud83c\udf33\"},\"chain\":{\"prev\":null,\"seq\":0},\"gp\":\"grove-packet.v1\",\"id\":\"gp1:sha256:50e2b7b17b3f1741c5e69011b0d4a0dfe186ff876ffe78fc3060e3d6b662241c\",\"issued_at\":\"2026-12-12T15:01:00Z\",\"issuer\":{\"key\":\"ed25519:-Q7eoYS9qNWdMCyRh4KH63Yul3YfL1HvwR15cVUIrCM\"},\"kind\":\"decision\",\"provenance\":{\"authored_by\":\"human\"},\"sig\":{\"alg\":\"Ed25519\",\"value\":\"-4BskiZ6B65AKn9vZCgmjNwAlJLx1MdCrFuBuPgqXPKz706t9OW7525nAHIi6cOR9CMr3Gz3mIKTxqubFaI9DQ\"}}\n"
+  },
+  {
+   "name": "verify-dash-pub",
+   "note": "public key starts with '-'",
+   "argv": [
+    "verify",
+    "--pub=-Q7eoYS9qNWdMCyRh4KH63Yul3YfL1HvwR15cVUIrCM"
+   ],
+   "stdin_hex": "7b2261756469656e6365223a7b2265706f6368223a2265702d30303031222c2267726f7665223a2267726f76653a7368613235363a32623133343039386531346138613437666531613937343836333330643938353766376138643362366663366438356664303934326564313937643736663930222c2272696e67223a317d2c22626f6479223a7b2263686f73656e223a2261222c22646563696465645f6174223a22323032362d31322d31325431353a30313a30305a222c226e6f7465223a22636166c3a920c2b720e697a5e69cac20c2b7207461625c7468657265222c226f7074696f6e73223a7b2261223a22796573e280a8286c696e652073657029222c2262223a226e6fc285284e454c29222c2263223a226465666572e280ae28726c6f29227d2c227175657374696f6e223a2252656e616d65206c6162656c20e2809c4173736574e2809d20e2869220e2809c446576696365e2809d3f20f09f8cb3227d2c22636861696e223a7b2270726576223a6e756c6c2c22736571223a307d2c226770223a2267726f76652d7061636b65742e7631222c226964223a226770313a7368613235363a35306532623762313762336631373431633565363930313162306434613064666531383666663837366666653738666333303630653364366236363232343163222c226973737565645f6174223a22323032362d31322d31325431353a30313a30305a222c22697373756572223a7b226b6579223a22656432353531393a2d5137656f595339714e57644d43795268344b48363359756c3359664c314876775231356356554972434d227d2c226b696e64223a226465636973696f6e222c2270726f76656e616e6365223a7b22617574686f7265645f6279223a2268756d616e227d2c22736967223a7b22616c67223a2245643235353139222c2276616c7565223a222d3442736b695a36423635414b6e39765a43676d6a4e77416c4a4c78314d6443724675427550677158504b7a37303674394f57373532356e4148496936634f5239434d7233477a336d494b5478717562466149394451227d7d",
+   "expect_exit": 0,
+   "expect_stdout_hex": "6f6b206770313a7368613235363a353065326237623137623366313734316335653639303131623064346130646665313836666638373666666537386663333036306533643662363632323431630a",
+   "expect_stdout_utf8": "ok gp1:sha256:50e2b7b17b3f1741c5e69011b0d4a0dfe186ff876ffe78fc3060e3d6b662241c\n"
+  },
+  {
+   "name": "verify-tampered",
+   "note": "",
+   "argv": [
+    "verify",
+    "--pub=-Q7eoYS9qNWdMCyRh4KH63Yul3YfL1HvwR15cVUIrCM"
+   ],
+   "stdin_hex": "7b2261756469656e6365223a7b2265706f6368223a2265702d30303031222c2267726f7665223a2267726f76653a7368613235363a32623133343039386531346138613437666531613937343836333330643938353766376138643362366663366438356664303934326564313937643736663930222c2272696e67223a317d2c22626f6479223a7b2263686f73656e223a2262222c22646563696465645f6174223a22323032362d31322d31325431353a30313a30305a222c226e6f7465223a22636166c3a920c2b720e697a5e69cac20c2b7207461625c7468657265222c226f7074696f6e73223a7b2261223a22796573e280a8286c696e652073657029222c2262223a226e6fc285284e454c29222c2263223a226465666572e280ae28726c6f29227d2c227175657374696f6e223a2252656e616d65206c6162656c20e2809c4173736574e2809d20e2869220e2809c446576696365e2809d3f20f09f8cb3227d2c22636861696e223a7b2270726576223a6e756c6c2c22736571223a307d2c226770223a2267726f76652d7061636b65742e7631222c226964223a226770313a7368613235363a35306532623762313762336631373431633565363930313162306434613064666531383666663837366666653738666333303630653364366236363232343163222c226973737565645f6174223a22323032362d31322d31325431353a30313a30305a222c22697373756572223a7b226b6579223a22656432353531393a2d5137656f595339714e57644d43795268344b48363359756c3359664c314876775231356356554972434d227d2c226b696e64223a226465636973696f6e222c2270726f76656e616e6365223a7b22617574686f7265645f6279223a2268756d616e227d2c22736967223a7b22616c67223a2245643235353139222c2276616c7565223a222d3442736b695a36423635414b6e39765a43676d6a4e77416c4a4c78314d6443724675427550677158504b7a37303674394f57373532356e4148496936634f5239434d7233477a336d494b5478717562466149394451227d7d",
+   "expect_exit": 1,
+   "expect_stdout_hex": "455f49440a",
+   "expect_stdout_utf8": "E_ID\n"
+  },
+  {
+   "name": "verify-padded-pub",
+   "note": "padding is not canonical",
+   "argv": [
+    "verify",
+    "--pub=-Q7eoYS9qNWdMCyRh4KH63Yul3YfL1HvwR15cVUIrCM="
+   ],
+   "stdin_hex": "7b2261756469656e6365223a7b2265706f6368223a2265702d30303031222c2267726f7665223a2267726f76653a7368613235363a32623133343039386531346138613437666531613937343836333330643938353766376138643362366663366438356664303934326564313937643736663930222c2272696e67223a317d2c22626f6479223a7b2263686f73656e223a2261222c22646563696465645f6174223a22323032362d31322d31325431353a30313a30305a222c226e6f7465223a22636166c3a920c2b720e697a5e69cac20c2b7207461625c7468657265222c226f7074696f6e73223a7b2261223a22796573e280a8286c696e652073657029222c2262223a226e6fc285284e454c29222c2263223a226465666572e280ae28726c6f29227d2c227175657374696f6e223a2252656e616d65206c6162656c20e2809c4173736574e2809d20e2869220e2809c446576696365e2809d3f20f09f8cb3227d2c22636861696e223a7b2270726576223a6e756c6c2c22736571223a307d2c226770223a2267726f76652d7061636b65742e7631222c226964223a226770313a7368613235363a35306532623762313762336631373431633565363930313162306434613064666531383666663837366666653738666333303630653364366236363232343163222c226973737565645f6174223a22323032362d31322d31325431353a30313a30305a222c22697373756572223a7b226b6579223a22656432353531393a2d5137656f595339714e57644d43795268344b48363359756c3359664c314876775231356356554972434d227d2c226b696e64223a226465636973696f6e222c2270726f76656e616e6365223a7b22617574686f7265645f6279223a2268756d616e227d2c22736967223a7b22616c67223a2245643235353139222c2276616c7565223a222d3442736b695a36423635414b6e39765a43676d6a4e77416c4a4c78314d6443724675427550677158504b7a37303674394f57373532356e4148496936634f5239434d7233477a336d494b5478717562466149394451227d7d",
+   "expect_exit": 1,
+   "expect_stdout_hex": "455f4b45595f454e434f44494e470a",
+   "expect_stdout_utf8": "E_KEY_ENCODING\n"
+  },
+  {
+   "name": "id",
+   "note": "",
+   "argv": [
+    "id"
+   ],
+   "stdin_hex": "7b2261756469656e6365223a7b2265706f6368223a2265702d30303031222c2267726f7665223a2267726f76653a7368613235363a32623133343039386531346138613437666531613937343836333330643938353766376138643362366663366438356664303934326564313937643736663930222c2272696e67223a317d2c22626f6479223a7b2263686f73656e223a2261222c22646563696465645f6174223a22323032362d31322d31325431353a30313a30305a222c226e6f7465223a22636166c3a920c2b720e697a5e69cac20c2b7207461625c7468657265222c226f7074696f6e73223a7b2261223a22796573e280a8286c696e652073657029222c2262223a226e6fc285284e454c29222c2263223a226465666572e280ae28726c6f29227d2c227175657374696f6e223a2252656e616d65206c6162656c20e2809c4173736574e2809d20e2869220e2809c446576696365e2809d3f20f09f8cb3227d2c22636861696e223a7b2270726576223a6e756c6c2c22736571223a307d2c226770223a2267726f76652d7061636b65742e7631222c226964223a226770313a7368613235363a35306532623762313762336631373431633565363930313162306434613064666531383666663837366666653738666333303630653364366236363232343163222c226973737565645f6174223a22323032362d31322d31325431353a30313a30305a222c22697373756572223a7b226b6579223a22656432353531393a2d5137656f595339714e57644d43795268344b48363359756c3359664c314876775231356356554972434d227d2c226b696e64223a226465636973696f6e222c2270726f76656e616e6365223a7b22617574686f7265645f6279223a2268756d616e227d2c22736967223a7b22616c67223a2245643235353139222c2276616c7565223a222d3442736b695a36423635414b6e39765a43676d6a4e77416c4a4c78314d6443724675427550677158504b7a37303674394f57373532356e4148496936634f5239434d7233477a336d494b5478717562466149394451227d7d",
+   "expect_exit": 0,
+   "expect_stdout_hex": "6770313a7368613235363a353065326237623137623366313734316335653639303131623064346130646665313836666638373666666537386663333036306533643662363632323431630a",
+   "expect_stdout_utf8": "gp1:sha256:50e2b7b17b3f1741c5e69011b0d4a0dfe186ff876ffe78fc3060e3d6b662241c\n"
+  },
+  {
+   "name": "jcs-unicode-crlf",
+   "note": "CRLF input; emoji/ligature UTF-16 key order; NEL/LS/PS raw in JCS",
+   "argv": [
+    "jcs"
+   ],
+   "stdin_hex": "7b0d0a2022f09f9880223a2022656d6f6a69222c0d0a2022efac81223a20226c69676174757265206b6579222c0d0a202261223a20226e656cc285206c73e280a8207073e280a92064656c7f222c0d0a20226e223a205b312e302c202d302c2031652d372c20302e312c20312e35652d362c20393030373139393235343734303939315d0d0a7d0d0a",
+   "expect_exit": 0,
+   "expect_stdout_hex": "7b2261223a226e656cc285206c73e280a8207073e280a92064656c7f222c226e223a5b312c302c31652d372c302e312c302e303030303031352c393030373139393235343734303939315d2c22f09f9880223a22656d6f6a69222c22efac81223a226c69676174757265206b6579227d0a",
+   "expect_stdout_utf8": "{\"a\":\"nel\u0085 ls\u2028 ps\u2029 del\u007f\",\"n\":[1,0,1e-7,0.1,0.0000015,9007199254740991],\"\ud83d\ude00\":\"emoji\",\"\ufb01\":\"ligature key\"}\n"
+  },
+  {
+   "name": "render-unicode",
+   "note": "NEL, U+2028, U+202E escaped; LF only",
+   "argv": [
+    "render"
+   ],
+   "stdin_hex": "7b2261756469656e6365223a7b2265706f6368223a2265702d30303031222c2267726f7665223a2267726f76653a7368613235363a32623133343039386531346138613437666531613937343836333330643938353766376138643362366663366438356664303934326564313937643736663930222c2272696e67223a317d2c22626f6479223a7b2263686f73656e223a2261222c22646563696465645f6174223a22323032362d31322d31325431353a30313a30305a222c226e6f7465223a22636166c3a920c2b720e697a5e69cac20c2b7207461625c7468657265222c226f7074696f6e73223a7b2261223a22796573e280a8286c696e652073657029222c2262223a226e6fc285284e454c29222c2263223a226465666572e280ae28726c6f29227d2c227175657374696f6e223a2252656e616d65206c6162656c20e2809c4173736574e2809d20e2869220e2809c446576696365e2809d3f20f09f8cb3227d2c22636861696e223a7b2270726576223a6e756c6c2c22736571223a307d2c226770223a2267726f76652d7061636b65742e7631222c226964223a226770313a7368613235363a35306532623762313762336631373431633565363930313162306434613064666531383666663837366666653738666333303630653364366236363232343163222c226973737565645f6174223a22323032362d31322d31325431353a30313a30305a222c22697373756572223a7b226b6579223a22656432353531393a2d5137656f595339714e57644d43795268344b48363359756c3359664c314876775231356356554972434d227d2c226b696e64223a226465636973696f6e222c2270726f76656e616e6365223a7b22617574686f7265645f6279223a2268756d616e227d2c22736967223a7b22616c67223a2245643235353139222c2276616c7565223a222d3442736b695a36423635414b6e39765a43676d6a4e77416c4a4c78314d6443724675427550677158504b7a37303674394f57373532356e4148496936634f5239434d7233477a336d494b5478717562466149394451227d7d",
+   "expect_exit": 0,
+   "expect_stdout_hex": "3c3c3c67702d72656e6465722d76312069643d6770313a7368613235363a35306532623762313762336631373431633565363930313162306434613064666531383666663837366666653738666333303630653364366236363232343163206b696e643d6465636973696f6e0a2f61756469656e63652f65706f6368203d202265702d30303031220a2f61756469656e63652f67726f7665203d202267726f76653a7368613235363a32623133343039386531346138613437666531613937343836333330643938353766376138643362366663366438356664303934326564313937643736663930220a2f61756469656e63652f72696e67203d20310a2f626f64792f63686f73656e203d202261220a2f626f64792f646563696465645f6174203d2022323032362d31322d31325431353a30313a30305a220a2f626f64792f6e6f7465203d2022636166c3a920c2b720e697a5e69cac20c2b7207461625c7468657265220a2f626f64792f6f7074696f6e732f61203d20227965735c7532303238286c696e652073657029220a2f626f64792f6f7074696f6e732f62203d20226e6f5c7530303835284e454c29220a2f626f64792f6f7074696f6e732f63203d202264656665725c753230326528726c6f29220a2f626f64792f7175657374696f6e203d202252656e616d65206c6162656c20e2809c4173736574e2809d20e2869220e2809c446576696365e2809d3f20f09f8cb3220a2f636861696e2f70726576203d206e756c6c0a2f636861696e2f736571203d20300a2f6770203d202267726f76652d7061636b65742e7631220a2f6973737565645f6174203d2022323032362d31322d31325431353a30313a30305a220a2f6973737565722f6b6579203d2022656432353531393a2d5137656f595339714e57644d43795268344b48363359756c3359664c314876775231356356554972434d220a2f6b696e64203d20226465636973696f6e220a2f70726f76656e616e63652f617574686f7265645f6279203d202268756d616e220a3e3e3e0a",
+   "expect_stdout_utf8": "<<<gp-render-v1 id=gp1:sha256:50e2b7b17b3f1741c5e69011b0d4a0dfe186ff876ffe78fc3060e3d6b662241c kind=decision\n/audience/epoch = \"ep-0001\"\n/audience/grove = \"grove:sha256:2b134098e14a8a47fe1a97486330d9857f7a8d3b6fc6d85fd0942ed197d76f90\"\n/audience/ring = 1\n/body/chosen = \"a\"\n/body/decided_at = \"2026-12-12T15:01:00Z\"\n/body/note = \"caf\u00e9 \u00b7 \u65e5\u672c \u00b7 tab\\there\"\n/body/options/a = \"yes\\u2028(line sep)\"\n/body/options/b = \"no\\u0085(NEL)\"\n/body/options/c = \"defer\\u202e(rlo)\"\n/body/question = \"Rename label \u201cAsset\u201d \u2192 \u201cDevice\u201d? \ud83c\udf33\"\n/chain/prev = null\n/chain/seq = 0\n/gp = \"grove-packet.v1\"\n/issued_at = \"2026-12-12T15:01:00Z\"\n/issuer/key = \"ed25519:-Q7eoYS9qNWdMCyRh4KH63Yul3YfL1HvwR15cVUIrCM\"\n/kind = \"decision\"\n/provenance/authored_by = \"human\"\n>>>\n"
+  },
+  {
+   "name": "jcs-non-nfc",
+   "note": "strings must be NFC",
+   "argv": [
+    "jcs"
+   ],
+   "stdin_hex": "7b226b223a2263616665cc81227d",
+   "expect_exit": 1,
+   "expect_stdout_hex": "455f4a534f4e5f4e46430a",
+   "expect_stdout_utf8": "E_JSON_NFC\n"
+  },
+  {
+   "name": "jcs-big-int",
+   "note": "",
+   "argv": [
+    "jcs"
+   ],
+   "stdin_hex": "7b226b223a393030373139393235343734303939327d",
+   "expect_exit": 1,
+   "expect_stdout_hex": "455f4a534f4e5f4e554d4245520a",
+   "expect_stdout_utf8": "E_JSON_NUMBER\n"
+  }
+ ],
+ "wire_cases": [
+  {
+   "kind": "json",
+   "name": "max-safe-int",
+   "input": {
+    "hex": "5b393030373139393235343734303939312c2d393030373139393235343734303939315d"
+   },
+   "expect": {
+    "jcs_hex": "5b393030373139393235343734303939312c2d393030373139393235343734303939315d"
+   },
+   "note": ""
+  },
+  {
+   "kind": "json",
+   "name": "over-safe-int",
+   "input": {
+    "hex": "5b393030373139393235343734303939325d"
+   },
+   "expect": {
+    "error": "E_JSON_NUMBER"
+   },
+   "note": ""
+  },
+  {
+   "kind": "json",
+   "name": "integral-float-over-safe",
+   "input": {
+    "hex": "5b316531365d"
+   },
+   "expect": {
+    "error": "E_JSON_NUMBER"
+   },
+   "note": "integral value beyond 2^53-1 in any spelling"
+  },
+  {
+   "kind": "json",
+   "name": "integral-float-ok",
+   "input": {
+    "hex": "5b312e302c3165322c2d302e305d"
+   },
+   "expect": {
+    "jcs_hex": "5b312c3130302c305d"
+   },
+   "note": ""
+  },
+  {
+   "kind": "json",
+   "name": "non-finite",
+   "input": {
+    "hex": "5b31653430305d"
+   },
+   "expect": {
+    "error": "E_JSON_NUMBER"
+   },
+   "note": ""
+  },
+  {
+   "kind": "json",
+   "name": "duplicate-key",
+   "input": {
+    "hex": "7b2261223a312c2261223a317d"
+   },
+   "expect": {
+    "error": "E_JSON_DUP"
+   },
+   "note": ""
+  },
+  {
+   "kind": "json",
+   "name": "lone-surrogate",
+   "input": {
+    "hex": "5b225c7564633030225d"
+   },
+   "expect": {
+    "error": "E_JSON_SURROGATE"
+   },
+   "note": ""
+  },
+  {
+   "kind": "json",
+   "name": "escaped-pair-ok",
+   "input": {
+    "hex": "5b225c75643833635c7564663333225d"
+   },
+   "expect": {
+    "jcs_hex": "5b22f09f8cb3225d"
+   },
+   "note": ""
+  },
+  {
+   "kind": "json",
+   "name": "non-nfc-key",
+   "input": {
+    "hex": "7b2263616665cc81223a317d"
+   },
+   "expect": {
+    "error": "E_JSON_NFC"
+   },
+   "note": ""
+  },
+  {
+   "kind": "json",
+   "name": "bom",
+   "input": {
+    "hex": "efbbbf7b7d"
+   },
+   "expect": {
+    "error": "E_JSON"
+   },
+   "note": ""
+  },
+  {
+   "kind": "json",
+   "name": "invalid-utf8",
+   "input": {
+    "hex": "5b22c328225d"
+   },
+   "expect": {
+    "error": "E_JSON"
+   },
+   "note": ""
+  },
+  {
+   "kind": "json",
+   "name": "raw-control-char",
+   "input": {
+    "hex": "5b22610162225d"
+   },
+   "expect": {
+    "error": "E_JSON"
+   },
+   "note": ""
+  },
+  {
+   "kind": "json",
+   "name": "leading-zero",
+   "input": {
+    "hex": "5b30315d"
+   },
+   "expect": {
+    "error": "E_JSON"
+   },
+   "note": ""
+  },
+  {
+   "kind": "json",
+   "name": "nan",
+   "input": {
+    "hex": "5b4e614e5d"
+   },
+   "expect": {
+    "error": "E_JSON_NUMBER"
+   },
+   "note": ""
+  },
+  {
+   "kind": "json",
+   "name": "controls-escape",
+   "input": {
+    "hex": "5b225c75303030305c75303031667fc285e280a8225d"
+   },
+   "expect": {
+    "jcs_hex": "5b225c75303030305c75303031667fc285e280a8225d"
+   },
+   "note": "JCS escapes only < U+0020"
+  },
+  {
+   "kind": "b64url",
+   "name": "ok-32",
+   "input": {
+    "s": "-Q7eoYS9qNWdMCyRh4KH63Yul3YfL1HvwR15cVUIrCM"
+   },
+   "expect": {
+    "hex": "f90edea184bda8d59d302c91878287eb762e97761f2f51efc11d79715508ac23"
+   },
+   "note": ""
+  },
+  {
+   "kind": "b64url",
+   "name": "padding",
+   "input": {
+    "s": "-Q7eoYS9qNWdMCyRh4KH63Yul3YfL1HvwR15cVUIrCM="
+   },
+   "expect": {
+    "error": "E_B64"
+   },
+   "note": ""
+  },
+  {
+   "kind": "b64url",
+   "name": "std-alphabet-plus",
+   "input": {
+    "s": "+Q7eoYS9qNWdMCyRh4KH63Yul3YfL1HvwR15cVUIrCM"
+   },
+   "expect": {
+    "error": "E_B64"
+   },
+   "note": ""
+  },
+  {
+   "kind": "b64url",
+   "name": "std-alphabet-slash",
+   "input": {
+    "s": "/Q7eoYS9qNWdMCyRh4KH63Yul3YfL1HvwR15cVUIrCM"
+   },
+   "expect": {
+    "error": "E_B64"
+   },
+   "note": ""
+  },
+  {
+   "kind": "b64url",
+   "name": "whitespace",
+   "input": {
+    "s": "-Q7eoYS9qNWdMCyRh4KH 63Yul3YfL1HvwR15cVUIrCM"
+   },
+   "expect": {
+    "error": "E_B64"
+   },
+   "note": ""
+  },
+  {
+   "kind": "b64url",
+   "name": "non-canonical-tail",
+   "input": {
+    "s": "-Q7eoYS9qNWdMCyRh4KH63Yul3YfL1HvwR15cVUIrCN"
+   },
+   "expect": {
+    "error": "E_B64"
+   },
+   "note": ""
+  },
+  {
+   "kind": "b64url",
+   "name": "len-mod-4-is-1",
+   "input": {
+    "s": "AAAAA"
+   },
+   "expect": {
+    "error": "E_B64"
+   },
+   "note": ""
+  },
+  {
+   "kind": "b64url",
+   "name": "empty",
+   "input": {
+    "s": ""
+   },
+   "expect": {
+    "hex": ""
+   },
+   "note": ""
+  },
+  {
+   "kind": "time",
+   "name": "ok",
+   "input": {
+    "s": "2026-12-12T15:04:00Z"
+   },
+   "expect": {
+    "ok": true
+   },
+   "note": ""
+  },
+  {
+   "kind": "time",
+   "name": "leap-second",
+   "input": {
+    "s": "2026-12-31T23:59:60Z"
+   },
+   "expect": {
+    "error": "E_TIME"
+   },
+   "note": ""
+  },
+  {
+   "kind": "time",
+   "name": "offset",
+   "input": {
+    "s": "2026-12-12T15:04:00+00:00"
+   },
+   "expect": {
+    "error": "E_TIME"
+   },
+   "note": ""
+  },
+  {
+   "kind": "time",
+   "name": "lowercase-z",
+   "input": {
+    "s": "2026-12-12T15:04:00z"
+   },
+   "expect": {
+    "error": "E_TIME"
+   },
+   "note": ""
+  },
+  {
+   "kind": "time",
+   "name": "fraction",
+   "input": {
+    "s": "2026-12-12T15:04:00.5Z"
+   },
+   "expect": {
+    "error": "E_TIME"
+   },
+   "note": ""
+  },
+  {
+   "kind": "time",
+   "name": "feb-29-nonleap",
+   "input": {
+    "s": "2027-02-29T00:00:00Z"
+   },
+   "expect": {
+    "error": "E_TIME"
+   },
+   "note": ""
+  },
+  {
+   "kind": "time",
+   "name": "feb-29-leap",
+   "input": {
+    "s": "2028-02-29T00:00:00Z"
+   },
+   "expect": {
+    "ok": true
+   },
+   "note": ""
+  },
+  {
+   "kind": "time",
+   "name": "year-zero",
+   "input": {
+    "s": "0000-01-01T00:00:00Z"
+   },
+   "expect": {
+    "error": "E_TIME"
+   },
+   "note": ""
+  },
+  {
+   "kind": "time",
+   "name": "hour-24",
+   "input": {
+    "s": "2026-12-12T24:00:00Z"
+   },
+   "expect": {
+    "error": "E_TIME"
+   },
+   "note": ""
+  },
+  {
+   "kind": "time",
+   "name": "unicode-digit",
+   "input": {
+    "s": "\u0662026-12-12T15:04:00Z"
+   },
+   "expect": {
+    "error": "E_TIME"
+   },
+   "note": ""
+  },
+  {
+   "kind": "ed25519",
+   "name": "rfc8032-test1",
+   "input": {
+    "pub_hex": "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
+    "msg_hex": "",
+    "sig_hex": "e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e065224901555fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b"
+   },
+   "expect": {
+    "ok": true
+   },
+   "note": "RFC 8032 section 7.1 TEST 1"
+  },
+  {
+   "kind": "ed25519",
+   "name": "wrong-message",
+   "input": {
+    "pub_hex": "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
+    "msg_hex": "78",
+    "sig_hex": "e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e065224901555fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b"
+   },
+   "expect": {
+    "error": "E_SIG"
+   },
+   "note": ""
+  },
+  {
+   "kind": "ed25519",
+   "name": "malleable-s-plus-l",
+   "input": {
+    "pub_hex": "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
+    "msg_hex": "",
+    "sig_hex": "e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e065224901554c8c7872aa064e049dbb3013fbf29380d25bf5f0595bbe24655141438e7a101b"
+   },
+   "expect": {
+    "error": "E_SIG_MALLEABLE"
+   },
+   "note": "S >= L"
+  },
+  {
+   "kind": "ed25519",
+   "name": "small-order-identity-key",
+   "input": {
+    "pub_hex": "0100000000000000000000000000000000000000000000000000000000000000",
+    "msg_hex": "616e797468696e67",
+    "sig_hex": "01000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+   },
+   "expect": {
+    "error": "E_KEY_SMALL_ORDER"
+   },
+   "note": "accepted by cofactorless verifiers without the check"
+  },
+  {
+   "kind": "ed25519",
+   "name": "non-canonical-key-y-ge-p",
+   "input": {
+    "pub_hex": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+    "msg_hex": "",
+    "sig_hex": "e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e065224901555fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b"
+   },
+   "expect": {
+    "error": "E_KEY_INVALID"
+   },
+   "note": ""
+  },
+  {
+   "kind": "ed25519",
+   "name": "off-curve-key",
+   "input": {
+    "pub_hex": "0200000000000000000000000000000000000000000000000000000000000000",
+    "msg_hex": "",
+    "sig_hex": "e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e065224901555fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b"
+   },
+   "expect": {
+    "error": "E_KEY_INVALID"
+   },
+   "note": ""
+  },
+  {
+   "kind": "ed25519",
+   "name": "negative-zero-x-key",
+   "input": {
+    "pub_hex": "0100000000000000000000000000000000000000000000000000000000000080",
+    "msg_hex": "",
+    "sig_hex": "e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e065224901555fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b"
+   },
+   "expect": {
+    "error": "E_KEY_INVALID"
+   },
+   "note": ""
+  },
+  {
+   "kind": "ed25519",
+   "name": "small-order-8-key",
+   "input": {
+    "pub_hex": "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a",
+    "msg_hex": "",
+    "sig_hex": "e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e065224901555fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b"
+   },
+   "expect": {
+    "error": "E_KEY_SMALL_ORDER"
+   },
+   "note": "order-8 torsion point"
+  },
+  {
+   "kind": "packet",
+   "name": "valid",
+   "input": {
+    "packet": {
+     "gp": "grove-packet.v1",
+     "kind": "decision",
+     "issuer": {
+      "key": "ed25519:-Q7eoYS9qNWdMCyRh4KH63Yul3YfL1HvwR15cVUIrCM"
+     },
+     "audience": {
+      "grove": "grove:sha256:2b134098e14a8a47fe1a97486330d9857f7a8d3b6fc6d85fd0942ed197d76f90",
+      "ring": 1,
+      "epoch": "ep-0001"
+     },
+     "issued_at": "2026-12-12T15:01:00Z",
+     "chain": {
+      "seq": 0,
+      "prev": null
+     },
+     "body": {
+      "question": "Rename label \u201cAsset\u201d \u2192 \u201cDevice\u201d? \ud83c\udf33",
+      "options": {
+       "a": "yes\u2028(line sep)",
+       "b": "no\u0085(NEL)",
+       "c": "defer\u202e(rlo)"
+      },
+      "chosen": "a",
+      "decided_at": "2026-12-12T15:01:00Z",
+      "note": "caf\u00e9 \u00b7 \u65e5\u672c \u00b7 tab\there"
+     },
+     "provenance": {
+      "authored_by": "human"
+     },
+     "id": "gp1:sha256:50e2b7b17b3f1741c5e69011b0d4a0dfe186ff876ffe78fc3060e3d6b662241c",
+     "sig": {
+      "alg": "Ed25519",
+      "value": "-4BskiZ6B65AKn9vZCgmjNwAlJLx1MdCrFuBuPgqXPKz706t9OW7525nAHIi6cOR9CMr3Gz3mIKTxqubFaI9DQ"
+     }
+    }
+   },
+   "expect": {
+    "ok": true
+   },
+   "note": ""
+  },
+  {
+   "kind": "packet",
+   "name": "sig-alg-lowercase",
+   "input": {
+    "packet": {
+     "gp": "grove-packet.v1",
+     "kind": "decision",
+     "issuer": {
+      "key": "ed25519:-Q7eoYS9qNWdMCyRh4KH63Yul3YfL1HvwR15cVUIrCM"
+     },
+     "audience": {
+      "grove": "grove:sha256:2b134098e14a8a47fe1a97486330d9857f7a8d3b6fc6d85fd0942ed197d76f90",
+      "ring": 1,
+      "epoch": "ep-0001"
+     },
+     "issued_at": "2026-12-12T15:01:00Z",
+     "chain": {
+      "seq": 0,
+      "prev": null
+     },
+     "body": {
+      "question": "Rename label \u201cAsset\u201d \u2192 \u201cDevice\u201d? \ud83c\udf33",
+      "options": {
+       "a": "yes\u2028(line sep)",
+       "b": "no\u0085(NEL)",
+       "c": "defer\u202e(rlo)"
+      },
+      "chosen": "a",
+      "decided_at": "2026-12-12T15:01:00Z",
+      "note": "caf\u00e9 \u00b7 \u65e5\u672c \u00b7 tab\there"
+     },
+     "provenance": {
+      "authored_by": "human"
+     },
+     "id": "gp1:sha256:50e2b7b17b3f1741c5e69011b0d4a0dfe186ff876ffe78fc3060e3d6b662241c",
+     "sig": {
+      "alg": "ed25519",
+      "value": "-4BskiZ6B65AKn9vZCgmjNwAlJLx1MdCrFuBuPgqXPKz706t9OW7525nAHIi6cOR9CMr3Gz3mIKTxqubFaI9DQ"
+     }
+    }
+   },
+   "expect": {
+    "error": "E_SIG_ALG"
+   },
+   "note": "sig.alg is outside the digest, so it is pinned to the exact string"
+  },
+  {
+   "kind": "packet",
+   "name": "sig-alg-other",
+   "input": {
+    "packet": {
+     "gp": "grove-packet.v1",
+     "kind": "decision",
+     "issuer": {
+      "key": "ed25519:-Q7eoYS9qNWdMCyRh4KH63Yul3YfL1HvwR15cVUIrCM"
+     },
+     "audience": {
+      "grove": "grove:sha256:2b134098e14a8a47fe1a97486330d9857f7a8d3b6fc6d85fd0942ed197d76f90",
+      "ring": 1,
+      "epoch": "ep-0001"
+     },
+     "issued_at": "2026-12-12T15:01:00Z",
+     "chain": {
+      "seq": 0,
+      "prev": null
+     },
+     "body": {
+      "question": "Rename label \u201cAsset\u201d \u2192 \u201cDevice\u201d? \ud83c\udf33",
+      "options": {
+       "a": "yes\u2028(line sep)",
+       "b": "no\u0085(NEL)",
+       "c": "defer\u202e(rlo)"
+      },
+      "chosen": "a",
+      "decided_at": "2026-12-12T15:01:00Z",
+      "note": "caf\u00e9 \u00b7 \u65e5\u672c \u00b7 tab\there"
+     },
+     "provenance": {
+      "authored_by": "human"
+     },
+     "id": "gp1:sha256:50e2b7b17b3f1741c5e69011b0d4a0dfe186ff876ffe78fc3060e3d6b662241c",
+     "sig": {
+      "alg": "Ed448",
+      "value": "-4BskiZ6B65AKn9vZCgmjNwAlJLx1MdCrFuBuPgqXPKz706t9OW7525nAHIi6cOR9CMr3Gz3mIKTxqubFaI9DQ"
+     }
+    }
+   },
+   "expect": {
+    "error": "E_SIG_ALG"
+   },
+   "note": ""
+  },
+  {
+   "kind": "packet",
+   "name": "sig-malleable",
+   "input": {
+    "packet": {
+     "gp": "grove-packet.v1",
+     "kind": "decision",
+     "issuer": {
+      "key": "ed25519:-Q7eoYS9qNWdMCyRh4KH63Yul3YfL1HvwR15cVUIrCM"
+     },
+     "audience": {
+      "grove": "grove:sha256:2b134098e14a8a47fe1a97486330d9857f7a8d3b6fc6d85fd0942ed197d76f90",
+      "ring": 1,
+      "epoch": "ep-0001"
+     },
+     "issued_at": "2026-12-12T15:01:00Z",
+     "chain": {
+      "seq": 0,
+      "prev": null
+     },
+     "body": {
+      "question": "Rename label \u201cAsset\u201d \u2192 \u201cDevice\u201d? \ud83c\udf33",
+      "options": {
+       "a": "yes\u2028(line sep)",
+       "b": "no\u0085(NEL)",
+       "c": "defer\u202e(rlo)"
+      },
+      "chosen": "a",
+      "decided_at": "2026-12-12T15:01:00Z",
+      "note": "caf\u00e9 \u00b7 \u65e5\u672c \u00b7 tab\there"
+     },
+     "provenance": {
+      "authored_by": "human"
+     },
+     "id": "gp1:sha256:50e2b7b17b3f1741c5e69011b0d4a0dfe186ff876ffe78fc3060e3d6b662241c",
+     "sig": {
+      "alg": "Ed25519",
+      "value": "-4BskiZ6B65AKn9vZCgmjNwAlJLx1MdCrFuBuPgqXPKgw0QKD0nOP0UE-BQB46Km9CMr3Gz3mIKTxqubFaI9HQ"
+     }
+    }
+   },
+   "expect": {
+    "error": "E_SIG_MALLEABLE"
+   },
+   "note": ""
+  },
+  {
+   "kind": "packet",
+   "name": "sig-padded",
+   "input": {
+    "packet": {
+     "gp": "grove-packet.v1",
+     "kind": "decision",
+     "issuer": {
+      "key": "ed25519:-Q7eoYS9qNWdMCyRh4KH63Yul3YfL1HvwR15cVUIrCM"
+     },
+     "audience": {
+      "grove": "grove:sha256:2b134098e14a8a47fe1a97486330d9857f7a8d3b6fc6d85fd0942ed197d76f90",
+      "ring": 1,
+      "epoch": "ep-0001"
+     },
+     "issued_at": "2026-12-12T15:01:00Z",
+     "chain": {
+      "seq": 0,
+      "prev": null
+     },
+     "body": {
+      "question": "Rename label \u201cAsset\u201d \u2192 \u201cDevice\u201d? \ud83c\udf33",
+      "options": {
+       "a": "yes\u2028(line sep)",
+       "b": "no\u0085(NEL)",
+       "c": "defer\u202e(rlo)"
+      },
+      "chosen": "a",
+      "decided_at": "2026-12-12T15:01:00Z",
+      "note": "caf\u00e9 \u00b7 \u65e5\u672c \u00b7 tab\there"
+     },
+     "provenance": {
+      "authored_by": "human"
+     },
+     "id": "gp1:sha256:50e2b7b17b3f1741c5e69011b0d4a0dfe186ff876ffe78fc3060e3d6b662241c",
+     "sig": {
+      "alg": "Ed25519",
+      "value": "-4BskiZ6B65AKn9vZCgmjNwAlJLx1MdCrFuBuPgqXPKz706t9OW7525nAHIi6cOR9CMr3Gz3mIKTxqubFaI9DQ="
+     }
+    }
+   },
+   "expect": {
+    "error": "E_SIG_ENCODING"
+   },
+   "note": ""
+  },
+  {
+   "kind": "packet",
+   "name": "issuer-role-present",
+   "input": {
+    "packet": {
+     "gp": "grove-packet.v1",
+     "kind": "decision",
+     "issuer": {
+      "key": "ed25519:-Q7eoYS9qNWdMCyRh4KH63Yul3YfL1HvwR15cVUIrCM",
+      "role": "approver"
+     },
+     "audience": {
+      "grove": "grove:sha256:2b134098e14a8a47fe1a97486330d9857f7a8d3b6fc6d85fd0942ed197d76f90",
+      "ring": 1,
+      "epoch": "ep-0001"
+     },
+     "issued_at": "2026-12-12T15:01:00Z",
+     "chain": {
+      "seq": 0,
+      "prev": null
+     },
+     "body": {
+      "question": "Rename label \u201cAsset\u201d \u2192 \u201cDevice\u201d? \ud83c\udf33",
+      "options": {
+       "a": "yes\u2028(line sep)",
+       "b": "no\u0085(NEL)",
+       "c": "defer\u202e(rlo)"
+      },
+      "chosen": "a",
+      "decided_at": "2026-12-12T15:01:00Z",
+      "note": "caf\u00e9 \u00b7 \u65e5\u672c \u00b7 tab\there"
+     },
+     "provenance": {
+      "authored_by": "human"
+     },
+     "id": "gp1:sha256:50e2b7b17b3f1741c5e69011b0d4a0dfe186ff876ffe78fc3060e3d6b662241c",
+     "sig": {
+      "alg": "Ed25519",
+      "value": "-4BskiZ6B65AKn9vZCgmjNwAlJLx1MdCrFuBuPgqXPKz706t9OW7525nAHIi6cOR9CMr3Gz3mIKTxqubFaI9DQ"
+     }
+    }
+   },
+   "expect": {
+    "error": "E_ROLE_UNENROLLED"
+   },
+   "note": "self-asserted role"
+  },
+  {
+   "kind": "packet",
+   "name": "small-order-issuer-key",
+   "input": {
+    "packet": {
+     "gp": "grove-packet.v1",
+     "kind": "decision",
+     "issuer": {
+      "key": "ed25519:AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+     },
+     "audience": {
+      "grove": "grove:sha256:2b134098e14a8a47fe1a97486330d9857f7a8d3b6fc6d85fd0942ed197d76f90",
+      "ring": 1,
+      "epoch": "ep-0001"
+     },
+     "issued_at": "2026-12-12T15:01:00Z",
+     "chain": {
+      "seq": 0,
+      "prev": null
+     },
+     "body": {
+      "question": "Rename label \u201cAsset\u201d \u2192 \u201cDevice\u201d? \ud83c\udf33",
+      "options": {
+       "a": "yes\u2028(line sep)",
+       "b": "no\u0085(NEL)",
+       "c": "defer\u202e(rlo)"
+      },
+      "chosen": "a",
+      "decided_at": "2026-12-12T15:01:00Z",
+      "note": "caf\u00e9 \u00b7 \u65e5\u672c \u00b7 tab\there"
+     },
+     "provenance": {
+      "authored_by": "human"
+     },
+     "id": "gp1:sha256:a74b1f02a356207ffe9d22ee3d59c34d169235ee9357aaa98f73c3a8a4ad84f6",
+     "sig": {
+      "alg": "Ed25519",
+      "value": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+     }
+    }
+   },
+   "expect": {
+    "error": "E_KEY_SMALL_ORDER"
+   },
+   "note": ""
+  },
+  {
+   "kind": "packet",
+   "name": "leap-second-issued-at",
+   "input": {
+    "packet": {
+     "gp": "grove-packet.v1",
+     "kind": "decision",
+     "issuer": {
+      "key": "ed25519:-Q7eoYS9qNWdMCyRh4KH63Yul3YfL1HvwR15cVUIrCM"
+     },
+     "audience": {
+      "grove": "grove:sha256:2b134098e14a8a47fe1a97486330d9857f7a8d3b6fc6d85fd0942ed197d76f90",
+      "ring": 1,
+      "epoch": "ep-0001"
+     },
+     "issued_at": "2026-12-31T23:59:60Z",
+     "chain": {
+      "seq": 0,
+      "prev": null
+     },
+     "body": {
+      "question": "Rename label \u201cAsset\u201d \u2192 \u201cDevice\u201d? \ud83c\udf33",
+      "options": {
+       "a": "yes\u2028(line sep)",
+       "b": "no\u0085(NEL)",
+       "c": "defer\u202e(rlo)"
+      },
+      "chosen": "a",
+      "decided_at": "2026-12-12T15:01:00Z",
+      "note": "caf\u00e9 \u00b7 \u65e5\u672c \u00b7 tab\there"
+     },
+     "provenance": {
+      "authored_by": "human"
+     },
+     "id": "gp1:sha256:50e2b7b17b3f1741c5e69011b0d4a0dfe186ff876ffe78fc3060e3d6b662241c",
+     "sig": {
+      "alg": "Ed25519",
+      "value": "-4BskiZ6B65AKn9vZCgmjNwAlJLx1MdCrFuBuPgqXPKz706t9OW7525nAHIi6cOR9CMr3Gz3mIKTxqubFaI9DQ"
+     }
+    }
+   },
+   "expect": {
+    "error": "E_TIME"
+   },
+   "note": ""
+  },
+  {
+   "kind": "packet",
+   "name": "id-mismatch",
+   "input": {
+    "packet": {
+     "gp": "grove-packet.v1",
+     "kind": "decision",
+     "issuer": {
+      "key": "ed25519:-Q7eoYS9qNWdMCyRh4KH63Yul3YfL1HvwR15cVUIrCM"
+     },
+     "audience": {
+      "grove": "grove:sha256:2b134098e14a8a47fe1a97486330d9857f7a8d3b6fc6d85fd0942ed197d76f90",
+      "ring": 1,
+      "epoch": "ep-0001"
+     },
+     "issued_at": "2026-12-12T15:01:00Z",
+     "chain": {
+      "seq": 1,
+      "prev": null
+     },
+     "body": {
+      "question": "Rename label \u201cAsset\u201d \u2192 \u201cDevice\u201d? \ud83c\udf33",
+      "options": {
+       "a": "yes\u2028(line sep)",
+       "b": "no\u0085(NEL)",
+       "c": "defer\u202e(rlo)"
+      },
+      "chosen": "a",
+      "decided_at": "2026-12-12T15:01:00Z",
+      "note": "caf\u00e9 \u00b7 \u65e5\u672c \u00b7 tab\there"
+     },
+     "provenance": {
+      "authored_by": "human"
+     },
+     "id": "gp1:sha256:50e2b7b17b3f1741c5e69011b0d4a0dfe186ff876ffe78fc3060e3d6b662241c",
+     "sig": {
+      "alg": "Ed25519",
+      "value": "-4BskiZ6B65AKn9vZCgmjNwAlJLx1MdCrFuBuPgqXPKz706t9OW7525nAHIi6cOR9CMr3Gz3mIKTxqubFaI9DQ"
+     }
+    }
+   },
+   "expect": {
+    "error": "E_ID"
+   },
+   "note": "content changed, id not recomputed"
+  }
+ ]
+}
