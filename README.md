@@ -141,7 +141,6 @@ flowchart TD
 | [`conformance/v1.1/`](conformance/v1.1/) & [`v1.2/`](conformance/v1.2/) | **Draft 0.2 target** test vectors (`CC0-1.0`) + Python & Node runners (`Apache-2.0`) | CC0-1.0 / Apache-2.0 |
 | [`conformance/v1.0/`](conformance/v1.0/) | Legacy Draft 0.1 archive vectors (`CC0-1.0`) + runners (`Apache-2.0`) | CC0-1.0 / Apache-2.0 |
 | [`examples/garden-to-forest/`](examples/garden-to-forest/) | Real packet exported from `the-garden.html` + 1-byte tamper verification demo | CC0-1.0 |
-| [`examples/forest-seed/`](examples/forest-seed/) | Double-click zero-dep starter seed (`Start Seed.bat` / `Start Seed.command`, local SQLite, 1-click Ollama / LM Studio / OpenRouter read-only presets) | Apache-2.0 |
 | [`examples/mini-grove/`](examples/mini-grove/) | Zero-dep `RFC-0002` reference demo (`mini_grove.py` CLI + `mini-grove.html` growing org-tree browser demo) | Apache-2.0 / CC0-1.0 |
 | [`SECURITY.md`](SECURITY.md) & [`CONTRIBUTING.md`](CONTRIBUTING.md) | Threat boundaries, Ed25519 policy, DCO, and how to contribute | CC0-1.0 |
 | [`verify.py`](verify.py) | Cross-platform verification script | Apache-2.0 |
