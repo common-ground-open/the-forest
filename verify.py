@@ -79,9 +79,11 @@ def main() -> int:
     run_step("conformance v1.1 delta (Node)", [node, "js/run_delta.mjs"], v11_dir)
     run_step("conformance v1.1 delta (cross-check)", [py, "cross_check_delta.py"], v11_dir)
 
-    # 3. Optional v1.2 slot (auto-runs once added)
+    # 3. Conformance v1.2 (fork quarantine, predicates, Vault AES-GCM, Merkle Ring 2)
     v12_dir = ROOT / "conformance" / "v1.2"
     if v12_dir.is_dir() and (v12_dir / "cross_check_v12.py").is_file():
+        run_step("conformance v1.2 (Python)", [py, "python/run_v12.py"], v12_dir)
+        run_step("conformance v1.2 (Node)", [node, "js/run_v12.mjs"], v12_dir)
         run_step("conformance v1.2 (cross-check)", [py, "cross_check_v12.py"], v12_dir)
 
     print("\n======================================")

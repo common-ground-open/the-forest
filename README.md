@@ -28,13 +28,14 @@ Read [`MANIFESTO.md`](MANIFESTO.md) for the short rationale and [`GOVERNANCE.md`
 
 ## Versions & What to Target
 
-| Label | Meaning |
-|---|---|
-| `Draft 0.2` | Current specification document ([`spec/RFC-0001-grove-packet-v1.md`](spec/RFC-0001-grove-packet-v1.md)), defining one wire format: `grove-packet.v1`. |
-| `conformance/v1.0` | Core `grove-packet.v1` test vectors (`406` cases) + Python/Node runners (`165` cross-checks). |
-| `conformance/v1.1` | Draft 0.2 delta pack (`344` cases, `127` cross-checks) **extending** `v1.0` with Keeper-enrolled roles, NUL-framed match-key epochs, and cross-OS CLI byte parity. |
+| Label | Status | Meaning |
+|---|---|---|
+| `Draft 0.2` | **Current spec** | [`spec/RFC-0001-grove-packet-v1.md`](spec/RFC-0001-grove-packet-v1.md), defining wire format `grove-packet.v1` (Q1–Q8 all resolved and 100% vectored). |
+| `conformance/v1.1` | **Target (Draft 0.2 core)** | Core Draft 0.2 test suite (`344` checks, `127` cross-checks): Keeper-enrolled roles (rejects `issuer.role`), multi-device SoD, NUL-framed match-key epochs, strict JSON/base64url/time/Ed25519 §4.7, `gp-render-v1`, and CLI portability. |
+| `conformance/v1.2` | **Target (Draft 0.2 complete)** | Completes 100% of Draft 0.2 (`1,069` checks, `627` cross-checks): fork quarantine (`15`), `gp-pred-v1` 10-detector catalog (`16`), Vault `AES-256-GCM` + NIST CAVP (`17`), and RFC 9162 Merkle Ring 2 proofs (`18`). |
+| `conformance/v1.0` | **Legacy archive (Draft 0.1)** | Historical Draft 0.1 suite (`406` cases, `165` cross-checks). Precedes removal of `issuer.role` and Draft 0.2 error-code normalization, so **it conflicts with `v1.1`/`v1.2`**. Kept for reference only. |
 
-New implementations should pass **both** `v1.0` and `v1.1`. Exact SHA-256 hashes for both vector sets live in [`CONFORMANCE-HASHES.md`](CONFORMANCE-HASHES.md).
+**New Draft 0.2 implementations should target `conformance/v1.1` + `conformance/v1.2` (not legacy `v1.0`).** Exact SHA-256 hashes for all vector sets live in [`CONFORMANCE-HASHES.md`](CONFORMANCE-HASHES.md).
 
 ---
 
@@ -60,7 +61,7 @@ python3 verify.py          # Linux / macOS
 py -3 verify.py            # Windows
 ```
 
-`verify.py` checks vector-set SHA-256 hashes against [`CONFORMANCE-HASHES.md`](CONFORMANCE-HASHES.md), runs all `406` (`v1.0`) and `344` (`v1.1`) test vectors through both the Python and Node runners, and runs `165` + `127` cross-checks proving the two runtimes emit identical bytes. *(Note: the Python and Node runners were written together—they prove cross-runtime parity, not independent authorship.)*
+`verify.py` checks all vector-set SHA-256 hashes against [`CONFORMANCE-HASHES.md`](CONFORMANCE-HASHES.md), runs the full Draft 0.2 suites (`conformance/v1.1/`: `344` checks + `127` cross-checks; `conformance/v1.2/`: `1,069` checks + `627` cross-checks) plus the legacy Draft 0.1 regression suite (`conformance/v1.0/`: `406` checks + `165` cross-checks) through both Python and Node. *(Note: the Python and Node runners were written together—they prove cross-runtime parity, not independent authorship.)*
 
 ---
 
@@ -94,7 +95,8 @@ py -3 verify.py            # Windows
 | [`PATENTS.md`](PATENTS.md) | Irrevocable patent non-assert covering implementations of `RFC-0001` | CC0-1.0 |
 | [`CONFORMANCE-HASHES.md`](CONFORMANCE-HASHES.md) | Canonical SHA-256 hashes of every vector file and vector set | CC0-1.0 |
 | [`spec/RFC-0001-grove-packet-v1.md`](spec/RFC-0001-grove-packet-v1.md) | `RFC-0001: grove-packet.v1` Draft 0.2 (Pre-Freeze Candidate) | CC0-1.0 |
-| [`conformance/v1.0/`](conformance/v1.0/) & [`v1.1/`](conformance/v1.1/) | Test vectors (`CC0-1.0`) and Python/Node runners (`Apache-2.0`) | CC0-1.0 / Apache-2.0 |
+| [`conformance/v1.1/`](conformance/v1.1/) & [`v1.2/`](conformance/v1.2/) | **Draft 0.2 target** test vectors (`CC0-1.0`) + Python & Node runners (`Apache-2.0`) | CC0-1.0 / Apache-2.0 |
+| [`conformance/v1.0/`](conformance/v1.0/) | Legacy Draft 0.1 archive vectors (`CC0-1.0`) + runners (`Apache-2.0`) | CC0-1.0 / Apache-2.0 |
 | [`SECURITY.md`](SECURITY.md) & [`CONTRIBUTING.md`](CONTRIBUTING.md) | Threat boundaries, Ed25519 policy, DCO, and how to contribute | CC0-1.0 |
 | [`verify.py`](verify.py) | Cross-platform verification script | Apache-2.0 |
 
