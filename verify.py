@@ -9,10 +9,12 @@ every shipped conformance suite using only Python 3.9+ stdlib and Node 18+.
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -74,6 +76,31 @@ def verify_examples(py: str, node: str) -> None:
         print(f"OK: {label} -> valid={p_ok.stdout.decode('utf-8').strip()} | tampered={p_bad.stdout.decode('utf-8').strip()}")
 
 
+def verify_mini_grove(py: str) -> None:
+    print("\n=== Verify examples/mini-grove (RFC-0002 intake & reconciliation) ===")
+    mg = ROOT / "examples" / "mini-grove" / "mini_grove.py"
+    p = subprocess.run([py, str(mg), "reconcile"], capture_output=True, text=True)
+    if p.returncode != 0:
+        raise SystemExit(f"FAILED: mini_grove.py reconcile failed: {p.stdout} {p.stderr}")
+    report = json.loads(p.stdout)
+    slots = sorted(item["slot"] for item in report["intake"])
+    if slots != ["org.inventory", "org.procurement", "org.ticketing"]:
+        raise SystemExit(f"FAILED: unexpected mini_grove intake slots: {slots}")
+    if len(report["findings"]) != 1 or report["findings"][0]["billing_variance_seats"] != 5 or len(report["findings"][0]["open_offboarding_tickets"]) != 4:
+        raise SystemExit(f"FAILED: unexpected mini_grove findings: {report['findings']}")
+
+    # Verify schema-drift protection rejects an unconfirmed renamed CSV header
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_in = Path(tmp) / "inputs"
+        shutil.copytree(ROOT / "examples" / "mini-grove" / "inputs", tmp_in)
+        assets = tmp_in / "assets.csv"
+        assets.write_text(assets.read_text(encoding="utf-8").replace("Active Seats", "Seat Count"), encoding="utf-8")
+        p_drift = subprocess.run([py, str(mg), "reconcile", "--inputs", str(tmp_in)], capture_output=True, text=True)
+        if p_drift.returncode == 0 or "UNCONFIRMED_SCHEMA_DRIFT" not in (p_drift.stdout + p_drift.stderr):
+            raise SystemExit(f"FAILED: mini_grove did not reject renamed CSV header: {p_drift.stdout} {p_drift.stderr}")
+    print("OK: mini_grove verified Garden packet, mapped 3 org slots, flagged +5 seats & 4 reclaim tickets, and blocked schema drift")
+
+
 def main() -> int:
     py = sys.executable
     node = shutil.which("node")
@@ -84,9 +111,10 @@ def main() -> int:
     node_ver = subprocess.check_output([node, "--version"], text=True).strip()
     print(f"Node:   {node_ver} ({node})")
 
-    # 0. Verify canonical vector-set SHA-256 hashes + Garden->Forest example
+    # 0. Verify canonical vector-set SHA-256 hashes + Garden->Forest & Mini-Grove examples
     verify_conformance_hashes()
     verify_examples(py, node)
+    verify_mini_grove(py)
 
     # 1. Conformance v1.0 (Python + Node + cross-check)
     v10_dir = ROOT / "conformance" / "v1.0"
