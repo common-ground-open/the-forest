@@ -2,7 +2,7 @@
   "gp": "grove-packet.v1",
   "kind": "decision",
   "issuer": {
-    "key": "ed25519:I6wHcKEGAkFgSo5gpHFm4-W0A01O4yHb4Zs0LoWyFUQ"
+    "key": "ed25519:NMooYFQM1tCW6KxreUrCw_TwxxCWlQAcffq2GuRVZPg"
   },
   "audience": {
     "grove": "local-garden",
@@ -17,30 +17,37 @@
   "body": {
     "question": "How should we resolve the 5-seat invoice mismatch on renewal #4082?",
     "options": {
-      "a": "Approve full 14-seat renewal as billed",
-      "b": "Hold payment and request corrected 9-seat invoice with audit trail",
+      "a": "Approve full 105-seat renewal as billed",
+      "b": "Hold payment and request corrected 100-seat invoice with audit trail",
       "c": "Cancel renewal immediately without vendor notice"
     },
-    "choice": "b",
+    "chosen": "b",
+    "decided_at": "2026-12-12T18:00:00Z",
     "pins": [],
     "_sd": [
-      "25C6TxtpEHJI_FxqnxERyRfo6m7nalAfPOQz7qyJds0",
-      "B1UDJ1nUEcVn1RwRbWgzmSSYN9JsjVW8JjhgmMMECt4",
-      "McxIvixo1hnCclOCsOT1BiPmQ7HpN2oWVtgmFhTLhTY",
-      "cNjf6Invta9LhCRtkUqAqdxsyBXg1MP4DM6TtSHRq2s"
+      "562rI8uYTwg80oPYQyGpa-ECMQp0xj5_OlGd6AWrYCY",
+      "i8olOU_ePB30rM0VPVDEYHNq4pMeCuhwtVreuuSPpUQ",
+      "iEekHFa7Czdx6ao3LmA83b56XMkr81QCl5AEBPH5jDU",
+      "o9Yz_h32vASY8oBRqKUMuPLR8uCPwlI6JC4eJ9ZdDVo"
     ]
   },
   "provenance": {
     "authored_by": "human",
-    "ai_assist": false,
-    "gate": "export"
+    "gate": {
+      "outcome": "approve",
+      "consent": "per_item"
+    },
+    "ai_assist": {
+      "mode": "none",
+      "role": "none"
+    }
   },
   "sd": {
     "alg": "sha-256"
   },
-  "id": "gp1:sha256:91592faac3862392207fbf30e1a925ddbf343e9858ccc393802ad9cc4014e7e1",
+  "id": "gp1:sha256:1ac5b446cd36aa3386391c63d03b0ee4324c549fd4c068bd61b4ed4555c13670",
   "sig": {
     "alg": "Ed25519",
-    "value": "myMv4P-q3NEq2FanVdKx5xrgUPZ6oqETh-Cu0rslbin4-bHhQz4X99Giz5gN8EyHeYd6bJ1AnMtQUvOLNHpWBA"
+    "value": "sP3kq11EHIuL16Wd5Hgl-nxWDgGHCVvl4vfW4PcIxOTCekEXN3NRxDbLOSqNQI8c04-XaROXc9uY9OVEnKN3Dg"
   }
 }

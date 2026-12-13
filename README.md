@@ -36,15 +36,15 @@ Suppose you are investigating a 5-seat invoice mismatch or vendor dispute and wa
    {
      "gp": "grove-packet.v1",
      "kind": "decision",
-     "issuer": { "key": "ed25519:I6wHcKEGAkFgSo5gpHFm4-W0A01O4yHb4Zs0LoWyFUQ" },
+     "issuer": { "key": "ed25519:NMooYFQM1tCW6KxreUrCw_TwxxCWlQAcffq2GuRVZPg" },
      "chain": { "seq": 0, "prev": null },
-     "body": { "question": "How should we resolve the 5-seat invoice mismatch on renewal #4082?", "choice": "b", "_sd": ["...4 digests..."] },
-     "id": "gp1:sha256:91592faac3862392207fbf30e1a925ddbf343e9858ccc393802ad9cc4014e7e1",
+     "body": { "question": "How should we resolve the 5-seat invoice mismatch on renewal #4082?", "chosen": "b", "decided_at": "2026-12-12T18:00:00Z", "_sd": ["...4 digests..."] },
+     "id": "gp1:sha256:1ac5b446cd36aa3386391c63d03b0ee4324c549fd4c068bd61b4ed4555c13670",
      "sig": { "alg": "Ed25519", "value": "..." }
    }
    ```
 3. **Draft with any AI, then check citations:** Copy the fenced `gp-render-v1` prompt (`rationale` shows `[withheld]`), paste it into any AI model, and paste the reply back into `the-garden.html`'s Citation Checker to flag invented or truncated packet IDs.
-4. **Verify offline—no server trust required:** Hand `sample-decision-packet.json` to a teammate or auditor. Even a compromised server cannot quietly change `"choice": "b"` to `"a"` without breaking verification. Try the live 30-second verification + 1-byte tamper demo in [`examples/garden-to-forest/`](examples/garden-to-forest/). If an auditor later needs your withheld `rationale`, export a selective-disclosure bundle and verify it inside `the-garden.html` without invalidating the original signature.
+4. **Verify offline—no server trust required:** Hand `sample-decision-packet.json` to a teammate or auditor. Even a compromised server cannot quietly change `"chosen": "b"` to `"a"` without breaking verification. Try the live 30-second verification + 1-byte tamper demo in [`examples/garden-to-forest/`](examples/garden-to-forest/). If an auditor later needs your withheld `rationale`, export a selective-disclosure bundle and verify it inside `the-garden.html` without invalidating the original signature.
 
 ---
 

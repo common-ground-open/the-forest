@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-D1R+/Tc/Xb4WUPuULqHXTvhvLV/npoNp4IYVITj/HH4=' 'sha256-fgdMlirlnOO6v5DXm8HcXJ1A0rZpx5jjh9i/B76VWjE='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-D1R+/Tc/Xb4WUPuULqHXTvhvLV/npoNp4IYVITj/HH4=' 'sha256-cvpnBLDfgRcJbARn0kuFLddBifGqHlle7z5gnObgWTw='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Common Ground · Growing Grove Demo (RFC-0001 + RFC-0002)</title>
 <script>(function(){try{var t=localStorage.getItem('grove.demo.theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);var s=parseInt(localStorage.getItem('grove.demo.scale'),10);if(s>=85&&s<=150)document.documentElement.style.fontSize=s+'%';}catch(e){}})();</script>
@@ -395,30 +395,35 @@ AST-1004,Finance,Tool Alpha,15,active\n`
 const SAMPLE_PACKET = {
   gp: 'grove-packet.v1',
   kind: 'decision',
-  issuer: { key: 'ed25519:I6wHcKEGAkFgSo5gpHFm4-W0A01O4yHb4Zs0LoWyFUQ' },
+  issuer: { key: 'ed25519:NMooYFQM1tCW6KxreUrCw_TwxxCWlQAcffq2GuRVZPg' },
   audience: { grove: 'local-garden', ring: 0, epoch: 'e0' },
   issued_at: '2026-12-12T18:00:00Z',
   chain: { seq: 0, prev: null },
   body: {
     question: 'How should we resolve the 5-seat invoice mismatch on renewal #4082?',
     options: {
-      a: 'Approve full 14-seat renewal as billed',
-      b: 'Hold payment and request corrected 9-seat invoice with audit trail',
+      a: 'Approve full 105-seat renewal as billed',
+      b: 'Hold payment and request corrected 100-seat invoice with audit trail',
       c: 'Cancel renewal immediately without vendor notice'
     },
-    choice: 'b',
+    chosen: 'b',
+    decided_at: '2026-12-12T18:00:00Z',
     pins: [],
     _sd: [
-      '25C6TxtpEHJI_FxqnxERyRfo6m7nalAfPOQz7qyJds0',
-      'B1UDJ1nUEcVn1RwRbWgzmSSYN9JsjVW8JjhgmMMECt4',
-      'McxIvixo1hnCclOCsOT1BiPmQ7HpN2oWVtgmFhTLhTY',
-      'cNjf6Invta9LhCRtkUqAqdxsyBXg1MP4DM6TtSHRq2s'
+      '562rI8uYTwg80oPYQyGpa-ECMQp0xj5_OlGd6AWrYCY',
+      'i8olOU_ePB30rM0VPVDEYHNq4pMeCuhwtVreuuSPpUQ',
+      'iEekHFa7Czdx6ao3LmA83b56XMkr81QCl5AEBPH5jDU',
+      'o9Yz_h32vASY8oBRqKUMuPLR8uCPwlI6JC4eJ9ZdDVo'
     ]
   },
-  provenance: { authored_by: 'human', ai_assist: false, gate: 'export' },
+  provenance: {
+    authored_by: 'human',
+    gate: { outcome: 'approve', consent: 'per_item' },
+    ai_assist: { mode: 'none', role: 'none' }
+  },
   sd: { alg: 'sha-256' },
-  id: 'gp1:sha256:91592faac3862392207fbf30e1a925ddbf343e9858ccc393802ad9cc4014e7e1',
-  sig: { alg: 'Ed25519', value: 'myMv4P-q3NEq2FanVdKx5xrgUPZ6oqETh-Cu0rslbin4-bHhQz4X99Giz5gN8EyHeYd6bJ1AnMtQUvOLNHpWBA' }
+  id: 'gp1:sha256:1ac5b446cd36aa3386391c63d03b0ee4324c549fd4c068bd61b4ed4555c13670',
+  sig: { alg: 'Ed25519', value: 'sP3kq11EHIuL16Wd5Hgl-nxWDgGHCVvl4vfW4PcIxOTCekEXN3NRxDbLOSqNQI8c04-XaROXc9uY9OVEnKN3Dg' }
 };
 
 /* ===================== RFC-0002 deterministic CSV sniffer ===================== */
@@ -521,7 +526,7 @@ async function sniffCSV(fileName, text, teamHint) {
 
 /* ===================== RFC-0001 strict fail-closed Ed25519 (§4.7) & enrolled-key verifier ===================== */
 const ENROLLED_KEYS = new Map([
-  ['ed25519:I6wHcKEGAkFgSo5gpHFm4-W0A01O4yHb4Zs0LoWyFUQ', 'Finance Lead (Synthetic Demo Key)']
+  ['ed25519:NMooYFQM1tCW6KxreUrCw_TwxxCWlQAcffq2GuRVZPg', 'Finance Lead (Synthetic Demo Key)']
 ]);
 const b64uEnc = u => {
   let s = '';
@@ -607,10 +612,9 @@ function isGpTimeV1(s) {
   const dt = new Date(Date.UTC(Y, Mo - 1, D, H, Mi, Se));
   return dt.getUTCFullYear() === Y && dt.getUTCMonth() === Mo - 1 && dt.getUTCDate() === D;
 }
-function getChoice(body) {
+function getChosen(body) {
   if (!isPlainObj(body)) return undefined;
   if (hasOwn(body, 'chosen') && typeof body.chosen === 'string') return body.chosen;
-  if (hasOwn(body, 'choice') && typeof body.choice === 'string') return body.choice;
   return undefined;
 }
 function getRationaleDisplay(body) {
@@ -686,6 +690,9 @@ async function verifyPacket(pktOrRaw) {
     }
     if (pkt.kind !== 'decision') {
       return { ok: false, code: 'E_KIND', reason: `E_KIND: this demo only ingests "decision" packets (got "${pkt.kind}")` };
+    }
+    if (hasOwn(pkt.body, 'choice')) {
+      return { ok: false, code: 'E_SCHEMA', reason: 'E_SCHEMA: legacy body.choice is forbidden in RFC-0001 §3.3 (use canonical "chosen")' };
     }
     return { ok: true, sigStatus: `Ed25519 §4.7 ✓ (${enrolledLabel})`, id: pkt.id, packet: pkt };
   } catch (e) {
@@ -834,7 +841,7 @@ function buildContextBlockFrom(st) {
   ];
   for (const n of st.notes) lines.push(`> note: ${escCtx(n)}`);
   for (const p of st.packets) {
-    const ch = getChoice(p.packet.body);
+    const ch = getChosen(p.packet.body);
     const rat = getRationaleDisplay(p.packet.body);
     lines.push(`> verified_decision_packet: ${escCtx(p.packet.id)}`);
     lines.push(`> verified_signer: ${escCtx(p.packet.issuer.key)} (${escCtx(p.sigStatus)})`);
@@ -869,7 +876,7 @@ function renderTreeSVG() {
     branches.push({ label: SLOT_LABEL[s.slot] || s.slot, sub, tag: s.slot, tone: 'sage' });
   }
   for (const p of ST.packets) {
-    const ch = getChoice(p.packet.body);
+    const ch = getChosen(p.packet.body);
     branches.push({ label: 'Human Decision', sub: `choice=${ch !== undefined ? ch : '[withheld]'} · Ed25519 ✓`, tag: 'RFC-0001', tone: 'sage' });
   }
   if (ST.notes.length && !branches.length) {
@@ -1041,14 +1048,14 @@ async function ingestPacket(pktOrRaw, label) {
   if (!ST.packets.some(x => x.packet.id === pkt.id)) {
     ST.packets.push({ packet: pkt, sigStatus: v.sigStatus });
   }
-  const ch = getChoice(pkt.body);
+  const ch = getChosen(pkt.body);
   const rat = getRationaleDisplay(pkt.body);
   ST.messages.push({
     kind: 'ok',
     title: `${label || 'Signed Garden packet'} verified & linked`,
     badge: v.sigStatus,
     badgeKind: 'ok',
-    html: `Packet <span class="mono">${esc(pkt.id.slice(0, 26))}…</span> · choice <strong>${esc(ch !== undefined ? ch : '[withheld]')}</strong> · rationale ${rat.clear ? esc(rat.text) : `<span class="mono">${esc(rat.text)}</span>`}.`
+    html: `Packet <span class="mono">${esc(pkt.id.slice(0, 26))}…</span> · chosen <strong>${esc(ch !== undefined ? ch : '[withheld]')}</strong> · rationale ${rat.clear ? esc(rat.text) : `<span class="mono">${esc(rat.text)}</span>`}.`
   });
   render();
   toast('Verified RFC-0001 packet — branch sprouted!');
@@ -1089,8 +1096,8 @@ const ACT = {
   'sample-packet': () => ingestPacket(SAMPLE_PACKET, 'Finance Lead (sample-decision-packet.json)'),
   'sample-tamper': () => {
     const bad = JSON.parse(JSON.stringify(SAMPLE_PACKET));
-    bad.body.choice = 'a';
-    ingestPacket(bad, 'Tampered packet (choice flipped b → a)');
+    bad.body.chosen = 'a';
+    ingestPacket(bad, 'Tampered packet (chosen flipped b → a)');
   },
   'confirm-pending': () => {
     const p = ST.pending; if (!p) return;
