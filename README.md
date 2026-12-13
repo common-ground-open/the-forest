@@ -52,12 +52,13 @@ Suppose you are investigating a 5-seat invoice mismatch or vendor dispute and wa
 
 | Label | Status | Meaning |
 |---|---|---|
-| `Draft 0.2` | **Current spec** | [`spec/RFC-0001-grove-packet-v1.md`](spec/RFC-0001-grove-packet-v1.md), defining wire format `grove-packet.v1` (Q1–Q8 all resolved and 100% vectored). |
-| `conformance/v1.1` | **Target (Draft 0.2 core)** | Core Draft 0.2 test suite (`344` checks, `127` cross-checks): Keeper-enrolled roles (rejects `issuer.role`), multi-device SoD, NUL-framed match-key epochs, strict JSON/base64url/time/Ed25519 §4.7, `gp-render-v1`, and CLI portability. |
-| `conformance/v1.2` | **Target (Draft 0.2 complete)** | Completes 100% of Draft 0.2 (`1,069` checks, `627` cross-checks): fork quarantine (`15`), `gp-pred-v1` 10-detector catalog (`16`), Vault `AES-256-GCM` + NIST CAVP (`17`), and RFC 9162 Merkle Ring 2 proofs (`18`). |
+| `Draft 0.2` | **Current spec** | [`spec/RFC-0001-grove-packet-v1.md`](spec/RFC-0001-grove-packet-v1.md), defining wire format `grove-packet.v1` (Q1–Q8 resolved; pre-freeze candidate). |
+| `conformance/v1.1` | **Target (Draft 0.2 core)** | Core Draft 0.2 test suite (`345` checks, `127` cross-checks): Keeper-enrolled roles (rejects `issuer.role`), K1 liveness, multi-device SoD, NUL-framed match-key epochs, strict JSON/base64url/time/Ed25519 §4.7, `gp-render-v1`, and CLI portability. |
+| `conformance/v1.2` | **Target (Draft 0.2 delta)** | Covers the remaining core Draft 0.2 subsystems (`1,069` checks, `628` cross-checks): fork quarantine (`15`), `gp-pred-v1` 10-detector catalog (`16`), Vault `AES-256-GCM` + NIST CAVP (`17`), and RFC 9162 Merkle Ring 2 proofs (`18`). |
+| `conformance/checks` | **Invariant regressions** | Standalone regression checks for §4.9 rejected-packet replay & K1 liveness (`4/4`), `claim_status` probe findings (`16/16`), and `examples/mini-grove/` context-escaping & reconciliation (`12/12` + `8/8`). |
 | `conformance/v1.0` | **Legacy archive (Draft 0.1)** | Historical Draft 0.1 suite (`406` cases, `165` cross-checks). Precedes removal of `issuer.role` and Draft 0.2 error-code normalization, so **it conflicts with `v1.1`/`v1.2`**. Kept for reference only. |
 
-**New Draft 0.2 implementations should target `conformance/v1.1` + `conformance/v1.2` (not legacy `v1.0`).** Exact SHA-256 hashes for all vector sets live in [`CONFORMANCE-HASHES.md`](CONFORMANCE-HASHES.md).
+**New Draft 0.2 implementations should target `conformance/v1.1` + `conformance/v1.2` + `conformance/checks` (not legacy `v1.0`).** Exact SHA-256 hashes for all vector sets live in [`CONFORMANCE-HASHES.md`](CONFORMANCE-HASHES.md).
 
 ---
 
@@ -141,6 +142,7 @@ flowchart TD
 | [`conformance/v1.1/`](conformance/v1.1/) & [`v1.2/`](conformance/v1.2/) | **Draft 0.2 target** test vectors (`CC0-1.0`) + Python & Node runners (`Apache-2.0`) | CC0-1.0 / Apache-2.0 |
 | [`conformance/v1.0/`](conformance/v1.0/) | Legacy Draft 0.1 archive vectors (`CC0-1.0`) + runners (`Apache-2.0`) | CC0-1.0 / Apache-2.0 |
 | [`examples/garden-to-forest/`](examples/garden-to-forest/) | Real packet exported from `the-garden.html` + 1-byte tamper verification demo | CC0-1.0 |
+| [`examples/forest-seed/`](examples/forest-seed/) | Double-click zero-dep starter seed (`Start Seed.bat` / `Start Seed.command`, local SQLite, 1-click Ollama / LM Studio / OpenRouter read-only presets) | Apache-2.0 |
 | [`examples/mini-grove/`](examples/mini-grove/) | Zero-dep `RFC-0002` reference demo (`mini_grove.py` CLI + `mini-grove.html` growing org-tree browser demo) | Apache-2.0 / CC0-1.0 |
 | [`SECURITY.md`](SECURITY.md) & [`CONTRIBUTING.md`](CONTRIBUTING.md) | Threat boundaries, Ed25519 policy, DCO, and how to contribute | CC0-1.0 |
 | [`verify.py`](verify.py) | Cross-platform verification script | Apache-2.0 |

@@ -82,15 +82,23 @@ class Builder:
         self.n = 1
         self.records = []
         self.checkpoints = []
+        self.next_seq = {}
 
     def packet(self, signer, kind, body, epoch=None, issuer_extra=None, seq=None, prev=None, sd=False):
         key = K.key(signer)
         last = self.grove.chains.get(key)
-        es, ep = (0, None) if last is None else (last[0] + 1, last[1])
+        ep = None if last is None else last[1]
+        if seq is None:
+            es = self.next_seq.get(key, 0 if last is None else last[0] + 1)
+            self.next_seq[key] = es + 1
+        else:
+            es = seq
+            if es >= self.next_seq.get(key, 0):
+                self.next_seq[key] = es + 1
         p = {"gp": "grove-packet.v1", "kind": kind, "issuer": dict(issuer_extra or {}),
              "audience": {"grove": self.grove.grove, "ring": self.grove.cfg["ring"],
                           "epoch": epoch or self.grove.epoch},
-             "issued_at": ts(self.n), "chain": {"seq": es if seq is None else seq, "prev": ep if prev is None else prev},
+             "issued_at": ts(self.n), "chain": {"seq": es, "prev": ep if prev is None else prev},
              "body": body,
              "provenance": {"authored_by": "human", "gate": {"outcome": "approve", "consent": "per_item"}}}
         if sd:
@@ -323,6 +331,9 @@ def v12():
     gcase("genesis-quorum-1", genesis(KEEPERS, quorum=1), "E_GENESIS_QUORUM", "keeper_quorum must be >= 2")
     gcase("genesis-quorum-too-high", genesis(KEEPERS, quorum=4), "E_GENESIS_QUORUM",
           "4 > 3 distinct keeper members")
+    gcase("genesis-quorum-liveness",
+          genesis([("m-ash", "ash-laptop", ["keeper"]), ("m-birch", "birch-laptop", ["keeper"])], quorum=2),
+          "E_GENESIS_QUORUM", "K1 liveness: 2 keeper members cannot satisfy distinct_keepers > quorum 2")
     gcase("genesis-one-member-two-devices",
           genesis([("m-birch", "birch-laptop", ["keeper"]), ("m-birch", "birch-phone", ["keeper"])]),
           "E_GENESIS_QUORUM", "two keeper devices of one member are one keeper")
@@ -331,7 +342,7 @@ def v12():
     gcase("genesis-unlisted-signer", genesis(KEEPERS, signers=["ash-laptop", "rogue-laptop"]),
           "E_GENESIS_SIG", "signer not a listed genesis keeper")
     t = json.loads(json.dumps(gen))
-    t["config"]["keeper_quorum"] = 3
+    t["config"]["name"] = "Tampered Grove (example.invalid)"
     gcase("genesis-tampered-after-signing", t, "E_GENESIS_SIG", "config changed after keepers signed")
     return {"suite": "grove-packet.v1.1 conformance delta", "file": "12-role-binding",
             "spec": "RFC-0001 Draft 0.2 sections 6, 7", "keys": K.labels, "scenarios": sc,

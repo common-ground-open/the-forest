@@ -628,7 +628,7 @@
       },
       "issued_at": "2026-12-12T15:05:00Z",
       "chain": {
-       "seq": 2,
+       "seq": 3,
        "prev": "gp1:sha256:a9f878a1f2f9f5a69a41589ef7ca3717e08c577380af195624564450c8de3604"
       },
       "body": {
@@ -656,10 +656,10 @@
       "sd": {
        "alg": "sha-256"
       },
-      "id": "gp1:sha256:ccf075c578e9236b6446bd2b716aa63e1ccab590f07200390255b6356653f28c",
+      "id": "gp1:sha256:02847ad27256eb135c7a22b1e923df7394c3a060885742294dade79dad8acb02",
       "sig": {
        "alg": "Ed25519",
-       "value": "CqupDjEohXh3SOcFi_ATSUhPIUo7Ryy2tkucuqo8L4-A2-at5RflstrOYFLNeV_NZ9F527IqSXckKBsOje-zDw"
+       "value": "GP1QklSbi5KBWzGJBP6rg1TTvwimWUsCtHljr-mmOgTx0WmaxWIfi8fursz65xf9ufTHUcNzC7g8pEIrr6G6AQ"
       }
      }
     },
@@ -724,7 +724,7 @@
       },
       "issued_at": "2026-12-12T15:07:00Z",
       "chain": {
-       "seq": 1,
+       "seq": 2,
        "prev": "gp1:sha256:768d0d1cb70bc6b4aae6c64e222b4a3d5f9d7c914f604d44166f633408ce1854"
       },
       "body": {
@@ -743,10 +743,10 @@
         "consent": "per_item"
        }
       },
-      "id": "gp1:sha256:f73e8a1d19ea903387eadffc3ad3907ef2a24c666a300fc74216eb38a950a383",
+      "id": "gp1:sha256:528a0574bd818201847736126cae7b63fb2e5af6b13e1c94fbb584126ca44a73",
       "sig": {
        "alg": "Ed25519",
-       "value": "xy0vkPqPy8lIsJc0vkf56WIxqIs5MIEHUGiLAyGTh7HGiagB5ecXT0-3C7ywdYbbgTj_AfifIZKLDQTEKI7HBg"
+       "value": "IaVm6sToSmfAxBYW_yBiL7rA3sBJ8e2fMjgZf3VsdpyaXmDuLNIKzaCw8N_o11pn_2rz3Pa7jlFG-6-DLvZFDQ"
       }
      }
     },
@@ -771,7 +771,7 @@
        "prev": null
       },
       "body": {
-       "intent": "gp1:sha256:f73e8a1d19ea903387eadffc3ad3907ef2a24c666a300fc74216eb38a950a383",
+       "intent": "gp1:sha256:528a0574bd818201847736126cae7b63fb2e5af6b13e1c94fbb584126ca44a73",
        "outcome": "approve",
        "guards": [
         {
@@ -787,10 +787,10 @@
         "consent": "per_item"
        }
       },
-      "id": "gp1:sha256:091188cd5fac5b7f7b1911c2487f0e424a843fe615bb4d3061a4bce117169fa9",
+      "id": "gp1:sha256:02062400a5852f534085626f84d411f18385f29f2d4b114278c51897667b0249",
       "sig": {
        "alg": "Ed25519",
-       "value": "adiijKtMXvqu28bANaodbTI_UntkVxEIH04Csh20PMX4MFJQtQXqn2tL4fxzDYWuprIvMtmTf9gAfcFaDu5TBA"
+       "value": "EWe-7qcrEUWScCzdNe2Fg8ir519_jxftd25YYzYG0z-Ysq3IOqr3SsNCSlpCVg016GxrPzYDbKfyU7r_s_VCBQ"
       }
      }
     },
@@ -815,7 +815,7 @@
        "prev": null
       },
       "body": {
-       "intent": "gp1:sha256:f73e8a1d19ea903387eadffc3ad3907ef2a24c666a300fc74216eb38a950a383",
+       "intent": "gp1:sha256:528a0574bd818201847736126cae7b63fb2e5af6b13e1c94fbb584126ca44a73",
        "outcome": "approve",
        "guards": [
         {
@@ -831,10 +831,10 @@
         "consent": "per_item"
        }
       },
-      "id": "gp1:sha256:7654921ef8974ff6109bd12626014627cde5e860598ac82c9db7d56ead7ee4bd",
+      "id": "gp1:sha256:48d818a78bbd93985942713804229ef16da2f122b13fba8a09e785fd945e2abf",
       "sig": {
        "alg": "Ed25519",
-       "value": "cqdzW6lof-JAe4CWZjmeNm_X-vUxbnmPxXGA7YeZLm3qMxLDoUBCs7PCBfJLUGs5QLo279IXZUMFSHheKL7gBw"
+       "value": "ftdBC4I7nxFkDjyCLKe8TfTCbJh7YloIXMAH07RlQ7H0sm0ftudictjpNTFwrqpJEeQM0Vq7-nEOVaehWnazDw"
       }
      }
     },
@@ -855,7 +855,7 @@
       },
       "issued_at": "2026-12-12T15:10:00Z",
       "chain": {
-       "seq": 2,
+       "seq": 4,
        "prev": "gp1:sha256:a9f878a1f2f9f5a69a41589ef7ca3717e08c577380af195624564450c8de3604"
       },
       "body": {
@@ -883,10 +883,10 @@
       "sd": {
        "alg": "sha-256"
       },
-      "id": "gp1:sha256:edcafbc9906e8e244c2b62f9d5f83f57fa041fba33eda899aad6382fc126c208",
+      "id": "gp1:sha256:10406984c2201d1a023193a7f1f41d0faab55d480732d7f49b223aff74b7a294",
       "sig": {
        "alg": "Ed25519",
-       "value": "Z93pBYKnfqym_FNogpL5z42-lKbpx3sgXyFtIZU3Po021pNccgjDIPZJZvOsHGJNzOZ1g0StHgFaawzworhZAQ"
+       "value": "hT9koyuWU0h85VPH6Nq1JVQyeDbFQWHTNZMQS-ajBLX6RuqoBOAKUQEGTDZjr-L5x0MuYJg8mcKQBbZF4E3TDA"
       }
      },
      "disclosures": [
@@ -910,7 +910,7 @@
       },
       "issued_at": "2026-12-12T15:11:00Z",
       "chain": {
-       "seq": 2,
+       "seq": 5,
        "prev": "gp1:sha256:a9f878a1f2f9f5a69a41589ef7ca3717e08c577380af195624564450c8de3604"
       },
       "body": {
@@ -938,10 +938,10 @@
       "sd": {
        "alg": "sha-256"
       },
-      "id": "gp1:sha256:74b69d244b2a936cff190edccbe44b2bd37f7dd22e36279cbaf8ea682886dfd5",
+      "id": "gp1:sha256:69e24ed00ab1569a1fbcd539fea4f7b7d848a621d7bc6b6922ee0c8c53221965",
       "sig": {
        "alg": "Ed25519",
-       "value": "VEpdV6PFFVoWZ2MNa62XlWSL9VNhT4MthbWkRvSN6hqCIz0Ysvafg8r4jSfKeX8YI-i9O26s31iQjw9BEpTiDg"
+       "value": "g7W15LcbiyHaxGxiQOgq8-MjfWDovvNnO07tLVtURsUyoYnhVn0_ZiM3HEJ3MZcqfMjeJE4yY6ayjMy1GvBHAA"
       }
      },
      "disclosures": [
@@ -965,8 +965,8 @@
       },
       "issued_at": "2026-12-12T15:12:00Z",
       "chain": {
-       "seq": 3,
-       "prev": "gp1:sha256:74b69d244b2a936cff190edccbe44b2bd37f7dd22e36279cbaf8ea682886dfd5"
+       "seq": 6,
+       "prev": "gp1:sha256:69e24ed00ab1569a1fbcd539fea4f7b7d848a621d7bc6b6922ee0c8c53221965"
       },
       "body": {
        "hand": "grove:vault",
@@ -984,10 +984,10 @@
         "consent": "per_item"
        }
       },
-      "id": "gp1:sha256:ead757fbc94638ca8c624691a880c476d610943631524aa61a22f23d7d6eb82e",
+      "id": "gp1:sha256:a252648ca1b356ac3267871f8301a62bf21a3f5ab0972f1af08d2869505c855c",
       "sig": {
        "alg": "Ed25519",
-       "value": "GgsSaaiAqWo0UJuOlfaNe7Zntj7vBpReI_JwlAShlSdMiQLI_rcnVIqMU9tPvQhO5cTz4X3qMW8PrFOjiiJhBA"
+       "value": "FQiqozCAJE1AZa0DLxzEI3DOnPedyRWVPenzzrHM8NaScYJektlxNr21m9xqbXwWZu-8nd1tNGhwAeJFBEZ-Cw"
       }
      }
     },
@@ -1012,7 +1012,7 @@
        "prev": null
       },
       "body": {
-       "intent": "gp1:sha256:ead757fbc94638ca8c624691a880c476d610943631524aa61a22f23d7d6eb82e",
+       "intent": "gp1:sha256:a252648ca1b356ac3267871f8301a62bf21a3f5ab0972f1af08d2869505c855c",
        "outcome": "approve",
        "guards": [
         {
@@ -1028,10 +1028,10 @@
         "consent": "per_item"
        }
       },
-      "id": "gp1:sha256:b5dc4351e447aa39b4bbf9cdc2f110fddbf3c55656cbf3b3072ddf4157e03319",
+      "id": "gp1:sha256:e06af3a422e101ef58bc6ec0fb026b0f0b55e2d07b89e88e2291ea082a840d87",
       "sig": {
        "alg": "Ed25519",
-       "value": "vzo3y-NuWa1Ab3DsscshtAvJgExkUPg27yxqDwRzfXBbIhp4bcNtCzRpNLB91FGBN-O8lc7BcMq5E7k_BdciBA"
+       "value": "QXWCoSOsbKu141Xm4omx1b-Shm_c7sBpC3PvLJ84KHDVFUjc9I0O2esgIjQOqCEAMle84lTqbez7eYqFWwXFCQ"
       }
      }
     },
@@ -1052,11 +1052,11 @@
       },
       "issued_at": "2026-12-12T15:14:00Z",
       "chain": {
-       "seq": 2,
-       "prev": "gp1:sha256:f73e8a1d19ea903387eadffc3ad3907ef2a24c666a300fc74216eb38a950a383"
+       "seq": 3,
+       "prev": "gp1:sha256:528a0574bd818201847736126cae7b63fb2e5af6b13e1c94fbb584126ca44a73"
       },
       "body": {
-       "intent": "gp1:sha256:ead757fbc94638ca8c624691a880c476d610943631524aa61a22f23d7d6eb82e",
+       "intent": "gp1:sha256:a252648ca1b356ac3267871f8301a62bf21a3f5ab0972f1af08d2869505c855c",
        "outcome": "approve",
        "guards": [
         {
@@ -1072,10 +1072,10 @@
         "consent": "per_item"
        }
       },
-      "id": "gp1:sha256:05c390d5ec488dc7c04d1adbf8cfc6fb06541e051d56f865703a111ba848ed59",
+      "id": "gp1:sha256:edabeda6765df36c8cf1fe2c0fcacaae62f897fc568aaedb2ca2de7c44e30cf8",
       "sig": {
        "alg": "Ed25519",
-       "value": "Hx4VQZmdDf9XssLlvxatFgMfuJeundktipKQ0iOn8hLTemjNQCWYoAy9H8AI4B_FtHjTonRXlJNYfhIlICWgBg"
+       "value": "QxVCpQ6bEMHzidHems-uCe9Zn1uL2UevtrW58zoLtlPSgEzT-vPXihi6svTNPdsLnBoJUugy5Iv2tkHeVTp-CQ"
       }
      }
     },
@@ -1096,8 +1096,8 @@
       },
       "issued_at": "2026-12-12T15:15:00Z",
       "chain": {
-       "seq": 4,
-       "prev": "gp1:sha256:ead757fbc94638ca8c624691a880c476d610943631524aa61a22f23d7d6eb82e"
+       "seq": 7,
+       "prev": "gp1:sha256:a252648ca1b356ac3267871f8301a62bf21a3f5ab0972f1af08d2869505c855c"
       },
       "body": {
        "hand": "grove:vault",
@@ -1115,18 +1115,18 @@
         "consent": "per_item"
        }
       },
-      "id": "gp1:sha256:9204600bf4f923465a3828f5e1b22e85f580a02718997c26f68fd19601e9662b",
+      "id": "gp1:sha256:e15f0a343578741befd2f065ed97ca4ffeee5bd1230f4757e80fdc7f44633f9c",
       "sig": {
        "alg": "Ed25519",
-       "value": "PUEjHQtYeSF4qF1bWjeh0oAT022wAJh1QxKwI8nIOwv7-XFh1MweFuXASxKl3Npx4eJ677ip6mBS2hJybJVKCQ"
+       "value": "A_hIcI0WxX3AYIqTHiyQsdJMQmLhKZWNYHYlyF3TOhN0HUPWy7kiAVrdFiIqaNpYVTHUILlYk127vXMloCl8DA"
       }
      }
     }
    ],
    "expect": {
     "log_size": 10,
-    "head": "dabd6a32558943ead011ec0436f8a47cdf21c1eeee37c3c83b059d4be5949947",
-    "state_hash": "103a918c9df452858721eb130e76749be1de8a7a4a58f66aa1590aa4ea3080a4",
+    "head": "a12d76a0b34e32f420db7d6bdedbb3d0355a3edd9a07c9f7f089c956b4c01e9b",
+    "state_hash": "6cd3394a23ea6e8fd6f39c710504e7abccb8f708ab66158aaeffdd510cd484b4",
     "registry": {
      "ed25519:5A_eAuUaQ7GBTym7Nrtsy2OtrRHREb3HNznyisglS7s": {
       "member_id": "m-alder",
@@ -1178,13 +1178,13 @@
      },
      {
       "log_size": 7,
-      "head": "481f8abe53f724fdc3e7d7f5cb306b750e547d9f23e7a474eb8043c974e9a6c5",
-      "state_hash": "5ee1c3d6163b4a4605e2e56a91cc212ebb6dc8c7aa5cc453a764bc1e94d84cf6"
+      "head": "4641b9aeae1692cfbcff4c5eedb428dadf4683a87f05c25aacd04376557af971",
+      "state_hash": "abca7a6dc4ef77da32b4167ba4266cc22cdaace3f5b0d02798510fe5b5a37b77"
      },
      {
       "log_size": 10,
-      "head": "dabd6a32558943ead011ec0436f8a47cdf21c1eeee37c3c83b059d4be5949947",
-      "state_hash": "103a918c9df452858721eb130e76749be1de8a7a4a58f66aa1590aa4ea3080a4"
+      "head": "a12d76a0b34e32f420db7d6bdedbb3d0355a3edd9a07c9f7f089c956b4c01e9b",
+      "state_hash": "6cd3394a23ea6e8fd6f39c710504e7abccb8f708ab66158aaeffdd510cd484b4"
      }
     ],
     "recorded_log": [
@@ -1360,7 +1360,7 @@
        },
        "issued_at": "2026-12-12T15:07:00Z",
        "chain": {
-        "seq": 1,
+        "seq": 2,
         "prev": "gp1:sha256:768d0d1cb70bc6b4aae6c64e222b4a3d5f9d7c914f604d44166f633408ce1854"
        },
        "body": {
@@ -1379,10 +1379,10 @@
          "consent": "per_item"
         }
        },
-       "id": "gp1:sha256:f73e8a1d19ea903387eadffc3ad3907ef2a24c666a300fc74216eb38a950a383",
+       "id": "gp1:sha256:528a0574bd818201847736126cae7b63fb2e5af6b13e1c94fbb584126ca44a73",
        "sig": {
         "alg": "Ed25519",
-        "value": "xy0vkPqPy8lIsJc0vkf56WIxqIs5MIEHUGiLAyGTh7HGiagB5ecXT0-3C7ywdYbbgTj_AfifIZKLDQTEKI7HBg"
+        "value": "IaVm6sToSmfAxBYW_yBiL7rA3sBJ8e2fMjgZf3VsdpyaXmDuLNIKzaCw8N_o11pn_2rz3Pa7jlFG-6-DLvZFDQ"
        }
       },
       "intake": {}
@@ -1405,7 +1405,7 @@
         "prev": null
        },
        "body": {
-        "intent": "gp1:sha256:f73e8a1d19ea903387eadffc3ad3907ef2a24c666a300fc74216eb38a950a383",
+        "intent": "gp1:sha256:528a0574bd818201847736126cae7b63fb2e5af6b13e1c94fbb584126ca44a73",
         "outcome": "approve",
         "guards": [
          {
@@ -1421,10 +1421,10 @@
          "consent": "per_item"
         }
        },
-       "id": "gp1:sha256:091188cd5fac5b7f7b1911c2487f0e424a843fe615bb4d3061a4bce117169fa9",
+       "id": "gp1:sha256:02062400a5852f534085626f84d411f18385f29f2d4b114278c51897667b0249",
        "sig": {
         "alg": "Ed25519",
-        "value": "adiijKtMXvqu28bANaodbTI_UntkVxEIH04Csh20PMX4MFJQtQXqn2tL4fxzDYWuprIvMtmTf9gAfcFaDu5TBA"
+        "value": "EWe-7qcrEUWScCzdNe2Fg8ir519_jxftd25YYzYG0z-Ysq3IOqr3SsNCSlpCVg016GxrPzYDbKfyU7r_s_VCBQ"
        }
       },
       "intake": {}
@@ -1447,7 +1447,7 @@
         "prev": null
        },
        "body": {
-        "intent": "gp1:sha256:f73e8a1d19ea903387eadffc3ad3907ef2a24c666a300fc74216eb38a950a383",
+        "intent": "gp1:sha256:528a0574bd818201847736126cae7b63fb2e5af6b13e1c94fbb584126ca44a73",
         "outcome": "approve",
         "guards": [
          {
@@ -1463,10 +1463,10 @@
          "consent": "per_item"
         }
        },
-       "id": "gp1:sha256:7654921ef8974ff6109bd12626014627cde5e860598ac82c9db7d56ead7ee4bd",
+       "id": "gp1:sha256:48d818a78bbd93985942713804229ef16da2f122b13fba8a09e785fd945e2abf",
        "sig": {
         "alg": "Ed25519",
-        "value": "cqdzW6lof-JAe4CWZjmeNm_X-vUxbnmPxXGA7YeZLm3qMxLDoUBCs7PCBfJLUGs5QLo279IXZUMFSHheKL7gBw"
+        "value": "ftdBC4I7nxFkDjyCLKe8TfTCbJh7YloIXMAH07RlQ7H0sm0ftudictjpNTFwrqpJEeQM0Vq7-nEOVaehWnazDw"
        }
       },
       "intake": {
@@ -1498,7 +1498,7 @@
        },
        "issued_at": "2026-12-12T15:11:00Z",
        "chain": {
-        "seq": 2,
+        "seq": 5,
         "prev": "gp1:sha256:a9f878a1f2f9f5a69a41589ef7ca3717e08c577380af195624564450c8de3604"
        },
        "body": {
@@ -1526,10 +1526,10 @@
        "sd": {
         "alg": "sha-256"
        },
-       "id": "gp1:sha256:74b69d244b2a936cff190edccbe44b2bd37f7dd22e36279cbaf8ea682886dfd5",
+       "id": "gp1:sha256:69e24ed00ab1569a1fbcd539fea4f7b7d848a621d7bc6b6922ee0c8c53221965",
        "sig": {
         "alg": "Ed25519",
-        "value": "VEpdV6PFFVoWZ2MNa62XlWSL9VNhT4MthbWkRvSN6hqCIz0Ysvafg8r4jSfKeX8YI-i9O26s31iQjw9BEpTiDg"
+        "value": "g7W15LcbiyHaxGxiQOgq8-MjfWDovvNnO07tLVtURsUyoYnhVn0_ZiM3HEJ3MZcqfMjeJE4yY6ayjMy1GvBHAA"
        }
       },
       "intake": {
@@ -1556,8 +1556,8 @@
        },
        "issued_at": "2026-12-12T15:12:00Z",
        "chain": {
-        "seq": 3,
-        "prev": "gp1:sha256:74b69d244b2a936cff190edccbe44b2bd37f7dd22e36279cbaf8ea682886dfd5"
+        "seq": 6,
+        "prev": "gp1:sha256:69e24ed00ab1569a1fbcd539fea4f7b7d848a621d7bc6b6922ee0c8c53221965"
        },
        "body": {
         "hand": "grove:vault",
@@ -1575,10 +1575,10 @@
          "consent": "per_item"
         }
        },
-       "id": "gp1:sha256:ead757fbc94638ca8c624691a880c476d610943631524aa61a22f23d7d6eb82e",
+       "id": "gp1:sha256:a252648ca1b356ac3267871f8301a62bf21a3f5ab0972f1af08d2869505c855c",
        "sig": {
         "alg": "Ed25519",
-        "value": "GgsSaaiAqWo0UJuOlfaNe7Zntj7vBpReI_JwlAShlSdMiQLI_rcnVIqMU9tPvQhO5cTz4X3qMW8PrFOjiiJhBA"
+        "value": "FQiqozCAJE1AZa0DLxzEI3DOnPedyRWVPenzzrHM8NaScYJektlxNr21m9xqbXwWZu-8nd1tNGhwAeJFBEZ-Cw"
        }
       },
       "intake": {}
@@ -1601,7 +1601,7 @@
         "prev": null
        },
        "body": {
-        "intent": "gp1:sha256:ead757fbc94638ca8c624691a880c476d610943631524aa61a22f23d7d6eb82e",
+        "intent": "gp1:sha256:a252648ca1b356ac3267871f8301a62bf21a3f5ab0972f1af08d2869505c855c",
         "outcome": "approve",
         "guards": [
          {
@@ -1617,10 +1617,10 @@
          "consent": "per_item"
         }
        },
-       "id": "gp1:sha256:b5dc4351e447aa39b4bbf9cdc2f110fddbf3c55656cbf3b3072ddf4157e03319",
+       "id": "gp1:sha256:e06af3a422e101ef58bc6ec0fb026b0f0b55e2d07b89e88e2291ea082a840d87",
        "sig": {
         "alg": "Ed25519",
-        "value": "vzo3y-NuWa1Ab3DsscshtAvJgExkUPg27yxqDwRzfXBbIhp4bcNtCzRpNLB91FGBN-O8lc7BcMq5E7k_BdciBA"
+        "value": "QXWCoSOsbKu141Xm4omx1b-Shm_c7sBpC3PvLJ84KHDVFUjc9I0O2esgIjQOqCEAMle84lTqbez7eYqFWwXFCQ"
        }
       },
       "intake": {}
@@ -1639,11 +1639,11 @@
        },
        "issued_at": "2026-12-12T15:14:00Z",
        "chain": {
-        "seq": 2,
-        "prev": "gp1:sha256:f73e8a1d19ea903387eadffc3ad3907ef2a24c666a300fc74216eb38a950a383"
+        "seq": 3,
+        "prev": "gp1:sha256:528a0574bd818201847736126cae7b63fb2e5af6b13e1c94fbb584126ca44a73"
        },
        "body": {
-        "intent": "gp1:sha256:ead757fbc94638ca8c624691a880c476d610943631524aa61a22f23d7d6eb82e",
+        "intent": "gp1:sha256:a252648ca1b356ac3267871f8301a62bf21a3f5ab0972f1af08d2869505c855c",
         "outcome": "approve",
         "guards": [
          {
@@ -1659,10 +1659,10 @@
          "consent": "per_item"
         }
        },
-       "id": "gp1:sha256:05c390d5ec488dc7c04d1adbf8cfc6fb06541e051d56f865703a111ba848ed59",
+       "id": "gp1:sha256:edabeda6765df36c8cf1fe2c0fcacaae62f897fc568aaedb2ca2de7c44e30cf8",
        "sig": {
         "alg": "Ed25519",
-        "value": "Hx4VQZmdDf9XssLlvxatFgMfuJeundktipKQ0iOn8hLTemjNQCWYoAy9H8AI4B_FtHjTonRXlJNYfhIlICWgBg"
+        "value": "QxVCpQ6bEMHzidHems-uCe9Zn1uL2UevtrW58zoLtlPSgEzT-vPXihi6svTNPdsLnBoJUugy5Iv2tkHeVTp-CQ"
        }
       },
       "intake": {}

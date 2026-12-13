@@ -715,8 +715,8 @@ def verify_genesis(g):
         if "keeper" in m["roles"]:
             keeper_devs[m["key"]] = m["member_id"]
     q = cfg["keeper_quorum"]
-    if not _is_int(q) or q < 2 or q > len(set(keeper_devs.values())):
-        raise GPError("E_GENESIS_QUORUM", "quorum must be >= 2 and <= distinct keeper members")
+    if not _is_int(q) or q < 2 or q >= len(set(keeper_devs.values())):
+        raise GPError("E_GENESIS_QUORUM", "quorum must be >= 2 and < distinct keeper members")
     d = sha256(jcs(cfg))
     signers = set()
     seen = set()
@@ -866,7 +866,7 @@ class Grove:
             raise GPError("E_EPOCH_MISMATCH")
         last = self.chains.get(key)
         exp_seq, exp_prev = (0, None) if last is None else (last[0] + 1, last[1])
-        if p["chain"]["seq"] != exp_seq or p["chain"]["prev"] != exp_prev:
+        if p["chain"]["seq"] < exp_seq or p["chain"]["prev"] != exp_prev:
             raise GPError("E_CHAIN")
         if p["id"] in self.ids:
             raise GPError("E_CHAIN", "duplicate")

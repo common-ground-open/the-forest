@@ -6,7 +6,7 @@
       "slot": "org.inventory",
       "source_label": "Departmental Asset & Seat Inventory CSV",
       "header_sha256": "sha256:5e2c612c402ecc4509443c1db27737352d22dc01a3347d75f7822d646bb450ff",
-      "confirmed_by": "ed25519:I6wHcKEGAkFgSo5gpHFm4-W0A01O4yHb4Zs0LoWyFUQ",
+      "confirmed_by_operator": "inventory-admin",
       "confirmed_at": "2026-12-12T19:00:00Z",
       "columns": {
         "asset_id": "asset_tag",
@@ -21,7 +21,7 @@
       "slot": "org.procurement",
       "source_label": "Vendor Invoices & Purchase Orders CSV",
       "header_sha256": "sha256:9f1c49dcc6dbd095c98b3d1c6d636297e920628e58802d301b217db2431eba62",
-      "confirmed_by": "ed25519:I6wHcKEGAkFgSo5gpHFm4-W0A01O4yHb4Zs0LoWyFUQ",
+      "confirmed_by_operator": "procurement-admin",
       "confirmed_at": "2026-12-12T19:00:00Z",
       "columns": {
         "doc_id": "invoice_id",
@@ -38,7 +38,7 @@
       "slot": "org.ticketing",
       "source_label": "IT Support & Offboarding Tickets CSV",
       "header_sha256": "sha256:ec11b97965354839a31da38364d2ee1626f39a5d1bae140c989f1175c4df331e",
-      "confirmed_by": "ed25519:I6wHcKEGAkFgSo5gpHFm4-W0A01O4yHb4Zs0LoWyFUQ",
+      "confirmed_by_operator": "it-support-admin",
       "confirmed_at": "2026-12-12T19:00:00Z",
       "columns": {
         "ticket_id": "ticket_id",

@@ -131,11 +131,11 @@ A packet is one JSON object with exactly one `kind`, signed by exactly one devic
 | `issuer` | Yes | Closed object with exactly `key`: `ed25519:` + canonical base64url of the 32-byte public key. **No `role`, `member_id` or `device_id`**: those come from enrollment (§6). |
 | `audience` | Yes | Closed: `grove` (the Grove ID, §6.1), `ring`, and `epoch` (the active epoch, §8.3). |
 | `issued_at` | Yes | `gp-time-v1` (§4.4). Issuer-asserted; ordering uses the log, never this field. |
-| `chain` | Yes | `seq` counts from 0 on this device's export chain; `prev` is the previous accepted packet `id` on that chain, or `null` at `seq` 0. |
+| `chain` | Yes | `seq` counts from 0 on this device's export chain and is **consumed by signing** (§4.9); `prev` is the previous accepted packet `id` on that chain, or `null` before any packet is accepted. |
 | `refs` | No | Array of closed `{rel, id}` objects. Links by `id` only, never a URL, path or local row ID. |
 | `body` | Yes | Kind-specific object (§3.3). May hold `_sd` arrays (§5). |
 | `sd` | If any `_sd` | Exactly `{"alg": "sha-256"}`. |
-| `provenance` | Yes | Authorship, AI involvement and the Export Gate record. |
+| `provenance` | Yes | Object recording authorship and Export Gate metadata: `{ "authored_by": "human" \| "adapter", "gate"?: { "outcome": "approve", "consent": "per_item" \| "standing" }, "ai_assist"?: { "mode": "none" \| "local" \| "zdr_cloud", "model"?: string, "role": "draft" \| "summary" \| "redaction_suggestion" \| "none" } }` (§9.1). |
 | `ext` | No | Keys MUST start with `x-`. Signed; ignored by receivers that do not understand them. |
 | `sig` | Yes | Closed `{alg, value}`. Outside the digest (§4.6). |
 
@@ -151,16 +151,22 @@ The core set is closed for v1. A new core kind needs a v1.x minor release with t
 | `pin` | steward | Region plus a burned-in export render, by hash |
 | `evidence` | steward (tiers `contract`, `field`); verifier (tier `probe`) | One Contract, Probe or Field record (§10.1) |
 | `receipt` | verifier | A validation verdict on a contract |
-| `intent` | steward; or keeper when `hand` is `grove:config` or `grove:vault` | A proposed compare-and-set write, config change or erasure |
+| `intent` | steward or keeper (approvals for `grove:config` / `grove:vault` require `keeper` under R3) | A proposed compare-and-set write, config change, quarantine clearance or erasure |
 | `approval` | approver; keeper when the intent's `hand` starts with `grove:` | The Gate record for one intent |
 | `revoke` | any enrolled role (issuer's own packets; Keepers for compromise) | Withdraws or supersedes one packet |
 | `key` | keeper; except a member retiring their own device, or a device rotating its own key | Enrollment, retirement or rotation (§6) |
 
 ### 3.3 Bodies
 
-Bodies for `decision`, `pin`, `revoke` and `receipt` are unchanged from Draft 0.1 except that `receipt` requires `claim` (a contract `id`) and `verdict` ∈ {`falsified_in_validation`, `survived_validation`, `inconclusive`}. Evidence bodies are in §10.1.
+Normative body schemas for all core kinds (evidence bodies are in §10.1; `key` bodies are in §6):
 
-`intent` is closed: `hand`, `op`, `target` (required); `expect`, `to`, `because` (optional). Three families exist:
+- **`decision`** (canonical choice key is **`chosen`** — implementations MUST NOT dual-accept legacy `choice` alongside `chosen`):
+  - Required (inline or withheld via `_sd`): `question` (string), `options` (object mapping letter keys e.g. `a`/`b`/`c` to strings, optional `_sd`), `chosen` (string key in `options`), `decided_at` (`gp-time-v1`).
+  - Optional: `rationale` (string, typically withheld via `_sd`), `pins` (array of `{pin, render, w, h, redactions}`), `note` (string), `_sd`.
+- **`pin`:** `pin` (identifier string), `render` (`"sha256:<64-hex>"` of the flat burned-in PNG), `w` (integer), `h` (integer), `redactions` (integer ≥ 0), optional `caption` (string).
+- **`revoke`:** `target` (`gp1:sha256:...` packet ID), `reason` (string), optional `superseded_by` (`gp1:sha256:...`).
+- **`receipt`:** `claim` (a contract `id`), `verdict` ∈ {`falsified_in_validation`, `survived_validation`, `inconclusive`}, optional `by` (array of probe packet IDs), optional `probe` (`{ "world": "closed" | "open", "findings": integer >= 0 }` in standalone `claim_status` evaluation, §7.3).
+- **`intent`** is closed: `hand`, `op`, `target` (required); `expect`, `to`, `because` (optional). Four `grove:` families exist alongside Hand intents:
 
 ```json
 { "hand": "hand:directory.example.invalid", "op": "set_field",
@@ -170,10 +176,12 @@ Bodies for `decision`, `pin`, `revoke` and `receipt` are unchanged from Draft 0.
   "target": { "epoch": "ep-0002", "pack": "pack:inventory@4", "commit": "<base64url>" } }
 { "hand": "grove:config", "op": "enroll_keeper",
   "target": { "member_id": "m-dogwood", "device_id": "dogwood-laptop", "key": "ed25519:...", "roles": ["keeper"] } }
+{ "hand": "grove:config", "op": "clear_quarantine",
+  "target": { "key": "ed25519:..." } }
 { "hand": "grove:vault", "op": "erase", "target": { "digests": ["<disclosure digest>"] } }
 ```
 
-Any other `grove:` hand or op is `E_SCHEMA`. `approval` is closed: `intent` and `outcome` ∈ {`approve`, `abort`} required; `guards`, `side_effects` optional. `key` bodies are in §6.
+Any other `grove:` hand or op is `E_SCHEMA`. `approval` is closed: `intent` and `outcome` ∈ {`approve`, `abort`} required; `guards`, `side_effects` optional.
 
 ## 4. Encoding, canonicalization, signing and chaining
 
@@ -249,34 +257,49 @@ Intake runs these checks in order. The first failure rejects the packet with its
 | 3 | Kind accepted by this Grove | `E_KIND` |
 | 4 | `sig.alg`, then `id` | `E_SIG_ALG`, `E_ID` |
 | 5 | Ed25519 policy (§4.7) | `E_KEY_*`, `E_SIG_*`, `E_SIG` |
-| 6 | Key enrolled and active at this log index; enrolled role permits this kind | `E_ROLE_UNENROLLED`, `E_KEY_REVOKED`, `E_REF` |
+| 5b | Identical resend check (before enrollment so quarantined/retired keys still receive prior acks): exact byte match returns `E_CHAIN` with original ack `{log_index, packet}`; same `id` with different valid signature bytes returns `E_CHAIN` with no ack | `E_CHAIN` |
+| 6 | Key enrolled, active, and not quarantined at this log index; enrolled role permits this kind | `E_ROLE_UNENROLLED`, `E_KEY_REVOKED`, `E_KEY_QUARANTINED`, `E_QUARANTINE_SURVIVES_ROTATE`, `E_REF` |
 | 7 | `audience.grove` and `ring`, then `audience.epoch` | `E_AUDIENCE`, `E_EPOCH_MISMATCH` |
-| 8 | Chain continuity | `E_CHAIN` |
+| 8 | Chain continuity (`seq >= exp_seq` and `prev == exp_prev`, or accepted-`seq` fork detection, §4.9) | `E_CHAIN` (or `quarantine` outcome) |
 | 9 | Disclosures match `_sd` digests, none repeated | `E_DISCLOSURE` |
-| 10 | Kind rules: SoD, Keeper rules, erasure, epochs | `E_SOD_*`, `E_KEEPER_QUORUM`, `E_ERASE_TARGET`, `E_ERASABLE_INLINE`, `E_KEY_*`, ... |
+| 10 | Kind rules: SoD, Keeper rules, erasure, epochs (skipped on fork evidence, which appends `"intake": {"fork": ...}` and quarantines the key) | `E_SOD_*`, `E_KEEPER_QUORUM`, `E_ERASE_TARGET`, `E_ERASABLE_INLINE`, `E_KEY_*`, ... |
 
-### 4.9 Export chains
+### 4.9 Export chains and fork quarantine (Q8)
 
 Each **device key** has exactly one export chain per Grove, holding only packets that passed that device's Export Gate. The Garden's private journal is a separate local-only chain; the two are never linked, so gaps in `seq` cannot reveal private activity. A member's devices have independent chains (§6.2).
 
+**A `seq` is consumed by signing.** A device MUST persist its next `seq` counter before releasing a signature and MUST NEVER sign two different packets with the same `(key, seq)`. If a packet is rejected by Intake (for example at step 6 or step 10), the Garden burns that `seq` and signs its replacement at a strictly higher `seq` with `prev` still pointing to the last **accepted** packet `id` (or `null` if none has been accepted yet). Because `seq` is never reused after rejection, replaying an earlier rejected packet returns `E_CHAIN` rather than quarantining an honest device, and offline fork proofs (`verify_fork_proof`) remain self-certifying without trusting Intake state.
+
 | Event | Intake behavior |
 |---|---|
-| `seq` or `prev` not the expected continuation | Reject `E_CHAIN`. A gap MAY be held up to 24 hours while the missing range is requested |
-| Fork: same key and `seq`, different `id`, both validly signed | Keep both as evidence, quarantine the key, notify Keepers; only a Keeper `retire` or `rotate` clears it |
-| Identical resend of an accepted packet | Append nothing and return the original ack (a replay runner reports it as `E_CHAIN`, not appended) |
-| Rejected packet | Does not consume `seq`; the Garden MAY sign a new packet at the same `seq` after a signed rejection |
+| `seq < exp_seq` (not an accepted-`seq` fork) or `prev != exp_prev` | Reject `E_CHAIN`. If `prev` is unknown (missing predecessor), a gap MAY be held up to 24 hours; if `prev == exp_prev` and `seq > exp_seq`, Intake accepts immediately (earlier `seq` values were burned on rejection) |
+| Fork: same key and an already-accepted `seq`, different `id`, passing steps 1–9 | Append the conflicting packet as evidence with `"intake": {"fork": {"key", "seq", "with"}}`, do NOT advance the chain or run step 10, and quarantine the key plus every pending self-rotation successor (`state.quarantine`) |
+| Quarantined key activity (Q8) | Packets from any covered key fail with `E_KEY_QUARANTINED`; self-rotation or Keeper rotation fails with `E_QUARANTINE_SURVIVES_ROTATE`; single-Keeper or member-device `retire` fails with `E_SOD_KEEPER_QUORUM` |
+| Quarantine clearance (Q8) | Cleared ONLY by a `grove:config` `clear_quarantine` `{key}` intent approved under R3 (`keeper_quorum` distinct Keeper members, none the proposer). Completion permanently retires every covered key at `k+1` with `reason: "forked"` (subject to K3), after which packets fail with `E_KEY_REVOKED` and a Keeper may enroll a fresh device key |
+| Identical resend of an accepted packet (step 5b) | Append nothing; return `E_CHAIN` with the original `{log_index, packet}` ack (even if the key is later quarantined or retired) |
+| Rejected packet | Consumes `seq` on the signing device; changes no Grove state. The Garden signs any replacement at a higher `seq` with `prev` = last accepted `id` |
 
-### 4.10 Log, acks and checkpoints
+Fork proofs `{key, seq, packets: [p1, p2]}` are self-certifying offline (`verify_fork_proof`), and replicas seeing a fork pair in either order converge on identical `state.quarantine` records.
 
-On acceptance the Grove appends a log entry and returns a signed `grove-ack.v1` `{packet_id, log_index, received_at, checkpoint}`. Gardens keep every ack.
+### 4.10 Log, acks, Merkle log and checkpoints
+
+On acceptance the Grove appends a log entry and returns an ack (`{log_index, packet}` in Intake/replay; signed `grove-ack.v1` transport wrapping is reserved for Ring 1+ deployment profiles). Gardens keep every ack.
 
 ```text
-entry_i = { "log_index": i, "packet": id_i, "intake": annotations_i }   ; annotations: §8
+entry_i = { "log_index": i, "packet": id_i, "intake": annotations_i }   ; annotations: §8, §4.9
 head_-1 = SHA-256( JCS(genesis config) )                               ; raw bytes, = Grove ID digest
 head_i  = SHA-256( ASCII("grove-packet.v1/log\n") || head_(i-1) || SHA-256( JCS(entry_i) ) )
 ```
 
-A checkpoint is `{log_size, head, state_hash, time}` signed by the Grove operating key (enrolled by a `grove:config` intent under R3). Ring 2 and above add an RFC 9162-style Merkle log with inclusion and consistency proofs. Rotating the operating key never rewrites history: old checkpoints stay verifiable under the old key.
+- **Ring 1 checkpoints:** `{log_size, head, state_hash, time}` (operating-key enrollment is reserved and not yet vectored in Draft 0.2).
+- **Ring 2 Merkle log & Keeper co-signed checkpoints (RFC 9162):** Leaf *i* is `JCS(entry_i)`, hashed with RFC 9162 domain separation (`0x00 || leaf`, `0x01 || left || right`). Consistency proofs with `m = n` require an empty proof and equal roots; with `m = 0` an empty proof and the empty-tree root. Inclusion proofs do not bind `tree_size` on their own; verifiers take `log_size` from a verified checkpoint. A Ring 2 checkpoint envelope is:
+  ```json
+  { "checkpoint": { "v": "gp-checkpoint-v1", "grove": "grove:sha256:...", "ring": 2,
+                    "log_size": 7, "head": "<hex>", "root": "<hex>", "state_hash": "<hex>",
+                    "time": "2026-12-12T16:47:00Z" },
+    "sigs": [ { "key": "ed25519:...", "value": "<base64url>" } ] }
+  ```
+  Each signature signs `ASCII("grove-packet.v1/checkpoint\n") || SHA-256(JCS(checkpoint))` under a Keeper device key that is active and not quarantined at `log_size`, with at least `keeper_quorum` distinct Keeper members (K1). Errors: `E_AUDIENCE` (non-Ring-2), `E_CHECKPOINT_SIG` (invalid/duplicate/non-Keeper/retired/quarantined signer), `E_CHECKPOINT_QUORUM` (fewer than `keeper_quorum` distinct Keeper members), `E_CHECKPOINT_MISMATCH` (`head`, `root`, or `state_hash` disagrees with the log), `E_MERKLE_INDEX`, `E_MERKLE_PROOF`, `E_MERKLE_ENCODING`. Two validly co-signed checkpoints at the same `log_size` with different roots prove a signed split view.
 
 ## 5. Selective redaction
 
@@ -322,7 +345,7 @@ each sig = Ed25519.Sign( genesis_keeper_key, ASCII("grove-packet.v1/genesis\n") 
 Members with `keeper` in `roles` are the **Genesis Keepers**. Validity:
 
 - `members` entries are closed; roles are a non-empty, sorted, duplicate-free subset of {`approver`, `keeper`, `steward`, `verifier`}; keys pass §4.7 steps 1–2; no key or `device_id` repeats (`E_KEY_DUPLICATE`).
-- **K1:** `keeper_quorum` ≥ 2 and ≤ the number of **distinct `member_id`s** among Genesis Keepers (`E_GENESIS_QUORUM`). Two keeper devices of one member count once.
+- **K1 (Quorum & Liveness):** `keeper_quorum` ≥ 2 and **strictly `<`** the number of **distinct `member_id`s** among Genesis Keepers (`E_GENESIS_QUORUM`, so a quorum-2 Grove requires at least 3 distinct Keeper members and a single quarantined Keeper cannot deadlock governance). Two keeper devices of one member count once.
 - Every signature is by a listed Genesis Keeper key, used once, and valid (`E_GENESIS_SIG`); signatures from at least `keeper_quorum` distinct Keeper `member_id`s are present (`E_GENESIS_QUORUM`).
 - In Intake mode the Vault holds the genesis epoch's match key and it matches `epoch.commit` (`E_EPOCH_KEY_MISMATCH`, §8.3).
 
@@ -361,7 +384,7 @@ Signed by any Keeper, or by any active device of the **same member** (a member m
 | `retired` | ≥ this packet's index | Key rejected (`E_KEY_REVOKED`) from `effective_at` onward |
 | `key_compromise` | between the key's enrollment index and this packet's index | Key rejected from the next index onward. Packets it signed in `[effective_at, this index)` stay in the log, still verify, and are listed in state as **tainted** so the Reconciler surfaces them for Keeper review |
 
-Only the named device is affected. The member's other devices, and every packet before `effective_at`, keep verifying. **K3:** a retirement that would leave fewer than `keeper_quorum` distinct `member_id`s with a live Keeper binding is rejected (`E_KEEPER_QUORUM`).
+Only the named device is affected. The member's other devices, and every packet before `effective_at`, keep verifying. Retiring a quarantined key directly is rejected (`E_SOD_KEEPER_QUORUM`; clearance uses `clear_quarantine` under R3, §4.9). **K3:** a retirement or clearance that would leave fewer than `keeper_quorum` distinct `member_id`s with a live, **non-quarantined** Keeper binding is rejected (`E_KEEPER_QUORUM`).
 
 ### 6.5 Rotation
 
@@ -383,24 +406,36 @@ state_hash = lowercase-hex( SHA-256( JCS(state) ) )
 Every input comes from the log. Order is `log_index`. No wall clock, randomness, network or model call happens inside `Reconcile`. Config changes are approved intents, so `config_at(n)` is replayable. The state object, `gp-state-v1`, has these members:
 
 ```text
-v, grove, log_size, head, epoch,
+v           "gp-state-v1"
+grove       "grove:sha256:<64-hex>"
+log_size    integer >= 0
+head        lowercase hex of head_(log_size - 1)
+epoch       active epoch id string
 epochs      { id: {commit, from, until} }
 registry    { key: {member_id, device_id, roles, from, until, reason, compromised_from} }
+            ; reason in {null, "retired", "key_compromise", "rotated", "forked"}
 intents     { id: {hand, op, target, proposer, approved_by[], status, executed_at} }
+            ; status in {"open", "approved"}; approved_by sorted member_ids; executed_at set at completion index
 erasable    { digest: {packet, path, epoch, tag, status, erased_at} }
 tainted     [ packet ids, sorted ]
-entities, discrepancies, claims      ; the Reconciler tables (§7.2–7.3)
+quarantine  { forked_key: {member_id, device_id, seq, packets[2], keys[], from, cleared_at, cleared_by} }
+            ; omitted when empty (present only once at least one fork has occurred)
+entities, discrepancies, claims      ; Reconciler projection tables ({} in Intake-only replay)
 ```
 
-`proposer` and `approved_by` hold `member_id`s. Absent values are `null`, never omitted.
+`proposer` and `approved_by` hold `member_id`s. Absent values are `null`, never omitted (except `quarantine`, which is omitted when no fork has occurred so v1.1 `state_hash` values remain unchanged).
 
 ### 7.2 Per-field source authority
 
-Unchanged from Draft 0.1. A pack ranks sources per field with an optional `max_age`. A field's value is the latest fresh `field` evidence from the highest-ranked source; a disagreeing lower-ranked source raises a discrepancy; a stale authority falls through and raises `stale-authority`. Erasable fields are compared through match tags only (§8). No discrepancy is resolved by writing to a Hand automatically.
+A pack ranks sources per field with an optional `max_age`. A field's current value is the latest observation from the highest-ranked source that has a value (or the latest observation if the field is unranked); a disagreeing lower-ranked source raises a discrepancy; a stale authority falls through and raises `stale-authority`. Erasable fields are compared through match tags only (§8). No discrepancy is resolved by writing to a Hand automatically.
 
 ### 7.3 Claim status
 
-Unchanged: no receipts → `untested`; latest `falsified_in_validation` → `falsified`; latest `survived_validation` after any falsification → `holding`; latest `inconclusive` → previous status, flagged. A `survived_validation` after a falsification MUST cite a probe run after it. The `no-open-falsification-in-because` guard blocks intents resting on a falsified claim.
+Chronological receipts (`{verdict, probe?}`) and live Field evidence determine claim status:
+
+- No receipts → `untested`; `falsified_in_validation` → `falsified` (records prior falsification); `inconclusive` → keeps status, sets `flagged: true`.
+- `survived_validation` moves a claim to `holding` ONLY when: (a) if `probe` is absent, there was no prior falsification (otherwise keeps status, `flagged: true`); (b) `probe.findings <= max_findings` (if `probe.findings > max_findings`, the claim MUST NOT move to `holding` — keeps status, `flagged: true`); and (c) **T1:** an open-world probe with `0` findings (`not_detected`) cannot prove absence, so it keeps status and sets `flagged: true`.
+- **T2:** If live Field evidence makes the contract's own predicate fail (`count > max_findings`), the claim is `falsified` regardless of receipts, flags, or `max_findings`. The `no-open-falsification-in-because` guard blocks intents resting on a falsified claim.
 
 ### 7.4 Separation of duties
 
@@ -412,9 +447,9 @@ All rules compare the canonical `member_id` from enrollment. Device keys, device
 | R2 | The member issuing a `receipt` is not the member who issued the contract, from any device | `E_SOD_SELF_RECEIPT` |
 | R3 | Intents on `grove:config` or `grove:vault` need approvals from `keeper_quorum` distinct Keeper members, none of them the proposer. A second approval by the same member, from any device, is rejected | `E_SOD_SELF_APPROVE`, `E_SOD_DUPLICATE_MEMBER` |
 | R4 | At Ring ≥ 1, a Hand intent is accepted only if at least 2 distinct members currently hold `approver` | `E_SOD_APPROVER_POOL` |
-| K1 | Genesis quorum ≥ 2 distinct Keeper members (§6.1) | `E_GENESIS_QUORUM` |
+| K1 | Genesis quorum ≥ 2 and strictly `<` distinct Genesis Keeper members (§6.1) | `E_GENESIS_QUORUM` |
 | K2 | Keeper grants only via R3 (§6.6) | `E_SOD_KEEPER_QUORUM` |
-| K3 | Live Keeper members never fall below quorum (§6.4) | `E_KEEPER_QUORUM` |
+| K3 | Live non-quarantined Keeper members never fall below quorum (§6.4) | `E_KEEPER_QUORUM` |
 
 Worked case (vector 12.3): Laptop A of `m-alder` (steward) proposes; Desktop B of `m-alder` (approver) approves → `E_SOD_SELF_APPROVE`; `m-hazel` approves → accepted. An approval on an intent that is no longer open is `E_INTENT_CLOSED`. A Hand intent needs one approval; `abort` outcomes are recorded and never count.
 
@@ -428,7 +463,14 @@ Erasure wins over keeping every value forever, and replay determinism (G4) still
 
 ### 8.1 Erasable fields
 
-A pack lists erasable fields as `entity.field` (genesis `erasable`). For a `field` evidence packet on such a field, the `value` member MUST be withheld (`E_ERASABLE_INLINE`) and its disclosure MUST accompany the packet to Intake (`E_DISCLOSURE`). Intake then (a) encrypts the disclosure under a fresh per-disclosure data key (AES-256-GCM, 96-bit random nonce, AAD = ASCII digest), storing the data key only in the Vault and the ciphertext beside the log; and (b) records the value's match tag as an intake annotation in the log entry:
+A pack lists erasable fields as `entity.field` (genesis `erasable`). For a `field` evidence packet on such a field, the `value` member MUST be withheld (`E_ERASABLE_INLINE`) and its disclosure MUST accompany the packet to Intake (`E_DISCLOSURE`). Intake then:
+
+- **(a) Vault AEAD (`gp-vault-v1`):** Encrypts the disclosure under a fresh per-disclosure 32-byte data key (`AEAD_AES_256_GCM`, RFC 5116, unique 96-bit CSPRNG nonce, 128-bit tag), storing the data key only in the Vault and the ciphertext record `{v: "gp-vault-v1", alg: "AEAD_AES_256_GCM", digest, grove, epoch, packet, pointer, nonce, ct, tag}` beside the log with 5-field AAD:
+  ```text
+  AAD = ASCII("grove-packet.v1/vault\n") || JCS({digest, epoch, grove, packet, pointer})
+  ```
+  Data keys and nonces MUST never repeat (`E_VAULT_KEY_REUSE`, `E_VAULT_NONCE_REUSE`); invalid lengths/shapes/tags/auth/plaintext-digest checks fail closed with `E_VAULT_KEY`, `E_VAULT_NONCE`, `E_VAULT_TAG`, `E_VAULT_RECORD`, `E_VAULT_AUTH`, `E_VAULT_DIGEST`, and opening a shredded record fails with `E_VAULT_SHREDDED`.
+- **(b) Match tag annotation:** Records the value's match tag as an intake annotation in the log entry:
 
 ```json
 "intake": { "tags": [ { "digest": "<disclosure digest>", "path": "/body/value", "tag": "<base64url>" } ] }
@@ -513,20 +555,20 @@ There is no expression parser in v1. A predicate selects one detector from a clo
   "max_findings": 0 }
 ```
 
-The contract holds when the detector's finding count is ≤ `max_findings` (default 0). `where` is always a conjunction of exact-equality tests `{field: value}`; there are no operators, regular expressions, loops, recursion or user functions. Every detector runs in O(n log n) over the Reconciler's tables, so predicates are total, non-Turing-complete, ReDoS-free and have no evaluation attack surface. Decimal quantities are decimal strings (`-?[0-9]+(\.[0-9]{1,18})?`) evaluated in exact scaled-integer arithmetic, never floating point. Unknown detectors or parameters, or detectors other than `value_mismatch`, `duplicate_serial`, `missing_record`, `status_conflict` and `field_authority_drift` applied to an erasable field, are rejected (`E_PRED`).
+The contract holds when the detector's finding count is ≤ `max_findings` (default 0). `where` is always a conjunction of exact-equality tests `{field: value}` and MUST NOT test erasable fields (`E_PRED`); there are no operators, regular expressions, loops, recursion or user functions. Every detector runs in O(n log n) over the Reconciler's tables, so predicates are total, non-Turing-complete, ReDoS-free and have no evaluation attack surface. Decimal quantities are decimal strings (`-?[0-9]+(\.[0-9]{1,18})?`) evaluated in exact scaled-integer arithmetic, never floating point (a JSON float parameter like `0.5` is `E_PRED`; non-decimal values are skipped by `aggregate_variance` and caught by `data_quality`). Unknown detectors or parameters, `missing_record` on an open-world set, `claim_check` on an unknown contract, `field_authority_drift` on an unranked field, or detectors other than `value_mismatch`, `duplicate_serial`, `missing_record`, `status_conflict` and `field_authority_drift` applied to an erasable field, are rejected (`E_PRED`). Findings sort deterministically by the bytes of their `JCS` form, and every evaluation returns `{count, findings, passed, assurance}` where `assurance` ∈ {`detected`, `absent` (closed world), `not_detected` (open world)}.
 
-| Detector | Parameters | One finding per… |
+| Detector | Parameters | Finding shape / semantics |
 |---|---|---|
-| `value_mismatch` | `entity`, `field`, `sources[2]`, `where` | entity whose latest values from the two sources differ (JCS or tag equality) |
-| `ledger_gap` | `entity`, `field` (integer), `partition?`, `where` | missing integer between the min and max of `field` within a partition |
-| `status_conflict` | `entity`, `field`, `source_a`, `source_b`, `conflicts[[a,b]…]` | entity whose (source_a value, source_b value) pair is listed as conflicting |
-| `duplicate_serial` | `entity`, `field`, `where` | value shared by more than one entity key |
-| `data_quality` | `entity`, `field`, `rule` ∈ {`required`, `type`, `enum`, `length_range`, `int_range`, `decimal_range`, `format`}, rule argument | entity failing the rule; `format` ∈ {`gp-time-v1`, `base64url`, `nfc`, `ascii-printable`} with fixed linear validators |
-| `missing_record` | `entity`, `field`, `where` | entity in a **closed-world** entity set (the pack declares `closed_world: true`) that has no authoritative value for `field`; on an open-world set the predicate is rejected |
-| `aggregate_variance` | `entity`, `field` (decimal), `group_by?`, `source_a`, `source_b` or `expected`, `tolerance` | group whose sums differ by more than `tolerance` |
-| `temporal_order` | `entity`, `before`, `after` (both `gp-time-v1` fields) | entity where `after` < `before` |
-| `claim_check` | `claim` (contract id), `expect` ∈ {`holding`, `untested`, `falsified`} | referenced claim whose status (from receipts, §7.3) differs; never evaluates the other predicate, so no recursion |
-| `field_authority_drift` | `entity`, `field`, `where` | entity whose current value did not come from the top-ranked source (authority fell through or a dissent is open) |
+| `value_mismatch` | `entity`, `field`, `sources[2]`, `where?` | `{key, a, b}` — entity whose latest values from the two sources differ (JCS or tag equality) |
+| `ledger_gap` | `entity`, `field` (integer), `partition?`, `where?` | `{partition, from, to}` — missing integer range between min and max of `field` within a partition (`count` is total missing integers) |
+| `status_conflict` | `entity`, `field`, `source_a`, `source_b`, `conflicts[[a,b]…]` | `{key, a, b}` — entity whose `(source_a, source_b)` pair is listed as conflicting |
+| `duplicate_serial` | `entity`, `field`, `where?` | `{value, keys[]}` — value shared by more than one entity key |
+| `data_quality` | `entity`, `field`, `rule` ∈ {`required`, `type`, `enum`, `length_range`, `int_range`, `decimal_range`, `format`}, `arg` (omitted for `required`; `{min, max}` for ranges; `type` ∈ {`string`, `int`, `bool`, `decimal`}; `format` ∈ {`gp-time-v1`, `base64url`, `nfc`, `ascii-printable`}) | `{key, rule, value}` — entity failing the rule |
+| `missing_record` | `entity`, `field`, `where?` | `{key}` — entity in a **closed-world** entity set (`closed_world: true`) lacking an authoritative value for `field` (`E_PRED` on open-world) |
+| `aggregate_variance` | `entity`, `field` (decimal), `group_by?`, `source_a`, `source_b` or `expected`, `tolerance` (decimal string) | `{group, a, b, diff}` — group whose sums differ by more than `tolerance` |
+| `temporal_order` | `entity`, `before`, `after` (both `gp-time-v1` fields) | `{key, before, after}` — entity where `after` < `before` |
+| `claim_check` | `claim` (contract id), `expect` ∈ {`holding`, `untested`, `falsified`} | `{claim, actual, expect}` — referenced claim whose status differs (no recursion; `E_PRED` on unknown contract) |
+| `field_authority_drift` | `entity`, `field`, `where?` | `{key, expected_source, actual_source}` — entity whose current value did not come from the top-ranked source (`E_PRED` on unranked field) |
 
 ## 11. Error codes
 
@@ -539,12 +581,15 @@ Codes are stable ASCII identifiers. Signed rejection reasons, CLI output and tes
 | `E_SIG_ALG`, `E_ID` | `sig.alg` not exactly `Ed25519`; `id` mismatch |
 | `E_KEY_ENCODING`, `E_KEY_INVALID`, `E_KEY_SMALL_ORDER` | Key bytes, canonicality, small order |
 | `E_SIG_ENCODING`, `E_SIG_MALLEABLE`, `E_SIG` | Signature bytes, `S ≥ L`, failed equation |
-| `E_ROLE_UNENROLLED`, `E_KEY_REVOKED`, `E_KEY_DUPLICATE`, `E_REF` | Enrollment and references |
+| `E_ROLE_UNENROLLED`, `E_KEY_REVOKED`, `E_KEY_DUPLICATE`, `E_KEY_QUARANTINED`, `E_QUARANTINE_SURVIVES_ROTATE`, `E_REF` | Enrollment, quarantine (§4.9 Q8), and references |
 | `E_AUDIENCE`, `E_EPOCH_MISMATCH`, `E_CHAIN`, `E_DISCLOSURE` | Addressing, epoch, chain, disclosures |
 | `E_SOD_SELF_APPROVE`, `E_SOD_SELF_RECEIPT`, `E_SOD_DUPLICATE_MEMBER`, `E_SOD_APPROVER_POOL`, `E_SOD_KEEPER_QUORUM` | R1–R4, K2 |
 | `E_GENESIS_QUORUM`, `E_GENESIS_SIG`, `E_KEEPER_QUORUM` | K1, genesis signatures, K3 |
 | `E_INTENT_CLOSED`, `E_ERASE_TARGET`, `E_ERASABLE_INLINE` | Intent lifecycle, erasure |
 | `E_MATCH_PATH`, `E_KEY_MATERIAL_IN_LOG`, `E_EPOCH_KEY_MISMATCH`, `E_INTAKE_RECORD` | Match tags, Vault separation, replay records |
+| `E_VAULT_KEY`, `E_VAULT_NONCE`, `E_VAULT_TAG`, `E_VAULT_AUTH`, `E_VAULT_DIGEST`, `E_VAULT_RECORD`, `E_VAULT_SHREDDED`, `E_VAULT_NONCE_REUSE`, `E_VAULT_KEY_REUSE` | Vault `AEAD_AES_256_GCM` (§8.1, §8.4) |
+| `E_MERKLE_INDEX`, `E_MERKLE_PROOF`, `E_MERKLE_ENCODING` | RFC 9162 Merkle log proofs (§4.10) |
+| `E_CHECKPOINT_SIG`, `E_CHECKPOINT_QUORUM`, `E_CHECKPOINT_MISMATCH` | Ring 2 Keeper co-signed checkpoints (§4.10) |
 | `E_PRED` | Predicate outside the `gp-pred-v1` catalog |
 | `E_KEY_MISMATCH` | CLI only: `--pub` differs from `issuer.key` |
 
@@ -592,13 +637,13 @@ The suite, not the prose, is the final authority.
 | Vault AEAD (`AES-256-GCM`) | NIST SP 800-38D known-answer vectors, per-disclosure AAD binding, tamper rejections (`E_VAULT_*`), crypto-shredding replay parity | **17** (`conformance/v1.2/`) |
 | Merkle Ring 2 (RFC 9162) | Leaf/interior domain separation, roots, inclusion & consistency proofs, split-view rejection, signed checkpoints | **18** (`conformance/v1.2/`) |
 
-† `conformance/v1.0/` is retained as the legacy Draft 0.1 archive (it precedes removal of `issuer.role`). New Draft 0.2 implementations target **`conformance/v1.1/` + `conformance/v1.2/`** (`12`–`18`), which cover 100% of Draft 0.2.
+† `conformance/v1.0/` is retained as the legacy Draft 0.1 archive (it precedes removal of `issuer.role`). New Draft 0.2 implementations target **`conformance/v1.1/` + `conformance/v1.2/`** (`12`–`18`) plus the invariant checks in `conformance/checks/`, covering every core Draft 0.2 subsystem (rare/edge error paths such as `E_SIZE`, `E_KIND`, `E_INTENT_CLOSED`, and `pin`/`revoke`/`x-` kinds are tracked for pre-freeze expansion).
 
 **Conformance levels.** *Core*: canonicalization, encodings, ID and signature, rendering. *Intake*: Core plus role binding, SoD, chains/fork quarantine, redaction, match tags, epochs, predicates, Vault AEAD, Merkle checkpoints, and replay. *Tooling*: Core plus CLI portability. Both the `v1.1` and `v1.2` packs run in Python 3.9+ and Node 18+ with zero third-party installs and cross-check the two byte-for-byte.
 
 ### 13.3 Freeze criteria
 
-v1 freezes when (a) two implementations written independently from this text pass every Draft 0.2 vector (`conformance/v1.1/` + `conformance/v1.2/`), and (b) one Ring 1 pilot has replayed its log to a matching `state_hash`. All spec open questions (Q1–Q8) are resolved and 100% vectored for v1. The included Python and Node implementations were written together; they prove cross-runtime determinism, not independence.
+v1 freezes when (a) two implementations written independently from this text pass every Draft 0.2 vector (`conformance/v1.1/` + `conformance/v1.2/` + `conformance/checks/`), and (b) one Ring 1 pilot has replayed its log to a matching `state_hash`. All spec open questions (Q1–Q8) are resolved; additional negative vectors for unexercised error paths and kinds are being added prior to freeze. The included Python and Node implementations were written together; they prove cross-runtime determinism, not independence.
 
 ### 13.4 Open questions
 

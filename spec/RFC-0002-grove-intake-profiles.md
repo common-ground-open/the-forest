@@ -59,7 +59,7 @@ Before a new export shape enters automated reconciliation, a human confirms the 
   "slot": "org.procurement",
   "source_label": "Quarterly Vendor Invoices",
   "header_sha256": "sha256:...",
-  "confirmed_by": "ed25519:<43-char-b64url-pubkey>",
+  "confirmed_by_operator": "procurement-admin",
   "confirmed_at": "2026-12-12T19:00:00Z",
   "columns": {
     "doc_id": "invoice_id",
@@ -75,7 +75,8 @@ Before a new export shape enters automated reconciliation, a human confirms the 
 ### Schema-Drift Safety Rule
 If an upstream export later renames, reorders, drops, or adds columns, its `header_sha256` changes. The Grove MUST flag the file as **`UNCONFIRMED_SCHEMA_DRIFT`** and pause reconciliation for that file until a human reviews and confirms the updated mapping.
 
-*(In a full Grove deployment, `grove-mapping.v1` profiles may be wrapped inside a signed `RFC-0001` `grove-packet.v1` envelope so mapping approvals inherit the exact same Ed25519 audit trail.)*
+### Trust Boundary (Draft 0.1 Scope)
+In **Draft 0.1**, `grove-mapping.v1` profiles and raw departmental CSV exports are **unsigned local operator configuration**—`confirmed_by_operator` is a plain local audit label, NOT a cryptographic Ed25519 attestation. Implementations MUST NOT present unsigned CSV mappings or rows as cryptographically signed. Wrapping mapping confirmations and intake batch digests inside signed `RFC-0001` packets (with a dedicated core kind or `grove:config` op) is deferred to **Draft 0.2**.
 
 ---
 

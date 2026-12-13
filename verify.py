@@ -345,6 +345,16 @@ vm.runInNewContext(coreSrc, sandbox);
     print("OK: mini_grove CLI + mini-grove.html (CSP sha256-locked, node --check, 0 external URLs, schema drift blocked, fail-closed Ed25519 verified)")
 
 
+def verify_invariant_checks(py: str, node: str) -> None:
+    checks_dir = ROOT / "conformance" / "checks"
+    if not checks_dir.is_dir():
+        return
+    run_step("invariant check: fork-replay & K1 liveness", [py, str(checks_dir / "check_fork_replay.py"), f"--forest={ROOT}"], ROOT)
+    run_step("invariant check: claim_status probe findings", [py, str(checks_dir / "check_claim_status.py"), f"--forest={ROOT}", f"--node={node}"], ROOT)
+    run_step("invariant check: mini-grove HTML security & parity", [node, str(checks_dir / "check_minigrove_html.mjs"), f"--forest={ROOT}"], ROOT)
+    run_step("invariant check: mini-grove CLI security & parity", [py, str(checks_dir / "check_minigrove_cli.py"), f"--forest={ROOT}"], ROOT)
+
+
 def main() -> int:
     py = sys.executable
     node = shutil.which("node")
@@ -355,10 +365,11 @@ def main() -> int:
     node_ver = subprocess.check_output([node, "--version"], text=True).strip()
     print(f"Node:   {node_ver} ({node})")
 
-    # 0. Verify canonical vector-set SHA-256 hashes + Garden->Forest & Mini-Grove examples
+    # 0. Verify canonical vector-set SHA-256 hashes + Garden->Forest & Mini-Grove examples + invariant checks
     verify_conformance_hashes()
     verify_examples(py, node)
     verify_mini_grove(py, node)
+    verify_invariant_checks(py, node)
 
     # 1. Conformance v1.0 (Python + Node + cross-check)
     v10_dir = ROOT / "conformance" / "v1.0"
