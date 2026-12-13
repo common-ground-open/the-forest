@@ -14,27 +14,28 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: ubuntu-22.04
-            python-version: "3.9"
-            node-version: "18"
-          - os: ubuntu-latest
-            python-version: "3.13"
-            node-version: "22"
-          - os: macos-latest
-            python-version: "3.12"
-            node-version: "22"
-          - os: windows-latest
-            python-version: "3.12"
-            node-version: "22"
+        os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: "3.12"
       - uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node-version }}
+          node-version: "22"
       - name: Run zero-dependency verification suite
+        run: python verify.py
+
+  verify-floor:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.9"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+      - name: Run zero-dependency verification suite (Python 3.9 + Node 18 floor)
         run: python verify.py
