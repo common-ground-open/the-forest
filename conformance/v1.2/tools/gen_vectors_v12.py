@@ -103,15 +103,23 @@ class Builder:
         self.n = 1
         self.records = []
         self.checkpoints = []
+        self.next_seq = {}
 
     def packet(self, signer, kind, body, epoch=None, seq=None, prev=None, sd=False):
         key = self.K.key(signer)
         last = self.grove.chains.get(key)
-        es, ep = (0, None) if last is None else (last[0] + 1, last[1])
+        ep = None if last is None else last[1]
+        if seq is None:
+            es = self.next_seq.get(key, 0 if last is None else last[0] + 1)
+            self.next_seq[key] = es + 1
+        else:
+            es = seq
+            if es >= self.next_seq.get(key, 0):
+                self.next_seq[key] = es + 1
         p = {"gp": "grove-packet.v1", "kind": kind, "issuer": {},
              "audience": {"grove": self.grove.grove, "ring": self.grove.cfg["ring"],
                           "epoch": epoch or self.grove.epoch},
-             "issued_at": ts(self.n), "chain": {"seq": es if seq is None else seq, "prev": ep if prev is None else prev},
+             "issued_at": ts(self.n), "chain": {"seq": es, "prev": ep if prev is None else prev},
              "body": body,
              "provenance": {"authored_by": "human", "gate": {"outcome": "approve", "consent": "per_item"}}}
         if sd:

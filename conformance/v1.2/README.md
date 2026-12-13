@@ -124,7 +124,7 @@ The suite is the final authority (section 13.2). Where Draft 0.2 left a choice o
    ```
 
    `verify.py` then checks the v1.2 set hash automatically; it needs no code change.
-2. Top-level `README.md`: add a `conformance/v1.2` row and say that new implementations should pass v1.0, v1.1 and v1.2.
+2. Top-level `README.md`: add a `conformance/v1.2` row and say that new Draft 0.2 implementations target `v1.1` and `v1.2` (`v1.0` is the legacy Draft 0.1 archive).
 3. RFC: in section 13.2, change "Planned v1.2 set" to **15-18** and drop the dagger note about forks and resends. Add the codes above to section 11. Reconcile sections 4.9, 4.10 and 8.1 with the rules pinned above.
 4. CI: `.github/workflows/verify.yml` tests only Python 3.12 and Node 22. Add 3.9 and 18 to the matrix (for example `python-version: ["3.9", "3.13"]`, `node-version: ["18", "22"]`) to cover the stated floor.
 

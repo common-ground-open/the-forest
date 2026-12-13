@@ -480,7 +480,7 @@ export function verifyGenesis(g0) {
     if (m.roles.includes('keeper')) keeperDevs.set(m.key, m.member_id);
   }
   const q = cfg.keeper_quorum;
-  if (!isInt(q) || q < 2 || q > new Set(keeperDevs.values()).size) fail('E_GENESIS_QUORUM', 'quorum must be >= 2 and <= distinct keeper members');
+  if (!isInt(q) || q < 2 || q >= new Set(keeperDevs.values()).size) fail('E_GENESIS_QUORUM', 'quorum must be >= 2 and < distinct keeper members');
   const d = sha256(jcs(cfg));
   const signers = new Set(), seen = new Set();
   if (!Array.isArray(g.sigs)) fail('E_SCHEMA');
@@ -646,7 +646,7 @@ export class Grove {
     if (last !== null && seq <= last[0] && has(seen, String(seq))) forkWith = seen[String(seq)];
     else {
       const [es, ep] = last === null ? [0, null] : [last[0] + 1, last[1]];
-      if (seq !== es || p.chain.prev !== ep) fail('E_CHAIN');
+      if (seq < es || p.chain.prev !== ep) fail('E_CHAIN');
     }
     const discs = new Map(); // step 9
     const sdAll = collectSd(p.body, new Set());
@@ -705,7 +705,9 @@ export class Grove {
   }
   keeperQuorumOk() {
     const live = new Set();
-    for (const r of Object.values(this.registry)) if (r.roles.includes('keeper') && r.until === null) live.add(r.member_id);
+    for (const [k, r] of Object.entries(this.registry)) {
+      if (r.roles.includes('keeper') && r.until === null && this.quarantined(k) === null) live.add(r.member_id);
+    }
     return live.size >= this.cfg.keeper_quorum;
   }
   keyOp(p, b, signer, idx) {
@@ -1284,6 +1286,8 @@ export function evalPredicate(pred, tables) {
 }
 
 export function claimStatus(contractPred, tables, receipts) {
+  const ev = evalPredicate(contractPred, tables);
+  const maxF = has(contractPred, 'max_findings') ? contractPred.max_findings : 0;
   let status = 'untested', flagged = false, everFalse = false;
   if (!Array.isArray(receipts)) fail('E_SCHEMA', 'receipts');
   for (const r of receipts) {
@@ -1292,17 +1296,17 @@ export function claimStatus(contractPred, tables, receipts) {
     const pr = has(r, 'probe') ? r.probe : null;
     if (pr !== null) {
       closed(pr, ['world', 'findings'], ['world', 'findings']);
-      if (!['closed', 'open'].includes(pr.world) || !isInt(pr.findings)) fail('E_SCHEMA', 'probe');
+      if (!['closed', 'open'].includes(pr.world) || !isInt(pr.findings) || pr.findings < 0) fail('E_SCHEMA', 'probe');
     }
     if (r.verdict === 'falsified_in_validation') { status = 'falsified'; flagged = false; everFalse = true; } else if (r.verdict === 'survived_validation') {
       if (pr === null) {
         if (everFalse) { flagged = true; continue; }
         status = 'holding'; flagged = false;
       } else if (pr.world === 'open' && pr.findings === 0) flagged = true;
+      else if (pr.findings > maxF) flagged = true;
       else { status = 'holding'; flagged = false; }
     } else flagged = true;
   }
-  const ev = evalPredicate(contractPred, tables);
   const contradiction = !ev.passed;
   if (contradiction) status = 'falsified';
   return { status, flagged, field_contradiction: contradiction, assurance: ev.assurance };

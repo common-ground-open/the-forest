@@ -729,8 +729,8 @@ def verify_genesis(g):
         if "keeper" in m["roles"]:
             keeper_devs[m["key"]] = m["member_id"]
     q = cfg["keeper_quorum"]
-    if not _is_int(q) or q < 2 or q > len(set(keeper_devs.values())):
-        raise GPError("E_GENESIS_QUORUM", "quorum must be >= 2 and <= distinct keeper members")
+    if not _is_int(q) or q < 2 or q >= len(set(keeper_devs.values())):
+        raise GPError("E_GENESIS_QUORUM", "quorum must be >= 2 and < distinct keeper members")
     d = sha256(jcs(cfg))
     signers = set()
     seen = set()
@@ -945,7 +945,7 @@ class Grove:
             fork_with = seen[seq]                         # same key + seq, different id
         else:
             exp_seq, exp_prev = (0, None) if last is None else (last[0] + 1, last[1])
-            if seq != exp_seq or p["chain"]["prev"] != exp_prev:
+            if seq < exp_seq or p["chain"]["prev"] != exp_prev:
                 raise GPError("E_CHAIN")
         discs = {}                                        # step 9
         sd_all = _collect_sd(p["body"], set())
@@ -1018,8 +1018,8 @@ class Grove:
                                  "from": frm, "until": None, "reason": None, "compromised_from": None}
 
     def _keeper_quorum_ok(self):
-        live = {r["member_id"] for r in self.registry.values()
-                if "keeper" in r["roles"] and r["until"] is None}
+        live = {r["member_id"] for k, r in self.registry.items()
+                if "keeper" in r["roles"] and r["until"] is None and self.quarantined(k) is None}
         return len(live) >= self.cfg["keeper_quorum"]
 
     def _key(self, p, b, signer, idx):
@@ -1899,6 +1899,8 @@ def claim_status(contract_pred, tables, receipts):
     T2: if current Field evidence makes the contract's own predicate fail
         (count > max_findings), the claim is 'falsified' whatever the
         receipts say. No receipt, flag or max_findings can suppress it."""
+    ev = eval_predicate(contract_pred, tables)
+    max_f = contract_pred.get("max_findings", 0)
     status, flagged, ever_false = "untested", False, False
     if not isinstance(receipts, list):
         raise GPError("E_SCHEMA", "receipts")
@@ -1908,7 +1910,7 @@ def claim_status(contract_pred, tables, receipts):
             raise GPError("E_SCHEMA", "verdict")
         if r.get("probe") is not None:
             _closed(r["probe"], ("world", "findings"), ("world", "findings"))
-            if r["probe"]["world"] not in ("closed", "open") or not _is_int(r["probe"]["findings"]):
+            if r["probe"]["world"] not in ("closed", "open") or not _is_int(r["probe"]["findings"]) or r["probe"]["findings"] < 0:
                 raise GPError("E_SCHEMA", "probe")
         v, pr = r["verdict"], r.get("probe")
         if v == "falsified_in_validation":
@@ -1919,13 +1921,14 @@ def claim_status(contract_pred, tables, receipts):
                     flagged = True
                     continue
                 status, flagged = "holding", False
+            elif pr["findings"] > max_f:
+                flagged = True  # probe findings exceeded max_findings; cannot establish holding
             elif pr["world"] == "open" and pr["findings"] == 0:
                 flagged = True  # not_detected: cannot prove absence
             else:
                 status, flagged = "holding", False
         else:  # inconclusive
             flagged = True
-    ev = eval_predicate(contract_pred, tables)
     contradiction = not ev["passed"]
     if contradiction:
         status = "falsified"

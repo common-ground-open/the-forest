@@ -471,7 +471,7 @@ export function verifyGenesis(g0) {
     if (m.roles.includes('keeper')) keeperDevs.set(m.key, m.member_id);
   }
   const q = cfg.keeper_quorum;
-  if (!isInt(q) || q < 2 || q > new Set(keeperDevs.values()).size) fail('E_GENESIS_QUORUM', 'quorum must be >= 2 and <= distinct keeper members');
+  if (!isInt(q) || q < 2 || q >= new Set(keeperDevs.values()).size) fail('E_GENESIS_QUORUM', 'quorum must be >= 2 and < distinct keeper members');
   const d = sha256(jcs(cfg));
   const signers = new Set(), seen = new Set();
   if (!Array.isArray(g.sigs)) fail('E_SCHEMA');
@@ -584,7 +584,7 @@ export class Grove {
     if (aud.epoch !== this.epoch) fail('E_EPOCH_MISMATCH');
     const last = has(this.chains, key) ? this.chains[key] : null;
     const [es, ep] = last === null ? [0, null] : [last[0] + 1, last[1]];
-    if (p.chain.seq !== es || p.chain.prev !== ep) fail('E_CHAIN');
+    if (p.chain.seq < es || p.chain.prev !== ep) fail('E_CHAIN');
     if (this.ids.includes(p.id)) fail('E_CHAIN', 'duplicate');
     const discs = new Map();
     const sdAll = collectSd(p.body, new Set());
