@@ -2,14 +2,14 @@
 
 Each conformance vector set is identified by its canonical SHA-256 digest—computed over the sorted `sha256sum`-format lines (`<hex>  <filename>\n`, UTF-8, LF) of every `.json` file in that set.
 
-New Draft 0.2 implementations target **`v1.1` + `v1.2`** (plus the regression checks in `conformance/checks/`). (`v1.0` is retained as the legacy Draft 0.1 archive.) A conformance claim names the role (`Verifier`, `Sender`, or `Receiver`) and the exact vector-set hash(es) passed (see [`GOVERNANCE.md`](GOVERNANCE.md)).
+New Draft 0.2 implementations target **`v1 Core`** first (`conformance/v1.1/vectors/14-cli-portability.json`, `_sd` disclosure verification, and `examples/garden-to-forest/`), then opt into named extensions (`v1.1` vectors `12`–`13` for Team Pilot; `v1.2` vectors `15`–`18` for Department & Audit) plus the relevant regression checks in `conformance/checks/`. (`v1.0` is retained as the legacy Draft 0.1 archive.) A conformance claim names the profile and role (`Verifier`, `Sender`, or `Receiver`) and the exact vector-set hash(es) passed (see [`GOVERNANCE.md`](GOVERNANCE.md)).
 
 ## Summary
 
 | Set | Scope | Files | Set SHA-256 |
 |---|---|---:|---|
-| `v1.1` | **Draft 0.2 target (core):** role binding, K1 liveness, match epochs, CLI & wire strictness (`conformance/v1.1/vectors/`) | 3 | `sha256:505e861445018b0770d6a7ba9d4e95850b60a51655508eb72ec89d13f001afdd` |
-| `v1.2` | **Draft 0.2 target (delta):** fork quarantine, predicates, Vault AES-GCM, Merkle Ring 2 (`conformance/v1.2/vectors/`) | 4 | `sha256:720b10d6e2e4fdb7eab4cc6cdd87c7a8d2f5a1c3431c4f8afeb2e13d47c7afa4` |
+| `v1.1` | **Draft 0.2 (`v1 Core` + Team Pilot):** CLI & wire strictness (`14`), plus Team Pilot role binding, K1 liveness, and match epochs (`12`–`13`) (`conformance/v1.1/vectors/`) | 3 | `sha256:505e861445018b0770d6a7ba9d4e95850b60a51655508eb72ec89d13f001afdd` |
+| `v1.2` | **Draft 0.2 (Optional Dept/Audit extensions):** fork quarantine, predicates, Vault AES-GCM, Merkle Ring 2 (`15`–`18`) (`conformance/v1.2/vectors/`) | 4 | `sha256:720b10d6e2e4fdb7eab4cc6cdd87c7a8d2f5a1c3431c4f8afeb2e13d47c7afa4` |
 | `v1.0` | *Legacy Draft 0.1 archive* (`conformance/v1.0/vectors/`) — conflicts with Draft 0.2 | 12 | `sha256:3bd4318444b11775a827592075af34280f205893abc359ae402785507f688f42` |
 
 ## `v1.1` Files (`conformance/v1.1/vectors/`)
