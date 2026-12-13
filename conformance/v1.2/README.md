@@ -1,6 +1,8 @@
-# grove-packet v1.2 Conformance Delta Pack
+# grove-packet v1.2 Conformance Delta Pack (Optional Extensions)
 
-This pack vectors the last four areas of **RFC-0001: grove-packet.v1 (Draft 0.2) section 13.2** that v1.0 and v1.1 left as "planned":
+> **Status -- Optional Department & Audit Extensions (Milestones 6-7):** You do **not** need this pack to implement **`v1 Core`** (signed packets + `_sd` selective disclosure; start with `conformance/v1.1/vectors/14-*.json` and `examples/garden-to-forest/`). These four extension suites are maintained and tested in CI, and held as optional extensions until real single-user and team pilots confirm which threats require them.
+
+This pack vectors the last four extension areas of **RFC-0001: grove-packet.v1 (Draft 0.2) section 13.2**:
 
 | File | Area | RFC sections |
 |---|---|---|
