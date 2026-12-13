@@ -23,11 +23,11 @@ Packet-level rules and app-level behavior are verified differently:
 * **Packet verification (mechanically testable):** Passing every test vector proves an implementation parses, canonicalizes, signs, verifies, and renders `grove-packet.v1` bytes identically.
 * **App behavior (code-auditable):** Invariants 1, 2, and 5 below describe how an application behaves around keys and UI; a fork that removes an Export Gate or wires a click-bot still emits valid packet bytes. Those invariants can only be checked by reading the app's source code.
 
-Because a pure verifier library has no UI, conformance is claimed **per role**, always naming the exact vector-set SHA-256 hash(es) passed (for example: `grove-packet.v1 Verifier, Draft 0.2 vectors v1.1+v1.2 (sha256:..., sha256:...)`):
+Because a pure verifier library has no UI and implementers should not have to build department-scale extensions just to verify a packet, conformance is claimed **per profile and role**, always naming the exact vector-set SHA-256 hash(es) passed (for example: `grove-packet.v1 Core Verifier (sha256:...)` or `grove-packet.v1 Core + Team Pilot Receiver (sha256:...)`):
 
-* **Verifier:** Parses and verifies packets; passes 100% of the named vector set(s).
+* **Verifier (`v1 Core`):** Parses, verifies, and renders packets; passes 100% of the `v1 Core` vector set (`conformance/v1.1` vector `14` + `_sd`).
 * **Sender (a Garden):** Verifier + Invariants 1, 2, and 5.
-* **Receiver (a Grove):** Verifier + Invariants 3, 4, and 5.
+* **Receiver (a Grove):** Verifier + chosen extensions (`Team Pilot`, `Department & Audit`) + Invariants 3, 4, and 5.
 
 ### The Five Invariants
 
@@ -39,14 +39,14 @@ Because a pure verifier library has no UI, conformance is claimed **per role**, 
 
 ---
 
-## 3. Permanent `v1` Freeze & Post-Freeze Errata (`RFC-0001` §13.3)
+## 3. Permanent `v1 Core` Freeze & Extensions (`RFC-0001` §13.3)
 
-`RFC-0001` Draft 0.2 is a pre-freeze candidate. Once:
+`RFC-0001` Draft 0.2 is a pre-freeze candidate split into **`v1 Core`** (signed packets + `_sd` selective disclosure) and named optional extensions (`Team Pilot`, `Department & Audit`):
 
-1. **Two independent implementations** (written by separate authors directly from the spec) pass 100% of the conformance vector sets, and
-2. **One private Grove pilot** replays cleanly end-to-end,
+1. **`v1 Core` freezes permanently** once **two independent implementations** (written by separate authors directly from the spec) pass 100% of the `v1 Core` vectors.
+2. **Each named extension freezes independently** once two independent implementations pass its vectors and a real pilot validates the workflow.
 
-`grove-packet.v1` **freezes permanently**. Frozen wire rules are never mutated in place.
+Frozen wire rules are never mutated in place:
 
 * **Post-freeze security/regression vectors** never silently mutate an already-hashed vector set; they ship as a new named set (`v1-errata-1`, `v1-errata-2`, …) with its own SHA-256 in `CONFORMANCE-HASHES.md`, so existing conformance claims remain valid and auditable.
 * **Breaking wire changes** must ship as a new protocol version (`v2`).
@@ -63,14 +63,12 @@ This project must never depend on a central server, single DNS domain, or propri
 
 ---
 
-## 5. Stewards, Not Owners
+## 5. Founding Maintainer Phase
 
-Maintainers act as **stewards** whose scope is narrow:
+While this is a single-maintainer project, governance stays lightweight:
 
 1. Keep `verify.py` and CI green across Linux, macOS, and Windows.
-2. Reject pull requests that add real personal data, proprietary names, external core dependencies, missing DCO sign-offs, or breaks to the five invariants.
-3. Review spec clarifications openly via Pull Requests and Discussions.
+2. Reject pull requests with real personal data, proprietary names, external core dependencies, missing DCO sign-offs, or breaks to the five invariants.
+3. Review spec clarifications openly in Pull Requests and Discussions.
 
-**Transparent co-steward path:** At v0.1 launch there is one founding steward, and merges are their call. Any contributor who ships an independent conforming implementation (or maintains sustained, high-signal review work) may request co-steward status publicly in Discussions; if they are not added or given a public written reason within 30 days, that refusal stays on the public record.
-
-**Continuity & succession:** Once two or more stewards are active, `main` moves to two-person review (green CI plus a second steward's approval). If all active stewards go unresponsive for 90 consecutive days, the community is explicitly blessed to continue development from a clean community fork under the same `CC0-1.0` / `PATENTS.md` / `Apache-2.0` terms, publishing new vector-set hashes cleanly.
+If a second regular contributor or independent implementer joins, we will move to two-person review on `main` and expand co-maintainer rules together. Because the spec is `CC0-1.0` + `PATENTS.md` and conformance is defined by `CONFORMANCE-HASHES.md`, anyone can always fork or mirror without permission.

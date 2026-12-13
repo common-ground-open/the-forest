@@ -637,13 +637,22 @@ The suite, not the prose, is the final authority.
 | Vault AEAD (`AES-256-GCM`) | NIST SP 800-38D known-answer vectors, per-disclosure AAD binding, tamper rejections (`E_VAULT_*`), crypto-shredding replay parity | **17** (`conformance/v1.2/`) |
 | Merkle Ring 2 (RFC 9162) | Leaf/interior domain separation, roots, inclusion & consistency proofs, split-view rejection, signed checkpoints | **18** (`conformance/v1.2/`) |
 
-† `conformance/v1.0/` is retained as the legacy Draft 0.1 archive (it precedes removal of `issuer.role`). New Draft 0.2 implementations target **`conformance/v1.1/` + `conformance/v1.2/`** (`12`–`18`) plus the invariant checks in `conformance/checks/`, covering every core Draft 0.2 subsystem (rare/edge error paths such as `E_SIZE`, `E_KIND`, `E_INTENT_CLOSED`, and `pin`/`revoke`/`x-` kinds are tracked for pre-freeze expansion).
+† `conformance/v1.0/` is retained as the legacy Draft 0.1 archive (it precedes removal of `issuer.role`). New Draft 0.2 implementations target **`v1 Core`** first (`conformance/v1.1/vectors/14-*.json` + `examples/garden-to-forest/`), then opt into named extensions (`12`–`13` for Team Pilot, `conformance/v1.2/` `15`–`18` for Department & Audit) as needed. Rare/edge error paths (`E_SIZE`, `E_KIND`, `E_INTENT_CLOSED`, `pin`/`revoke`/`x-` kinds) are tracked for pre-freeze expansion.
 
-**Conformance levels.** *Core*: canonicalization, encodings, ID and signature, rendering. *Intake*: Core plus role binding, SoD, chains/fork quarantine, redaction, match tags, epochs, predicates, Vault AEAD, Merkle checkpoints, and replay. *Tooling*: Core plus CLI portability. Both the `v1.1` and `v1.2` packs run in Python 3.9+ and Node 18+ with zero third-party installs and cross-check the two byte-for-byte.
+**Conformance profiles (Core + named extensions).** Implementers claim conformance per profile rather than all-or-nothing:
+
+- **`v1 Core` (Milestones 1–2):** Strict JSON/JCS, base64url, `gp-time-v1`, Ed25519 §4.7 ID and signature verification, `_sd` selective disclosure commitments, `gp-render-v1`, and CLI portability (`conformance/v1.1` vector `14` + `examples/garden-to-forest/`). Fields used by later extensions (`chain`, `audience.epoch`) are reserved in the envelope so Core stays forward-compatible without requiring Core-only verifiers to run Intake, Vault, or Merkle state machines.
+- **`Team Pilot` extension (Milestone 4):** `v1 Core` plus Keeper-enrolled roles, member-level SoD, match-key epochs, and deterministic log replay (`conformance/v1.1` vectors `12`–`13`).
+- **`Department & Audit` extensions (Milestones 6–7 — optional):** Fork quarantine (`15`), `gp-pred-v1` 10-detector catalog (`16`), Vault `AEAD_AES_256_GCM` (`17`), and RFC 9162 Merkle Ring 2 proofs (`18`) in `conformance/v1.2/`, held as optional extensions until real pilots confirm which threats require them.
+
+Both the `v1.1` and `v1.2` packs run in Python 3.9+ and Node 18+ with zero third-party installs and cross-check the two byte-for-byte.
 
 ### 13.3 Freeze criteria
 
-v1 freezes when (a) two implementations written independently from this text pass every Draft 0.2 vector (`conformance/v1.1/` + `conformance/v1.2/` + `conformance/checks/`), and (b) one Ring 1 pilot has replayed its log to a matching `state_hash`. All spec open questions (Q1–Q8) are resolved; additional negative vectors for unexercised error paths and kinds are being added prior to freeze. The included Python and Node implementations were written together; they prove cross-runtime determinism, not independence.
+- **`v1 Core` freezes** when two implementations written independently from this text pass the `v1 Core` vectors (`conformance/v1.1` vector `14`, `_sd` disclosure verification, and `examples/garden-to-forest/`). Freezing Core does not require implementing the Team Pilot or Department/Audit extensions.
+- **Named extensions freeze independently** when (a) two independent implementations pass that extension's vectors and invariant checks (`conformance/checks/`), and (b) at least one real pilot has validated the workflow (for `Team Pilot`, replaying its log to a matching `state_hash`).
+
+All spec open questions (Q1–Q8) are resolved; additional negative vectors for unexercised error paths and kinds are being added prior to freeze. The included Python and Node implementations were written together; they prove cross-runtime determinism, not independence.
 
 ### 13.4 Open questions
 
