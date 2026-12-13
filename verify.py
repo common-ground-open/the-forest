@@ -62,7 +62,7 @@ def verify_examples(py: str, node: str) -> None:
     ex_dir = ROOT / "examples" / "garden-to-forest"
     good = (ex_dir / "sample-decision-packet.json").read_bytes()
     bad = (ex_dir / "tampered-decision-packet.json").read_bytes()
-    pub = "I6wHcKEGAkFgSo5gpHFm4-W0A01O4yHb4Zs0LoWyFUQ"
+    pub = "NMooYFQM1tCW6KxreUrCw_TwxxCWlQAcffq2GuRVZPg"
     v11 = ROOT / "conformance" / "v1.1"
     for label, cmd in (
         ("Python gp_cli.py", [py, str(v11 / "python" / "gp_cli.py"), "verify", f"--pub={pub}"]),
@@ -252,9 +252,9 @@ vm.runInNewContext(coreSrc, sandbox);
     if (!rIdR.ok) throw new Error('5. RFC 8032 R=identity with S=k*a MUST verify OK: ' + JSON.stringify(rIdR));
   }
 
-  // 6. Tampered choice MUST fail with E_ID
+  // 6. Tampered chosen MUST fail with E_ID
   const tamp = JSON.parse(JSON.stringify(SAMPLE_PACKET));
-  tamp.body.choice = 'a';
+  tamp.body.chosen = 'a';
   const rTamp = await verifyPacket(tamp);
   if (rTamp.ok || rTamp.code !== 'E_ID') throw new Error('6. Tampered packet MUST fail E_ID: ' + JSON.stringify(rTamp));
 
@@ -292,6 +292,9 @@ vm.runInNewContext(coreSrc, sandbox);
   const keyPkt = signWith(kpEn, { ...SAMPLE_PACKET, kind: 'key', body: { op: 'enroll' } });
   const rKind = await verifyPacket(keyPkt);
   if (rKind.ok || rKind.code !== 'E_KIND') throw new Error('12. Non-decision kind MUST fail E_KIND: ' + JSON.stringify(rKind));
+  const legacyChoicePkt = signWith(kpEn, { ...SAMPLE_PACKET, body: { question: 'Legacy?', options: { a: 'y', b: 'n' }, choice: 'a' } });
+  const rLegacy = await verifyPacket(legacyChoicePkt);
+  if (rLegacy.ok || rLegacy.code !== 'E_SCHEMA') throw new Error('12b. Legacy body.choice MUST fail E_SCHEMA (no dual-accept): ' + JSON.stringify(rLegacy));
 
   // 13. P0 #5 Context-fence breakout + P1 #9 decoy count / clear rationale / chosen packet
   const evilCsv = 'Invoice ID,PO Number,Vendor,Product,Contracted Seats,Billed Seats,Unit Cost USD,Status\n' +

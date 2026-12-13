@@ -30,7 +30,7 @@ from typing import Any
 HERE = Path(__file__).resolve().parent
 FOREST_ROOT = HERE.parent.parent
 DEFAULT_PACKET = FOREST_ROOT / "examples" / "garden-to-forest" / "sample-decision-packet.json"
-DEFAULT_PUB = "I6wHcKEGAkFgSo5gpHFm4-W0A01O4yHb4Zs0LoWyFUQ"
+DEFAULT_PUB = "NMooYFQM1tCW6KxreUrCw_TwxxCWlQAcffq2GuRVZPg"
 DEFAULT_MAPPINGS = HERE / "confirmed-mappings.json"
 DEFAULT_INPUTS = HERE / "inputs"
 
@@ -296,7 +296,9 @@ def reconcile(inputs_dir: Path, mappings_path: Path, packet_path: Path, pub_b64u
             )
 
     body = pkt_check["packet"].get("body") or {}
-    choice_val = body.get("chosen") if "chosen" in body else body.get("choice", "[withheld]")
+    if "choice" in body:
+        raise ValueError("E_SCHEMA: legacy body.choice is forbidden in RFC-0001 §3.3 (use canonical 'chosen')")
+    chosen_val = body.get("chosen", "[withheld]")
     if isinstance(body.get("rationale"), str):
         rationale_clear = True
         rationale_val = body["rationale"]
@@ -312,7 +314,7 @@ def reconcile(inputs_dir: Path, mappings_path: Path, packet_path: Path, pub_b64u
             "id": pkt_check["packet"]["id"],
             "issuer": pkt_check["packet"]["issuer"]["key"],
             "question": body.get("question", "[withheld]"),
-            "choice": choice_val,
+            "chosen": chosen_val,
             "rationale_clear": rationale_clear,
             "rationale": rationale_val,
             "verified": True,
@@ -329,7 +331,7 @@ def render_org_tree(report: dict[str, Any]) -> str:
         "========================================================================",
         "The Forest (RFC-0001 + RFC-0002)  <-- public-domain schemas & rules",
         " └── Private Grove (self-hosted inside org walls)",
-        f"     ├── [Human Decision · RFC-0001] {gp['id'][:28]}... (Ed25519 OK, choice={esc_ctx(gp['choice'])})",
+        f"     ├── [Human Decision · RFC-0001] {gp['id'][:28]}... (Ed25519 OK, chosen={esc_ctx(gp['chosen'])})",
     ]
     for item in report["intake"]:
         lines.append(
@@ -366,7 +368,7 @@ def render_for_internal_llm(report: dict[str, Any]) -> str:
         f"> verified_decision_packet: {esc_ctx(gp['id'])}",
         f"> verified_signer: {esc_ctx(gp['issuer'])}",
         f"> question: {esc_ctx(gp['question'])}",
-        f"> human_choice: {esc_ctx(gp['choice'])}",
+        f"> human_choice: {esc_ctx(gp['chosen'])}",
         f"> rationale: {rat_out}",
     ]
     for item in report["intake"]:
