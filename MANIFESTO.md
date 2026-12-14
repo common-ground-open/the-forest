@@ -6,24 +6,25 @@ Many AI tools put your private notes, your team's records, and a vendor's server
 
 **Common Ground** splits the problem into three scales, while leaving your existing tools in charge of real records.
 
-## 1. The Garden (Personal) — Private Thought
+## 1. The Garden (Just Me) — Private Thought
 
-Your personal workspace is your **Garden**. It stays on your device. You keep messy notes, pin screenshots, and paint burn-in redaction boxes directly into the pixels.
+Your personal workspace is your **Garden**. It stays on your device—just for you, starting with a calm blank slate where you plant seeds, keep private notes, read local files without editor lock-in, and turn on only the add-ons you want (including burn-in screenshot redaction and `a / b / c` decision receipts).
 
-The Garden never calls a model and makes no network requests. If you want AI help, copy a clean export into whatever local or remote AI you choose and paste the answer back—the citation checker flags any reference that does not match your board.
+You choose your compute: plug in a local model (Ollama / LM Studio) or your own API key in the **Live Local App** (`app/server.mjs`), or use the zero-network **Offline Air-Gap Edition** (`the-garden.html`) to copy clean exports into any AI and check citations on the way back. In both editions, AI is strictly read-only and never touches your signing key.
 
-Nothing leaves your Garden unless you carry it through a mechanical **Export Gate**:
+Nothing leaves your Garden as a shared receipt unless you explicitly approve and sign it:
 
 1. **Guards** scan text fields for common secret and personal-data patterns (API keys, emails, IPs). They cannot read text inside images, so redacting screenshots stays your call.
 2. **Side effects** are listed in plain language before you confirm.
 3. **Approve or Abort** is backed by your device's Ed25519 key. Aborting creates no packet and writes nothing to the outbox.
 
-## 2. A Private Grove (Team) — Shared Team Truth
+## 2. A Grove (Me & Others) — Shared Truth
 
-A **Grove** is any team or organization's own private system that accepts and verifies `grove-packet.v1` packets inside its own walls. *(There is no turnkey Grove app in this repo yet—teams build or adapt their own system against `RFC-0001`.)*
+A **Grove** is a completely separate shared workspace for **you and others**—from two collaborators tending a project together up to a full enterprise team—that accepts and verifies `grove-packet.v1` packets. *(There is no turnkey Grove app in this repo yet—see [`examples/mini-grove/`](examples/mini-grove/) for the reference demo.)*
 
 Inside any conforming Grove:
 
+- **Tenders & access control:** You can invite collaborators (**Tenders**) directly, or slot into enterprise IT permissions. Organizations control **what data** you have access to; you decide **how that data is presented** next to your chat.
 - **Counts and checks are plain code:** same input, same output, zero model calls.
 - **Role lenses** project only the fields each role is allowed to see; withheld fields are never emitted.
 - **Contradictions cannot be hidden.** If a manual field check disagrees with an automated result or ticket claim, every role sees the disagreement.

@@ -48,9 +48,9 @@ How that packet gets created in practice:
 
 | Name | Plain-English meaning | Exists today? |
 |---|---|---|
-| **The Garden** | Offline single-file personal app (`the-garden.html`) for redacting screenshots, recording `a / b / c` decisions, signing packets, and checking AI citations. | **Yes** ([`the-garden`](https://github.com/common-ground-open/the-garden) repo & [live static file](https://common-ground-open.github.io/the-garden/)) |
+| **The Garden** | Personal workspace (just me): ships as a **Live Local App** (`node app/server.mjs` with Ollama/LM Studio auto-detect, BYO API keys, and opt-in Add-ons) plus the zero-network **Offline Air-Gap Edition** (`the-garden.html`). | **Yes** ([`the-garden`](https://github.com/common-ground-open/the-garden) repo & [live air-gap file](https://common-ground-open.github.io/the-garden/)) |
 | **The Forest** | This repo: public-domain packet spec (`RFC-0001`), CSV intake profile draft (`RFC-0002`), test vectors, and Python/Node runners. | **Yes** (Draft 0.2 pre-freeze) |
-| **A Grove** | A private team system that verifies packets and reconciles exports inside an org's own walls. | **No turnkey app yet** (reference CLI + browser demo in [`examples/mini-grove/`](examples/mini-grove/)) |
+| **A Grove** | A separate shared workspace (me & others—from two collaborators up to an enterprise org) that adds **Tenders**, verifies packets, and reconciles read-only exports. | **No turnkey app yet** (reference CLI + browser demo in [`examples/mini-grove/`](examples/mini-grove/)) |
 | **The Hands** | Existing systems of record (inventory, procurement, ticketing). Groves read exports; Hands stay in charge of writes. | Existing org tools (external) |
 | **Keepers / Vault** | Optional multi-person key governance and encrypted disclosure storage for department-scale teams. | **Spec & vectors only** (extension) |
 | **Rings 0–3** | Deployment stages from Solo (`Ring 0`) to Team Pilot (`Ring 1`), Department (`Ring 2`), and Federated (`Ring 3`). | Ring 0 built; Rings 1–3 spec/demo only |
@@ -87,7 +87,7 @@ Development runs in short, problem-first cycles—one user problem per milestone
 |---|---|---|---|---|
 | **1** | *"Who decided this, and was it changed?"* | Packet envelope, JCS digest ID, strict Ed25519 signing & offline verification | **Done (v1 Core)** | `RFC-0001` §3–4, `conformance/v1.1` (`14`), `examples/garden-to-forest/` |
 | **2** | *"I can share the decision, not my private reasoning."* | Salted `_sd` commitments + selective disclosure verification + `gp-render-v1` | **Done (v1 Core)** | `RFC-0001` §5, §9.2, `conformance/v1.1` (`13`–`14`) |
-| **3** | *"I want to use AI without leaking private data."* | Offline Garden app (`the-garden.html`), burn-in redaction, Export Gate, citation check | **Built — current cycle** *(needs 4–12 weeks of real weekly use)* | [`the-garden`](https://github.com/common-ground-open/the-garden) |
+| **3** | *"I want to use AI without leaking private data or locking in my files."* | Personal Garden app (`app/server.mjs` BYO-compute local app + `the-garden.html` offline air-gap edition) | **Built — current cycle** *(real weekly use & UX iteration)* | [`the-garden`](https://github.com/common-ground-open/the-garden) |
 | **4** | *"My team needs to trust decisions from each other."* | Keeper-enrolled device keys, member-level separation of duties, replayable team log | **Extension (spec + vectors)** | `RFC-0001` §6–7, `conformance/v1.1` (`12`–`13`) |
 | **5** | *"Our tools disagree and nobody notices."* | Deterministic CSV intake (`RFC-0002`), schema-drift halt, zero-LLM reconciliation | **Extension (draft + demo)** | [`RFC-0002`](spec/RFC-0002-grove-intake-profiles.md), [`examples/mini-grove/`](examples/mini-grove/) |
 | **6** | *"Someone inside might cheat or tamper."* | Fork quarantine, Keeper quorum clearance, Vault `AES-256-GCM`, 10-detector catalog | **Extension (held for pilots)** | `conformance/v1.2` (`15`–`17`) |
