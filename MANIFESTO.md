@@ -20,7 +20,7 @@ Nothing leaves your Garden as a shared receipt unless you explicitly approve and
 
 ## 2. A Grove (Me & Others) — Shared Truth
 
-A **Grove** is a completely separate shared workspace for **you and others**—from two collaborators tending a project together up to a full enterprise team—that accepts and verifies `grove-packet.v1` packets. *(There is no turnkey Grove app in this repo yet—see [`examples/mini-grove/`](examples/mini-grove/) for the reference demo.)*
+A **Grove** is a completely separate shared workspace for **you and others**—from two collaborators tending a project together up to a full enterprise team—that accepts and verifies `grove-packet.v1` packets. *(See the companion [`the-grove`](https://github.com/common-ground-open/the-grove) repository for the zero-dependency v0.1 app, and [`examples/mini-grove/`](examples/mini-grove/) for the standalone `RFC-0002` reference demo.)*
 
 Inside any conforming Grove:
 
