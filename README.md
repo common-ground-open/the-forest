@@ -1,5 +1,8 @@
 # The Forest
 
+> **Consolidated into [`common-ground-open/common-ground`](https://github.com/common-ground-open/common-ground).**
+> Active development now lives in the single flagship **`common-ground`** repository (plain-English MCP server for OpenCode / Open WebUI / Claude Desktop, built-in local workspace, demo packs, and `RFC-0001` / `RFC-0002` specs). This repository remains preserved as the read-only `v1.0`–`v1.2` conformance vector archive.
+
 **If you use AI at work, you have already had to decide what is safe to paste into it and where the results should live.**
 
 This repository solves one piece of that problem well: **proving who signed a decision, that nobody changed it afterward, and hiding private reasoning until you choose to reveal it.** It holds the public-domain wire spec (`RFC-0001: grove-packet.v1`), its test vectors (`CC0-1.0`), patent non-assert (`PATENTS.md`), and zero-dependency Python and Node verifiers (`Apache-2.0`).
